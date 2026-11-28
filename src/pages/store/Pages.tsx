@@ -11,7 +11,7 @@ import { BR_INFO, mapsHref, money, paras, tokensOf, waHref, type BrInfo } from '
 import { fillTokens, toBlocks, type Block } from '../../data/policies';
 import NoticeModal from '../../components/Notice';
 
-const H1 = 'm-0 text-[32px] sm:text-[40px] font-semibold tracking-tight';
+const H1 = 'm-0 text-[2rem] sm:text-[2.5rem] font-semibold tracking-tight';
 
 const GOLD = '#d4af5a';
 const SHADOW = 'shadow-[0_1px_2px_rgba(0,0,0,.04),0_18px_40px_-28px_rgba(0,0,0,.35)]';
@@ -23,7 +23,7 @@ function PageHero({ eyebrow, title, text, children }: { eyebrow: string; title: 
       <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
       <span aria-hidden className="absolute -right-24 -top-24 w-72 h-72 rounded-full opacity-[.08]" style={{ background: GOLD }} />
       <div className="relative flex flex-col gap-2 max-w-3xl">
-        <span className="text-[11px] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>{eyebrow}</span>
+        <span className="text-[0.6875rem] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>{eyebrow}</span>
         <h1 className={cx(H1, 'text-white')}>{title}</h1>
         {text && <div className="m-0 text-base sm:text-lg text-white/75 leading-relaxed">{text}</div>}
       </div>
@@ -67,8 +67,8 @@ export function About() {
       <PageHero eyebrow={A.founded ? `Since ${A.founded}` : 'Who we are'} title={A.title} text={A.short} />
       <section className="grid gap-8 lg:grid-cols-[1.2fr_1fr] items-center">
         <div className="flex flex-col gap-4">
-          <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">Our story</span>
-          <h2 className="m-0 text-[26px] sm:text-[30px] font-semibold tracking-tight leading-tight">{A.storyTitle || 'Our story'}</h2>
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">Our story</span>
+          <h2 className="m-0 text-[1.625rem] sm:text-[1.875rem] font-semibold tracking-tight leading-tight">{A.storyTitle || 'Our story'}</h2>
           {paras(A.story).map((p, i) => <p key={i} className={cx('m-0 leading-7', i === 0 ? 'text-lg text-black' : 'text-base text-sub')}>{p}</p>)}
         </div>
         <div className="relative">
@@ -77,22 +77,22 @@ export function About() {
         </div>
       </section>
       {avm.length > 0 && <section aria-label="Aim, vision and mission" className="grid gap-4 md:grid-cols-3 pt-4">{avm.map(([ic, k, t]) => <div key={k} className={cx(CARD, 'p-6 flex flex-col gap-3 transition-transform hover:-translate-y-0.5')}><span className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={ic} /></span><strong className="text-lg">{k}</strong><p className="m-0 text-sm leading-6 text-sub">{t}</p></div>)}</section>}
-      {values.length > 0 && <section className="flex flex-col gap-4"><div><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">Our values</span><h2 className="m-0 text-[26px] font-semibold tracking-tight">What we stand for</h2></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{values.map((v) => <div key={v} className={cx(CARD, 'px-5 py-4 text-sm flex items-start gap-3')}><span className="w-7 h-7 rounded-full flex items-center justify-center flex-none" style={{ background: '#e7f4e8', color: '#1f7a2a' }}><Glyph d={G.check} size={15} /></span><span className="pt-1">{v}</span></div>)}</div></section>}
+      {values.length > 0 && <section className="flex flex-col gap-4"><div><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">Our values</span><h2 className="m-0 text-[1.625rem] font-semibold tracking-tight">What we stand for</h2></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{values.map((v) => <div key={v} className={cx(CARD, 'px-5 py-4 text-sm flex items-start gap-3')}><span className="w-7 h-7 rounded-full flex items-center justify-center flex-none" style={{ background: '#e7f4e8', color: '#1f7a2a' }}><Glyph d={G.check} size={15} /></span><span className="pt-1">{v}</span></div>)}</div></section>}
       {pics.length > 1 && <section aria-label="Pictures of our business" className="grid gap-3 grid-cols-2 md:grid-cols-4">{pics.slice(1).map((u, i) => <img key={i} src={u} alt={`Picture ${i + 2} of our business`} className="w-full h-44 object-cover rounded-[20px] hover:scale-[1.02] transition-transform" />)}</section>}
       {/* Visit our branches: every shown branch with how to find it, when it is open and what it offers. */}
       {pageOn(W, 'branches') && (
         <section aria-labelledby="ab-visit" className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1"><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">Visit us</span><h2 id="ab-visit" className="m-0 text-[26px] font-semibold tracking-tight">Visit our branches</h2><p className="m-0 text-sm text-sub max-w-3xl">Every branch carries our full range at the same prices as online. Shop in person, collect an online order for free, buy wholesale by the carton, apply for hire purchase or return an item at whichever branch is closest to you.</p></div>
+          <div className="flex flex-col gap-1"><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">Visit us</span><h2 id="ab-visit" className="m-0 text-[1.625rem] font-semibold tracking-tight">Visit our branches</h2><p className="m-0 text-sm text-sub max-w-3xl">Every branch carries our full range at the same prices as online. Shop in person, collect an online order for free, buy wholesale by the carton, apply for hire purchase or return an item at whichever branch is closest to you.</p></div>
           <div className="grid gap-4 md:grid-cols-3">
             {BR_INFO.filter((b) => W.branches[b.id]?.show !== false).map((b) => { const w = W.branches[b.id]; return (
               <article key={b.id} className={cx(CARD, 'p-5 flex flex-col gap-3')}>
-                <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={G.pin} /></span><div className="min-w-0"><strong className="block text-[15px]">{b.name}</strong><span className="text-xs text-muted">GhanaPostGPS {b.gps}</span></div></div>
+                <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={G.pin} /></span><div className="min-w-0"><strong className="block text-[0.9375rem]">{b.name}</strong><span className="text-xs text-muted">GhanaPostGPS {b.gps}</span></div></div>
                 <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-sm text-sub">
                   <li className="flex gap-2"><Glyph d={G.pin} size={15} /><span>{b.address}{w?.landmark ? ` · ${w.landmark}` : ''}</span></li>
                   <li className="flex gap-2"><Glyph d={G.clock} size={15} /><span>{w?.hours || b.open}</span></li>
                   <li className="flex gap-2"><Glyph d={G.phone} size={15} /><a href={`tel:${b.phone.replace(/\s/g, '')}`} className="hover:underline">{b.phone}</a></li>
                 </ul>
-                {w?.services && <div className="flex gap-1.5 flex-wrap">{String(w.services).split(/[·,•|]/).map((x) => x.trim()).filter(Boolean).map((x) => <span key={x} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#f2f4f5] text-[#3d3a38]">{x}</span>)}</div>}
+                {w?.services && <div className="flex gap-1.5 flex-wrap">{String(w.services).split(/[·,•|]/).map((x) => x.trim()).filter(Boolean).map((x) => <span key={x} className="text-[0.6875rem] font-medium px-2.5 py-1 rounded-full bg-[#f2f4f5] text-[#3d3a38]">{x}</span>)}</div>}
                 <div className="mt-auto flex gap-2 pt-1"><a href={w?.map || mapsHref(b.address)} target="_blank" rel="noopener" className="flex-1 h-10 rounded-full border border-line text-sm font-semibold flex items-center justify-center gap-1.5 hover:border-black hover:text-black">Directions</a><button onClick={() => go('branches')} className="flex-1 h-10 rounded-full bg-black text-white text-sm font-semibold">Shop this branch</button></div>
               </article>
             ); })}
@@ -124,7 +124,7 @@ function MobileFilter({ label, opts, value, onChange }: { label: string; opts: [
   return (
     <label className="sm:hidden relative block">
       <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none w-full h-12 pl-5 pr-12 rounded-full bg-white border border-black/15 text-[15px] font-medium focus:outline-none focus:border-black">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none w-full h-12 pl-5 pr-12 rounded-full bg-white border border-black/15 text-[0.9375rem] font-medium focus:outline-none focus:border-black">
         {opts.map(([v, t, n]) => <option key={v} value={v}>{t} ({n})</option>)}
       </select>
       <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-black/70"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg></span>
@@ -167,21 +167,21 @@ function BranchCard({ b, sel, pick }: { b: BrInfo; sel: boolean; pick: () => voi
       <div className="p-4 sm:p-6 flex flex-col gap-3 sm:gap-4 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">{b.short} branch</span>
-            <h3 className="m-0 text-lg sm:text-[22px] font-semibold tracking-tight leading-tight">{b.name}</h3>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">{b.short} branch</span>
+            <h3 className="m-0 text-lg sm:text-[1.375rem] font-semibold tracking-tight leading-tight">{b.name}</h3>
           </div>
-          {sel && <span className="flex-none text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black text-white">Selected</span>}
+          {sel && <span className="flex-none text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full bg-black text-white">Selected</span>}
         </div>
         <div className="flex gap-2.5 text-sm text-sub"><span className="mt-0.5 text-black"><Ico d="pin" /></span><span className="flex flex-col"><span>{b.address}</span><span className="text-xs text-muted">GhanaPostGPS {b.gps}</span></span></div>
-        {services.length > 0 && <div className="flex gap-1.5 flex-wrap">{services.map((x) => <span key={x} className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#f2f4f5] text-[#3d3a38]">{x}</span>)}</div>}
+        {services.length > 0 && <div className="flex gap-1.5 flex-wrap">{services.map((x) => <span key={x} className="text-[0.6875rem] font-medium px-2.5 py-1 rounded-full bg-[#f2f4f5] text-[#3d3a38]">{x}</span>)}</div>}
         <dl className="m-0 grid gap-x-5 gap-y-2.5 sm:gap-y-3 sm:grid-cols-2 pt-3 sm:pt-4 border-t border-line">
-          {rows.map(([ic, k, v], n) => <div key={k} className={cx('flex gap-2.5 min-w-0', n >= 3 && !more && 'max-sm:hidden')}><span className="mt-0.5 w-7 h-7 rounded-full bg-[#f2f4f5] text-black flex items-center justify-center flex-none"><Ico d={ic} size={14} /></span><div className="min-w-0"><dt className="text-[11px] text-muted">{k}</dt><dd className="m-0 text-sm leading-snug">{v}</dd></div></div>)}
+          {rows.map(([ic, k, v], n) => <div key={k} className={cx('flex gap-2.5 min-w-0', n >= 3 && !more && 'max-sm:hidden')}><span className="mt-0.5 w-7 h-7 rounded-full bg-[#f2f4f5] text-black flex items-center justify-center flex-none"><Ico d={ic} size={14} /></span><div className="min-w-0"><dt className="text-[0.6875rem] text-muted">{k}</dt><dd className="m-0 text-sm leading-snug">{v}</dd></div></div>)}
         </dl>
         {w?.note && <p className={cx('m-0 text-sm text-sub rounded-2xl bg-[#f7f7f5] px-4 py-3', !more && 'max-sm:hidden')}>{w.note}</p>}
-        {(rows.length > 3 || w?.note) && <button onClick={() => setMore(!more)} aria-expanded={more} className="sm:hidden w-fit text-sm font-semibold underline underline-offset-4">{more ? 'Fewer details' : 'More details'}</button>}
+        {(rows.length > 3 || w?.note) && <button onClick={() => setMore(!more)} aria-expanded={more} className="hit sm:hidden w-fit text-sm font-semibold underline underline-offset-4">{more ? 'Fewer details' : 'More details'}</button>}
         <div className="mt-auto flex flex-col gap-2 pt-1 sm:pt-2">
           <button onClick={pick} aria-pressed={sel} aria-controls="br-prods" className={cx('h-11 sm:h-12 rounded-full font-semibold text-sm transition-colors', sel ? 'bg-black text-white' : 'bg-black text-white hover:bg-[#222]')}>{sel ? '✓ Showing this branch' : 'Shop this branch'}</button>
-          <div className="flex gap-2"><a href={w?.map || mapsHref(b.address)} target="_blank" rel="noopener" className="flex-1 h-10 sm:h-11 rounded-full border border-line text-sm font-semibold flex items-center justify-center gap-1.5 hover:border-black"><Ico d="pin" size={15} />Directions</a>{w?.whatsapp && <a href={waHref(w.whatsapp, `Hello ${b.short} branch`)} target="_blank" rel="noopener" className="flex-1 h-10 sm:h-11 rounded-full bg-[#25d366] text-white text-sm font-semibold flex items-center justify-center hover:text-white hover:opacity-90">WhatsApp</a>}</div>
+          <div className="flex gap-2"><a href={w?.map || mapsHref(b.address)} target="_blank" rel="noopener" className="flex-1 h-10 sm:h-11 rounded-full border border-line text-sm font-semibold flex items-center justify-center gap-1.5 hover:border-black"><Ico d="pin" size={15} />Directions</a>{w?.whatsapp && <a href={waHref(w.whatsapp, `Hello ${b.short} branch`)} target="_blank" rel="noopener" className="flex-1 h-10 sm:h-11 rounded-full bg-[#0b7f4e] text-white text-sm font-semibold flex items-center justify-center hover:text-white hover:opacity-90">WhatsApp</a>}</div>
         </div>
       </div>
     </article>
@@ -205,7 +205,7 @@ export function Branches() {
       <div role="list" aria-label="Branches" className="grid gap-4 sm:gap-6 md:grid-cols-2 xl:grid-cols-3 items-stretch">{shown.map((x) => <BranchCard key={x.id} b={x} sel={sel === x.id} pick={() => { setSel(x.id); setAll(false); setTimeout(() => document.getElementById('br-prods')?.scrollIntoView({ behavior: 'smooth' }), 40); }} />)}</div>
       {/* What every branch offers, then practical tips for visiting. */}
       <section aria-labelledby="br-every" className="flex flex-col gap-4 pt-2">
-        <div><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">At every branch</span><h2 id="br-every" className="m-0 text-[26px] font-semibold tracking-tight">What you can do when you visit</h2></div>
+        <div><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">At every branch</span><h2 id="br-every" className="m-0 text-[1.625rem] font-semibold tracking-tight">What you can do when you visit</h2></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {([[G.bag, 'Shop the full range', 'TVs, fridges, air conditioners, freezers, fans, sound and DStv, at exactly the same prices as online.'],
             [G.box, 'Free click and collect', 'Order online and collect at the branch you choose, usually ready within 2 hours. Bring your collection code.'],
@@ -213,15 +213,15 @@ export function Branches() {
             [G.tv, 'Hire purchase', 'Take home a TV, fridge, freezer or cooker today and pay over 3, 6 or 12 months. Bring your Ghana Card to apply.'],
             [G.refresh, 'Returns and exchanges', 'Return or exchange unused items within 7 days at any branch, whether you bought them online or in store.'],
             [G.card, 'Pay your way', 'Cash, Mobile Money (MTN, Telecel, AirtelTigo) and card. Ask for a VAT receipt with your business name and TIN.'],
-          ] as [string, string, string][]).map(([ic, t, d]) => <div key={t} className={cx(CARD, 'p-5 flex gap-4')}><span className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center flex-none"><Glyph d={ic} /></span><span className="flex flex-col gap-1"><strong className="text-[15px]">{t}</strong><span className="text-sm text-sub leading-6">{d}</span></span></div>)}
+          ] as [string, string, string][]).map(([ic, t, d]) => <div key={t} className={cx(CARD, 'p-5 flex gap-4')}><span className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center flex-none"><Glyph d={ic} /></span><span className="flex flex-col gap-1"><strong className="text-[0.9375rem]">{t}</strong><span className="text-sm text-sub leading-6">{d}</span></span></div>)}
         </div>
         {/* Plan your visit: premium dark panel (same look as the page headers) with six tip tiles. */}
         <div className="relative overflow-hidden rounded-[28px] p-6 sm:p-10 text-white grid gap-8 lg:grid-cols-[1fr_2fr] items-start" style={{ background: 'radial-gradient(120% 140% at 100% 0%, #2a2350 0%, #16123a 45%, #0b0920 100%)' }}>
           <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
           <span aria-hidden className="absolute -left-20 -bottom-24 w-64 h-64 rounded-full opacity-[.06]" style={{ background: GOLD }} />
           <div className="relative flex flex-col gap-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>Plan your visit</span>
-            <h3 className="m-0 text-[26px] sm:text-[30px] font-semibold tracking-tight leading-tight">Make your trip quick and easy</h3>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>Plan your visit</span>
+            <h3 className="m-0 text-[1.625rem] sm:text-[1.875rem] font-semibold tracking-tight leading-tight">Make your trip quick and easy</h3>
             <p className="m-0 text-sm sm:text-base text-white/70 leading-relaxed">A few tips from our branch teams, so you spend less time waiting and more time getting what you came for.</p>
           </div>
           <ul className="relative m-0 p-0 list-none grid gap-3 sm:grid-cols-2">
@@ -234,7 +234,7 @@ export function Branches() {
             ] as [string, string, string][]).map(([ic, t, d]) => (
               <li key={t} className="flex gap-3.5 rounded-2xl p-4 bg-white/[.05] ring-1 ring-white/10 transition-colors hover:bg-white/[.08]">
                 <span className="w-10 h-10 rounded-xl flex items-center justify-center flex-none ring-1" style={{ color: GOLD, background: 'rgba(212,175,90,.12)', borderColor: 'transparent', boxShadow: 'inset 0 0 0 1px rgba(212,175,90,.35)' }}><Glyph d={ic} /></span>
-                <span className="flex flex-col gap-1 min-w-0"><strong className="text-[15px] font-semibold">{t}</strong><span className="text-sm text-white/65 leading-6">{d}</span></span>
+                <span className="flex flex-col gap-1 min-w-0"><strong className="text-[0.9375rem] font-semibold">{t}</strong><span className="text-sm text-white/65 leading-6">{d}</span></span>
               </li>))}
           </ul>
         </div>
@@ -284,7 +284,7 @@ export function Contact() {
       </PageHero>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] items-start">
         <div className="grid gap-3 sm:grid-cols-2">
-          {ways.map(([ic, l, v, href]) => { const body = <><span className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={ic} /></span><span className="text-xs text-muted mt-2">{l}</span><strong className="text-[15px] [overflow-wrap:anywhere]">{v}</strong></>; return href ? <a key={l} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener" className={cx(CARD, 'p-5 flex flex-col gap-0.5 hover:text-black transition-transform hover:-translate-y-0.5')}>{body}</a> : <div key={l} className={cx(CARD, 'p-5 flex flex-col gap-0.5')}>{body}</div>; })}
+          {ways.map(([ic, l, v, href]) => { const body = <><span className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={ic} /></span><span className="text-xs text-muted mt-2">{l}</span><strong className="text-[0.9375rem] [overflow-wrap:anywhere]">{v}</strong></>; return href ? <a key={l} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel="noopener" className={cx(CARD, 'p-5 flex flex-col gap-0.5 hover:text-black transition-transform hover:-translate-y-0.5')}>{body}</a> : <div key={l} className={cx(CARD, 'p-5 flex flex-col gap-0.5')}>{body}</div>; })}
         </div>
         <form id="ct-form" onSubmit={(e) => { e.preventDefault(); send(); }} className={cx(CARD, 'p-6 sm:p-7 flex flex-col gap-4 scroll-mt-32')}>
           <div><strong className="text-xl">Send us a message</strong><p className="m-0 text-sm text-muted">We reply within the hour during opening times.</p></div>
@@ -301,7 +301,7 @@ export function Contact() {
       </div>
       {/* How can we help: common reasons people get in touch, each with the quickest way to sort it out. */}
       <section aria-labelledby="ct-help" className="flex flex-col gap-4">
-        <div><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">How can we help?</span><h2 id="ct-help" className="m-0 text-[26px] font-semibold tracking-tight">Find the fastest answer</h2></div>
+        <div><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">How can we help?</span><h2 id="ct-help" className="m-0 text-[1.625rem] font-semibold tracking-tight">Find the fastest answer</h2></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {([[G.truck, 'Orders & delivery', 'Where your order is, delivery times, charges and areas.', 'Read about delivery', () => go('pages/delivery')],
             [G.refresh, 'Returns & refunds', 'Change of mind, faulty items and how refunds are paid.', 'Returns policy', () => go('pages/returns')],
@@ -312,12 +312,12 @@ export function Contact() {
           ] as [string, string, string, string, () => void][]).map(([ic, t, d, cta, act]) => (
             <div key={t} className={cx(CARD, 'p-5 flex flex-col gap-2')}>
               <span className="w-11 h-11 rounded-2xl bg-[#f2f4f5] text-black flex items-center justify-center"><Glyph d={ic} /></span>
-              <strong className="text-[15px] mt-1">{t}</strong><span className="text-sm text-sub leading-6 flex-1">{d}</span>
+              <strong className="text-[0.9375rem] mt-1">{t}</strong><span className="text-sm text-sub leading-6 flex-1">{d}</span>
               <button onClick={act} className="mt-1 w-fit text-sm font-semibold inline-flex items-center gap-1.5 underline-offset-4 hover:underline">{cta}<Glyph d={G.arrow} size={14} /></button>
             </div>))}
         </div>
       </section>
-      <section className="flex flex-col gap-4"><div><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">Visit us</span><h2 className="m-0 text-[26px] font-semibold tracking-tight">Find a branch</h2></div><div className="grid gap-4 md:grid-cols-3">{BR_INFO.filter((b) => W.branches[b.id]?.show !== false).map((b) => <div key={b.id} className={cx(CARD, 'p-5 flex flex-col gap-2')}><div className="flex items-center gap-3"><span className="w-10 h-10 rounded-2xl bg-[#f2f4f5] flex items-center justify-center"><Glyph d={G.pin} /></span><strong className="text-[15px]">{b.name}</strong></div><span className="text-sm text-sub">{b.address}</span><span className="text-xs text-muted">{b.phone} · {W.branches[b.id]?.hours || b.open}</span><a href={W.branches[b.id]?.map || mapsHref(b.address)} target="_blank" rel="noopener" className="mt-1 h-10 rounded-full border border-line text-sm font-semibold flex items-center justify-center gap-1.5 hover:border-black hover:text-black">Directions<Glyph d={G.arrow} size={14} /></a></div>)}</div></section>
+      <section className="flex flex-col gap-4"><div><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">Visit us</span><h2 className="m-0 text-[1.625rem] font-semibold tracking-tight">Find a branch</h2></div><div className="grid gap-4 md:grid-cols-3">{BR_INFO.filter((b) => W.branches[b.id]?.show !== false).map((b) => <div key={b.id} className={cx(CARD, 'p-5 flex flex-col gap-2')}><div className="flex items-center gap-3"><span className="w-10 h-10 rounded-2xl bg-[#f2f4f5] flex items-center justify-center"><Glyph d={G.pin} /></span><strong className="text-[0.9375rem]">{b.name}</strong></div><span className="text-sm text-sub">{b.address}</span><span className="text-xs text-muted">{b.phone} · {W.branches[b.id]?.hours || b.open}</span><a href={W.branches[b.id]?.map || mapsHref(b.address)} target="_blank" rel="noopener" className="mt-1 h-10 rounded-full border border-line text-sm font-semibold flex items-center justify-center gap-1.5 hover:border-black hover:text-black">Directions<Glyph d={G.arrow} size={14} /></a></div>)}</div></section>
     </Wrap>
   );
 }
@@ -340,9 +340,9 @@ export function Updates() {
       <div className="grid gap-5 lg:grid-cols-2">{shown.map((u) => <div key={u.id} className={cx('rounded-[24px] overflow-hidden', SHADOW, u.pinned && 'ring-2 ring-[#d4af5a]')}><UpdateCard u={u} full /></div>)}</div>
       {/* What customers can expect to find here. */}
       <section aria-labelledby="up-what" className="flex flex-col gap-4 pt-2">
-        <div><span className="text-[11px] font-semibold uppercase tracking-[.18em] text-muted">What we post</span><h2 id="up-what" className="m-0 text-[26px] font-semibold tracking-tight">What you will find here</h2></div>
+        <div><span className="text-[0.6875rem] font-semibold uppercase tracking-[.18em] text-muted">What we post</span><h2 id="up-what" className="m-0 text-[1.625rem] font-semibold tracking-tight">What you will find here</h2></div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {([[G.star, 'Offers & codes', 'Weekly deals, seasonal sales and discount codes, with the dates they run.'], [G.box, 'New stock', 'New products and restocks the moment they reach our shelves.'], [G.clock, 'Opening times', 'Holiday hours, new branch hours and any temporary closures.'], [G.truck, 'Delivery news', 'New delivery areas, free-delivery offers and cut-off times.']] as [string, string, string][]).map(([ic, t, d]) => <div key={t} className={cx(CARD, 'p-5 flex flex-col gap-2')}><span className="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={ic} /></span><strong className="text-[15px] mt-1">{t}</strong><span className="text-sm text-sub leading-6">{d}</span></div>)}
+          {([[G.star, 'Offers & codes', 'Weekly deals, seasonal sales and discount codes, with the dates they run.'], [G.box, 'New stock', 'New products and restocks the moment they reach our shelves.'], [G.clock, 'Opening times', 'Holiday hours, new branch hours and any temporary closures.'], [G.truck, 'Delivery news', 'New delivery areas, free-delivery offers and cut-off times.']] as [string, string, string][]).map(([ic, t, d]) => <div key={t} className={cx(CARD, 'p-5 flex flex-col gap-2')}><span className="w-10 h-10 rounded-2xl bg-black text-white flex items-center justify-center"><Glyph d={ic} /></span><strong className="text-[0.9375rem] mt-1">{t}</strong><span className="text-sm text-sub leading-6">{d}</span></div>)}
         </div>
       </section>
     </Wrap>
@@ -367,7 +367,7 @@ export function Faqs() {
     <Wrap>
       <Crumb items={[['Home', ''], [navName(W, 'faqs'), null]]} />
       <PageHero eyebrow="Help centre" title="Frequently asked questions" text={`Quick answers about orders, delivery, payments and returns · ${vis.length} questions.`}>
-        <div role="search" className="flex items-center gap-2 h-14 px-5 rounded-full bg-white text-black max-w-2xl border-2 border-transparent focus-within:border-[#d4af5a]"><span className="text-muted"><Glyph d={G.search} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions, e.g. delivery" aria-label="Search FAQs" className="flex-1 min-w-0 outline-none bg-transparent text-[15px]" />{q && <button onClick={() => setQ('')} className="text-sm text-muted underline">Clear</button>}</div>
+        <div role="search" className="flex items-center gap-2 h-14 px-5 rounded-full bg-white text-black max-w-2xl border-2 border-transparent focus-within:border-[#d4af5a]"><span className="text-muted"><Glyph d={G.search} /></span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions, e.g. delivery" aria-label="Search FAQs" className="flex-1 min-w-0 outline-none bg-transparent text-[0.9375rem]" />{q && <button onClick={() => setQ('')} className="text-sm text-muted underline">Clear</button>}</div>
       </PageHero>
       <MobileFilter label="FAQ topic" value={cat} onChange={setCat} opts={[['all', 'All topics', vis.length], ...allCats.map((c): [string, string, number] => [c, c, vis.filter((f) => f.cat === c).length])]} />
       {/* Tablet and desktop: topic chips (phones use the dropdown above). */}
@@ -394,7 +394,7 @@ const GOLD_INK = '#8a6a1f';
 /** A round navy badge with a gold line icon, used on Careers and the policy pages. Input: an icon path from G. */
 const GoldIcon = ({ d }: { d: string }) => <span className="w-11 h-11 rounded-2xl flex items-center justify-center flex-none" style={{ background: '#16123a', color: GOLD }}><Glyph d={d} size={20} /></span>;
 /** A small uppercase label above a section heading. */
-const Kicker = ({ children }: { children: React.ReactNode }) => <span className="text-[11px] font-semibold uppercase tracking-[.2em]" style={{ color: GOLD_INK }}>{children}</span>;
+const Kicker = ({ children }: { children: React.ReactNode }) => <span className="text-[0.6875rem] font-semibold uppercase tracking-[.2em]" style={{ color: GOLD_INK }}>{children}</span>;
 
 /**
  * Careers & opportunities: premium header, why work here, how to apply, then the open roles with filters by
@@ -430,20 +430,20 @@ export function Careers() {
 
       {/* Why work with us */}
       <section aria-labelledby="cr-why" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1"><Kicker>Why work with us</Kicker><h2 id="cr-why" className="m-0 text-[26px] font-semibold tracking-tight">A good place to start and to grow</h2></div>
+        <div className="flex flex-col gap-1"><Kicker>Why work with us</Kicker><h2 id="cr-why" className="m-0 text-[1.625rem] font-semibold tracking-tight">A good place to start and to grow</h2></div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{perks.map(([d, t, x]) => <div key={t} className={cx(CARD, 'p-5 flex flex-col gap-3')}><GoldIcon d={d} /><strong className="text-base">{t}</strong><span className="text-sm text-sub leading-relaxed">{x}</span></div>)}</div>
       </section>
 
       {/* How to apply: three numbered steps on one band */}
       <section aria-labelledby="cr-how" className={cx(CARD, 'p-6 sm:p-8 flex flex-col gap-5')}>
         <div className="flex flex-col gap-1"><Kicker>How to apply</Kicker><h2 id="cr-how" className="m-0 text-xl font-semibold tracking-tight">Three simple steps</h2></div>
-        <ol className="m-0 p-0 list-none grid gap-5 md:grid-cols-3">{steps.map(([t, x], i) => <li key={t} className="flex gap-3"><span className="w-9 h-9 rounded-full flex items-center justify-center flex-none text-sm font-bold" style={{ background: '#16123a', color: GOLD }}>{i + 1}</span><span className="flex flex-col gap-0.5"><strong className="text-[15px]">{t}</strong><span className="text-sm text-sub leading-relaxed">{x}</span></span></li>)}</ol>
+        <ol className="m-0 p-0 list-none grid gap-5 md:grid-cols-3">{steps.map(([t, x], i) => <li key={t} className="flex gap-3"><span className="w-9 h-9 rounded-full flex items-center justify-center flex-none text-sm font-bold" style={{ background: '#16123a', color: GOLD }}>{i + 1}</span><span className="flex flex-col gap-0.5"><strong className="text-[0.9375rem]">{t}</strong><span className="text-sm text-sub leading-relaxed">{x}</span></span></li>)}</ol>
       </section>
 
       {/* Open roles, filtered by team and branch */}
       <section id="open-roles" aria-labelledby="cr-roles" className="flex flex-col gap-4 scroll-mt-32">
         <div className="flex items-end justify-between gap-3 flex-wrap">
-          <div className="flex flex-col gap-1"><Kicker>Open roles</Kicker><h2 id="cr-roles" className="m-0 text-[26px] font-semibold tracking-tight">{shown.length} role{shown.length === 1 ? '' : 's'} available</h2></div>
+          <div className="flex flex-col gap-1"><Kicker>Open roles</Kicker><h2 id="cr-roles" className="m-0 text-[1.625rem] font-semibold tracking-tight">{shown.length} role{shown.length === 1 ? '' : 's'} available</h2></div>
           {brs.length > 1 && <label className="flex items-center gap-2 text-sm"><span className="text-sub">Location</span><select value={br} onChange={(e) => setBr(e.target.value)} className="h-10 pl-4 pr-8 rounded-full border border-line bg-white text-sm"><option value="all">All locations</option>{brs.map((b) => <option key={b} value={b}>{brN(b)}</option>)}</select></label>}
         </div>
         {depts.length > 2 && <div role="group" aria-label="Filter by team" className="flex gap-2 flex-wrap">{depts.map((d) => <button key={d} aria-pressed={dept === d} onClick={() => setDept(d)} className={cx('h-9 px-4 rounded-full text-sm border transition-colors', dept === d ? 'bg-[#16123a] text-white border-[#16123a]' : 'bg-white border-line hover:border-black')}>{d}{d !== 'All' && <span className={cx('ml-1.5 text-xs', dept === d ? 'text-white/70' : 'text-muted')}>{jobs.filter((j) => j.dept === d).length}</span>}</button>)}</div>}
@@ -455,7 +455,7 @@ export function Careers() {
             <Kicker>{j.dept}</Kicker>
             <strong className="text-lg leading-snug">{j.title}</strong>
             <span className="flex gap-x-4 gap-y-1 flex-wrap text-sm text-sub"><span className="inline-flex items-center gap-1.5"><Glyph d={G.pin} size={15} />{brN(j.br)}</span><span className="inline-flex items-center gap-1.5"><Glyph d={G.clock} size={15} />{j.type}</span></span>
-            {sal(j) && <span className="text-[15px] font-semibold">{sal(j)}</span>}
+            {sal(j) && <span className="text-[0.9375rem] font-semibold">{sal(j)}</span>}
             <span className="mt-auto pt-3 border-t border-black/[.06] flex items-center justify-between gap-2 text-sm"><span className="text-muted text-xs">{closesTxt(j.closes)}</span><span className="font-semibold inline-flex items-center gap-1.5 group-hover:gap-2.5 transition-all">View role <Glyph d={G.arrow} size={15} /></span></span>
           </button>
         ))}</div>
@@ -507,7 +507,7 @@ export function JobPage() {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,540px)] items-start">
           {/* The role in detail: each list with gold check marks, in one card. */}
           <div className={cx(CARD, 'p-6 sm:p-8 flex flex-col gap-6')}>
-            {([['What you will do', j.duties], ['What we are looking for', j.reqs], ['What we offer', j.offer]] as [string, string | undefined][]).filter(([, v]) => v).map(([h, v]) => <section key={h} className="flex flex-col gap-3"><h2 className="m-0 text-lg font-semibold tracking-tight">{h}</h2><ul className="m-0 p-0 list-none flex flex-col gap-2 text-[15px] leading-relaxed text-sub">{String(v).split('\n').filter(Boolean).map((t) => <li key={t} className="flex gap-2.5"><span className="mt-0.5" style={{ color: GOLD_INK }}><Glyph d={G.check} size={16} /></span><span>{t}</span></li>)}</ul></section>)}
+            {([['What you will do', j.duties], ['What we are looking for', j.reqs], ['What we offer', j.offer]] as [string, string | undefined][]).filter(([, v]) => v).map(([h, v]) => <section key={h} className="flex flex-col gap-3"><h2 className="m-0 text-lg font-semibold tracking-tight">{h}</h2><ul className="m-0 p-0 list-none flex flex-col gap-2 text-[0.9375rem] leading-relaxed text-sub">{String(v).split('\n').filter(Boolean).map((t) => <li key={t} className="flex gap-2.5"><span className="mt-0.5" style={{ color: GOLD_INK }}><Glyph d={G.check} size={16} /></span><span>{t}</span></li>)}</ul></section>)}
           </div>
           {done ? <div role="status" className="rounded-3xl bg-green-50 border border-ok p-5 flex flex-col gap-1"><strong className="text-ok">Application sent ✓</strong><span className="text-sm">{done}</span></div> : (
             <section aria-labelledby="ap-h" className={cx(CARD, 'p-6 sm:p-8 flex flex-col gap-3')}>
@@ -582,11 +582,11 @@ export function CustomPage() {
           {p.img && <img src={p.img} alt="" className="w-full max-h-80 object-cover rounded-2xl" />}
           {blocks.map((b, i) => {
             if (b.t === 'h') { n += 1; return (
-              <h2 key={i} id={anchor(b.text)} className={cx('m-0 text-xl sm:text-[22px] font-semibold tracking-tight scroll-mt-32 flex items-baseline gap-3', i > 0 && 'mt-4 pt-6 border-t border-black/[.06]')}>
+              <h2 key={i} id={anchor(b.text)} className={cx('m-0 text-xl sm:text-[1.375rem] font-semibold tracking-tight scroll-mt-32 flex items-baseline gap-3', i > 0 && 'mt-4 pt-6 border-t border-black/[.06]')}>
                 <span className="text-sm font-semibold tabular-nums" style={{ color: GOLD_INK }}>{String(n).padStart(2, '0')}</span><span>{b.text}</span>
               </h2>); }
-            if (b.t === 'ul') return <ul key={i} className="m-0 p-0 list-none flex flex-col gap-2 text-[15px] sm:text-base leading-7 text-sub">{b.items.map((t, k) => <li key={k} className="flex gap-3"><span aria-hidden className="mt-[11px] w-1.5 h-1.5 rounded-full flex-none" style={{ background: GOLD }} /><span>{t}</span></li>)}</ul>;
-            return <p key={i} className={cx('m-0 leading-7', i === firstP ? 'text-[17px] sm:text-lg text-black/80' : 'text-[15px] sm:text-base text-sub')}>{b.text}</p>;
+            if (b.t === 'ul') return <ul key={i} className="m-0 p-0 list-none flex flex-col gap-2 text-[0.9375rem] sm:text-base leading-7 text-sub">{b.items.map((t, k) => <li key={k} className="flex gap-3"><span aria-hidden className="mt-[11px] w-1.5 h-1.5 rounded-full flex-none" style={{ background: GOLD }} /><span>{t}</span></li>)}</ul>;
+            return <p key={i} className={cx('m-0 leading-7', i === firstP ? 'text-[1.0625rem] sm:text-lg text-black/80' : 'text-[0.9375rem] sm:text-base text-sub')}>{b.text}</p>;
           })}
           {/* Who to ask: the store's own phone and email, from Post to online settings. */}
           {(T.phone || T.email) && <p className="m-0 mt-4 pt-6 border-t border-black/[.06] text-sm text-sub">Questions about this {p.policy ? 'policy' : 'page'}? {T.phone && <>Call <a href={`tel:${T.phone.replace(/\s/g, '')}`} className="font-semibold text-black underline underline-offset-2">{T.phone}</a></>}{T.phone && T.email && ' or '}{T.email && <>email <a href={`mailto:${T.email}`} className="font-semibold text-black underline underline-offset-2">{T.email}</a></>}.</p>}

@@ -2,9 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light colours only until a full dark theme exists (see the color-scheme meta in index.html): keeps form controls,
+   scrollbars and browser-forced dark modes from mixing dark widgets into the light pages. */
+:root { color-scheme: only light; }
 html, body, #root { min-height: 100%; }
 body { margin: 0; background: #f2f4f5; color: #000; font-family: Inter, system-ui, sans-serif; letter-spacing: -0.01em; overflow-wrap: break-word; }
 :focus-visible { outline: 3px solid #0b5c5c; outline-offset: 2px; } /* follows each element's own rounded corners */
+/* Teal top bar (.on-teal, AppLayout): the usual teal focus ring would vanish on teal, so controls on the bar get a
+   white ring; anything inside a white panel opened from the bar (notifications, profile menu, search results) keeps
+   the teal ring. */
+/* Close icons are always red, everywhere in the system (owner's rule). Every close / dismiss button carries an
+   aria-label starting "Close" or "Dismiss", so one rule covers them all. Left out: buttons labelled that way that are
+   not close icons (data-keep-color, e.g. the side menu's ☰ collapse button) and "Close this account" (an action). The
+   shop chat button shows its × on a red circle instead, because red on its dark purple would be hard to see. */
+button:is([aria-label="Close"], [aria-label^="Close "], [aria-label="Dismiss"], [aria-label^="Dismiss "]):not([data-keep-color]):not([aria-label="Close this account"]):not([aria-label="Close the chat"]) { color: #c62828 !important; }
+button[aria-label="Close the chat"] { background: #c62828 !important; color: #fff !important; }
+.x-red { color: #c62828; }
+.on-teal :focus-visible { outline-color: #fff; }
+.on-teal .bg-white :focus-visible { outline-color: #0b5c5c; }
+/* Search field opening from the icon: grows in from the right edge. */
+@keyframes searchgrow { from { opacity: 0; clip-path: inset(0 0 0 85% round 999px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 999px); } }
 @media (max-width: 640px) { input, select, textarea { font-size: 16px !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
@@ -75,6 +92,22 @@ body { margin: 0; background: #f2f4f5; color: #000; font-family: Inter, system-u
 .sk{background:linear-gradient(90deg,#e4e6e8 25%,#f4f5f6 37%,#e4e6e8 63%);background-size:400% 100%;animation:skmove 1.4s ease infinite;border-radius:12px}
 @keyframes skmove{0%{background-position:100% 50%}100%{background-position:0 50%}}
 @media print{.no-print{display:none !important}}
+/* Screen text is sized in rem so it follows the reader's browser text-size setting (accessibility). Paper must not:
+   receipts and slips are laid out for 80mm and A4, so in print the root size is pinned at 16px and every rem prints
+   at exactly the old pixel size. */
+@media print{html{font-size:16px !important}}
+/* Paged print sheets (components/PagedSheet.tsx): on paper each sheet is one page with no extra margin (the @page
+   margin applies), and the dark preview overlay around them stops being a fixed, scrolling box so every page prints
+   instead of only the part that fitted on screen. */
+@media print{
+  .print-static{position:static !important;overflow:visible !important;padding:0 !important;background:none !important}
+  .sheet-page{width:auto !important;min-height:var(--ph) !important;padding:0 !important;border-radius:0 !important;box-shadow:none !important;break-after:page;page-break-after:always}
+  .sheet-page:last-child{break-after:auto;page-break-after:auto}
+  body:has(> .print-portal) > #root{display:none !important}
+  .print-copy{position:static !important;left:auto !important}
+}
+/* A print-only copy waiting off screen (measurable, unlike display:none) until the print dialog opens. */
+.print-copy{position:fixed;left:-20000px;top:0;width:max-content}
 
 @keyframes livein{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:none}}
 .live-in{animation:livein .5s ease-out}
@@ -149,3 +182,8 @@ body { margin: 0; background: #f2f4f5; color: #000; font-family: Inter, system-u
 .lo .lo-table, .lo .lo-pay { display: none; }
 @container (min-width: 34rem) { .lo .lo-cards { display: none; } .lo .lo-table { display: table; } }
 @container (min-width: 46rem) { .lo .lo-pay { display: table-cell; } .lo .lo-table { font-size: 0.875rem; } }
+
+/* Bigger tap area for small text links and buttons, without moving anything: extra padding above and below,
+   cancelled by an equal negative margin. Apple's minimum tap target on phones and tablets is 28 x 28 pt
+   (accessibility.md › Mobility). Used on breadcrumbs, footer links, "More details", "Switch user (PIN)". */
+.hit { padding-block: 0.45rem; margin-block: -0.45rem; }

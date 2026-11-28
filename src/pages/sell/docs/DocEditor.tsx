@@ -53,7 +53,7 @@ export default function DocEditor({ doc, setDoc, onSave, onNew, onConvert, flash
   const stamp: Stamp | null = stamp0 ? { ...stamp0, ...(ds.shape ? { shape: ds.shape.toLowerCase() } : {}), ...(ds.color ? { color: ds.color } : {}), ...(ds.word ? { word: ds.word } : {}), ...(ds.date ? { date: ds.date } : {}), sig: ds.sig ? stamp0.sig : '' } : null;
   const useStamp = ds.on;
   const setDs = (p: Partial<NonNullable<Doc['stamp']>>) => up({ stamp: { ...ds, ...p } });
-  const STATUS_COLOR: Record<string, string> = { Draft: '#5f5c5a', Sent: '#0b4f8a', Accepted: '#1f7a2a', Expired: '#c62828', Converted: '#1f7a2a', Paid: '#1f7a2a', 'Part paid': '#b26a00', Unpaid: '#c62828' };
+  const STATUS_COLOR: Record<string, string> = { Draft: '#5f5c5a', Sent: '#0b4f8a', Accepted: '#1f7a2a', Expired: '#c62828', Converted: '#1f7a2a', Paid: '#1f7a2a', 'Part paid': '#935700', Unpaid: '#c62828' };
 
   return (
     <div className="grid gap-6 2xl:grid-cols-[1fr_360px] items-start">
@@ -116,7 +116,7 @@ export default function DocEditor({ doc, setDoc, onSave, onNew, onConvert, flash
             <div className="flex flex-col text-right text-xs gap-0.5"><strong className={cx('text-lg', band ? 'text-white' : '', doc.template === 'exec' && 'font-serif tracking-wide')} style={band ? undefined : { color: accent }}>{title}</strong>{pf && <span>Prepared for {doc.cust.biz || doc.cust.name || '—'}</span>}<span>No. <b>{doc.no}</b></span><span>{doc.date}</span>{doc.ref && <span>Ref. pro-forma {doc.ref}</span>}{pf && <span className="self-end mt-1 px-3 py-1 font-extrabold tracking-[0.12em] uppercase text-[13px]" style={{ border: `3px solid ${STATUS_COLOR[doc.status] || '#5f5c5a'}`, color: STATUS_COLOR[doc.status] || '#5f5c5a', borderRadius: 6 }}>{doc.status}</span>}{pf && doc.validUntil && <span>Valid until {new Date(doc.validUntil).toLocaleDateString('en-GB')}</span>}</div>
           </div>
 
-          <div className="no-print flex items-center gap-2 flex-wrap mb-3"><span className="text-xs font-semibold">Customer type</span>{([['ind', 'Individual'], ['biz', 'Business']] as const).map(([k, l]) => <button key={k} aria-pressed={doc.buyer === k} onClick={() => up({ buyer: k })} className={cx('text-xs px-3 py-1.5 rounded-full border', doc.buyer === k ? 'bg-black text-white border-black' : 'border-line')}>{l}</button>)}<span className="text-xs text-muted">{doc.buyer === 'biz' ? 'VAT 15%, NHIL 2.5% and GETFund 2.5% are added' : 'No VAT, NHIL or GETFund for an individual'}</span></div>
+          <div className="no-print flex items-center gap-2 flex-wrap mb-3"><span className="text-xs font-semibold">Customer type</span>{([['ind', 'Individual'], ['biz', 'Business']] as const).map(([k, l]) => <button key={k} aria-pressed={doc.buyer === k} onClick={() => up({ buyer: k })} className={cx('text-xs px-3 py-1.5 rounded-full border', doc.buyer === k ? 'bg-black text-white border-black' : 'border-line')}>{l}</button>)}<span className="text-xs text-muted">{doc.buyer === 'biz' ? 'VAT 15%, NHIL 2.5% and GETFund 2.5% are added' : 'VAT, NHIL and GETFund · inclusive (individual)'}</span></div>
 
           <div className="flex justify-between gap-6 flex-wrap mb-4">
             <div className="flex flex-col text-sm min-w-[220px]">

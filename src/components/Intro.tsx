@@ -24,8 +24,8 @@ export default function Intro({ d, user, onBack, onGo }: { d: IntroDef; user: st
     <div className="fixed inset-0 z-[600] bg-black/55 flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby={`in-${d.id}`}>
       <section className="bg-white w-full sm:max-w-[640px] max-h-[94vh] overflow-y-auto flex flex-col" style={{ borderRadius: 24 }}>
         <header className="text-white p-6 flex gap-4 items-start" style={{ background: d.color, borderRadius: '24px 24px 0 0' }}>
-          <span className="w-14 h-14 rounded-2xl flex items-center justify-center text-[28px] flex-none" style={{ background: 'rgba(255,255,255,0.18)' }} aria-hidden>{d.icon}</span>
-          <div className="flex flex-col gap-1"><span className="text-[11px] font-bold tracking-[0.12em] opacity-85">BEFORE YOU START</span><h2 id={`in-${d.id}`} className="m-0 text-[24px] font-semibold tracking-tight">{d.title}</h2><span className="text-sm opacity-90">{d.tagline}</span></div>
+          <span className="w-14 h-14 rounded-2xl flex items-center justify-center text-[1.75rem] flex-none" style={{ background: 'rgba(255,255,255,0.18)' }} aria-hidden>{d.icon}</span>
+          <div className="flex flex-col gap-1"><span className="text-[0.6875rem] font-bold tracking-[0.12em] opacity-85">BEFORE YOU START</span><h2 id={`in-${d.id}`} className="m-0 text-[1.5rem] font-semibold tracking-tight">{d.title}</h2><span className="text-sm opacity-90">{d.tagline}</span></div>
         </header>
         <div className="p-6 flex flex-col gap-4 text-sm">
           <p className="m-0 leading-relaxed">{d.what}</p>
@@ -33,7 +33,7 @@ export default function Intro({ d, user, onBack, onGo }: { d: IntroDef; user: st
           {d.forYou && <div className="rounded-2xl p-3.5" style={{ background: '#fff6ec' }}><b>For you: </b>{d.forYou}</div>}
           <div className="rounded-2xl p-3.5" style={{ background: '#eef6f6' }}><b>Example: </b>{d.example}</div>
           <div className="flex flex-col gap-2"><strong>✦ Key terms <span className="font-normal text-[#5f5c5a]">· tap a chip to explain it</span></strong>
-            <div className="flex gap-1.5 flex-wrap">{d.terms.map(([t]) => <button key={t} aria-pressed={term === t} onClick={() => setTerm(term === t ? '' : t)} className={cx('text-[13px] px-3 py-1.5 rounded-full border', term === t ? 'bg-black text-white border-black' : 'bg-white border-[#d9d9d9]')}>{t}</button>)}</div>
+            <div className="flex gap-1.5 flex-wrap">{d.terms.map(([t]) => <button key={t} aria-pressed={term === t} onClick={() => setTerm(term === t ? '' : t)} className={cx('text-[0.8125rem] px-3 py-1.5 rounded-full border', term === t ? 'bg-black text-white border-black' : 'bg-white border-[#d9d9d9]')}>{t}</button>)}</div>
             {term && <div role="status" className="rounded-xl bg-[#f2f4f5] p-3"><b>{term}: </b>{d.terms.find((x) => x[0] === term)?.[1]}</div>}
           </div>
           <div className="flex flex-col gap-1.5"><strong>✦ Common questions</strong>

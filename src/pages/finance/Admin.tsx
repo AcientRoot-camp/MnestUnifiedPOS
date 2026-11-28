@@ -38,10 +38,10 @@ export function Accounts({ c }: { c: Ctx }) {
         {S.acc.map((a) => { const b = balOf(a.id, S); return (
           <article key={a.id} className="card p-5 flex flex-col gap-1">
             <span className="text-xs uppercase tracking-wide text-muted">{KIND[a.kind]}</span>
-            <strong className="text-[15px]">{a.name}</strong>
+            <strong className="text-[0.9375rem]">{a.name}</strong>
             <span className="text-xs text-muted">{a.number}</span>
-            <strong className="text-[22px] font-medium tracking-tightest mt-1">{money(b.bal)}</strong>
-            {b.unc > 0 && <span className="text-xs text-[#b26a00]">+ {money(b.unc)} waiting for your check</span>}
+            <strong className="text-[1.375rem] font-medium tracking-tightest mt-1">{money(b.bal)}</strong>
+            {b.unc > 0 && <span className="text-xs text-[#935700]">+ {money(b.unc)} waiting for your check</span>}
           </article>
         ); })}
       </div>
@@ -49,7 +49,7 @@ export function Accounts({ c }: { c: Ctx }) {
         <T head={['Operator', 'Name on the wallet', 'Wallet number', 'Opening balance', 'Balance now']} rows={wallets.map((w) => [<span key="o" className="pill bg-amber-100 text-amber-900">{w.operator}</span>, <span key="h">{w.holder}<br /><span className="text-xs text-muted">{w.holderType}</span></span>, w.number, money(w.opening), <b key="b">{money(balOf(w.id, S).bal)}</b>])} />
         <div className="p-4 rounded-2xl bg-canvas flex flex-col gap-3">
           <strong>Add a MoMo wallet</strong>
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Operator</span><Pills small opts={[['MTN', 'MTN MoMo'], ['Telecel', 'Telecel Cash'], ['AirtelTigo', 'AirtelTigo Money'], ['Other', 'Other']]} value={mw.op} onChange={(v) => setMw({ ...mw, op: v })} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Operator</span><Pills small opts={[['MTN', 'MTN MoMo'], ['Telecel', 'Telecel Cash'], ['AirtelTigo', 'AirtelTigo Money'], ['Other', 'Other']]} value={mw.op} onChange={(v) => setMw({ ...mw, op: v })} /></div>
           {mw.op === 'Other' && <Field label="Operator name" value={mw.opName} onChange={(v) => setMw({ ...mw, opName: v })} ph="e.g. G-Money, Zeepay" />}
           <Pills small opts={[['Business', 'Business wallet'], ['Personal', 'Personal wallet']]} value={mw.type} onChange={(v) => setMw({ ...mw, type: v })} />
           <div className="flex gap-3 flex-wrap">
@@ -154,7 +154,7 @@ export function Refunds({ c }: { c: Ctx }) {
                   {!can && <span className="text-xs text-muted">Approving and paying refunds is done by a Supervisor, Manager or the Admin.</span>}
                   {can && r.status === 'Approved' && (
                     <div className="p-3 rounded-2xl bg-canvas flex flex-col gap-2">
-                      <span className="text-[13px] font-semibold">Pay out the refund</span>
+                      <span className="text-[0.8125rem] font-semibold">Pay out the refund</span>
                       <Pills small opts={[['MTN MoMo', 'MTN MoMo'], ['Telecel Cash', 'Telecel Cash'], ['Bank transfer', 'Bank transfer'], ['Card reversal', 'Card reversal'], ['Cash', 'Cash']]} value={x.meth || 'MTN MoMo'} onChange={(v) => upd({ meth: v })} />
                       <div className="flex gap-2 items-end flex-wrap"><Field label="Transaction reference" value={x.ref || ''} onChange={(v) => upd({ ref: v })} ph="e.g. MoMo ID 7741203398" /><button onClick={() => { if (!(x.ref || '').trim() && (x.meth || 'MTN MoMo') !== 'Cash') return flash('Enter the transaction reference.', true); save(r.id, { status: 'Payment sent', payRef: x.ref || 'cash', payVia: x.meth || 'MTN MoMo' }, `Payment sent for ${r.id}`, true); }} className="btn-primary">Send payment</button></div>
                     </div>
@@ -163,7 +163,7 @@ export function Refunds({ c }: { c: Ctx }) {
                   {can && ['Refund initiated', 'Approved'].includes(r.status) && <div className="flex gap-2 items-end flex-wrap"><Field label="Reason for rejecting" value={x.why || ''} onChange={(v) => upd({ why: v })} ph="e.g. Items not returned" /><button onClick={() => { if (!(x.why || '').trim()) return flash('Give a reason for rejecting.', true); save(r.id, { status: 'Rejected', rejectReason: x.why }, `Refund ${r.id} rejected`, true); }} className="btn border border-danger text-danger">Reject refund</button></div>}
                   <div className="flex gap-2 items-end flex-wrap"><Field label="Add a note" value={x.note || ''} onChange={(v) => upd({ note: v })} ph="e.g. Customer called, will pick up cash" /><button onClick={() => { if (!(x.note || '').trim()) return; save(r.id, {}, `Note added to ${r.id}: ${x.note}`); upd({ note: '' }); }} className="btn-ghost">Save note</button></div>
                   <div className="p-3 rounded-2xl border border-line flex flex-col gap-2">
-                    <span className="text-[13px] font-semibold">SMS update to the customer</span>
+                    <span className="text-[0.8125rem] font-semibold">SMS update to the customer</span>
                     <div className="grid md:grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1 text-xs text-muted">Message (edit before sending)<textarea rows={4} value={smsTxt} onChange={(e) => upd({ sms: e.target.value })} className="text-sm text-black p-3 rounded-xl border border-line" /><span>{smsTxt.length} characters · {Math.ceil(smsTxt.length / 160)} SMS</span></label>
                       <div className="flex flex-col gap-1"><span className="text-xs text-muted">Preview · to {r.phone}</span><div className="text-sm p-3 rounded-2xl bg-[#e3f2fd]">{smsTxt}</div></div>
@@ -171,7 +171,7 @@ export function Refunds({ c }: { c: Ctx }) {
                     <div className="flex gap-2 flex-wrap"><button onClick={() => save(r.id, {}, `SMS sent to ${r.phone}: ${smsTxt}`, true)} className="btn-primary min-h-9 text-xs">Send SMS update</button><button onClick={() => upd({ sms: undefined })} className="btn-ghost min-h-9 text-xs">Use the message for this stage</button></div>
                   </div>
                   <div className="flex gap-2">{r.orderId && <a href={`${PORTAL_BASE}/orders`} className="btn-ghost min-h-9 text-xs">View order</a>}{can && (r.status === 'Rejected' || r.status === 'Refunded') && <button onClick={() => save(r.id, { status: 'Refund initiated', rejectReason: '' }, `Refund ${r.id} reopened`)} className="btn-ghost min-h-9 text-xs">Reopen</button>}</div>
-                  <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Activity & messages · {r.sms} SMS sent</span>{r.log.map((l, i) => <div key={i} className="flex gap-2 text-xs"><span className="pill bg-canvas">Activity</span><span>{l.t} <span className="text-muted">· {l.at} · {l.by}</span></span></div>)}</div>
+                  <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Activity & messages · {r.sms} SMS sent</span>{r.log.map((l, i) => <div key={i} className="flex gap-2 text-xs"><span className="pill bg-canvas">Activity</span><span>{l.t} <span className="text-muted">· {l.at} · {l.by}</span></span></div>)}</div>
                 </div>
               )}
             </li>
@@ -183,7 +183,7 @@ export function Refunds({ c }: { c: Ctx }) {
   );
 }
 
-const SEV = { high: ['Act now', 'bg-danger', 'Money at risk or overdue'], mid: ['Do soon', 'bg-[#b26a00]', 'Worth doing this week'], low: ['Tips to improve', 'bg-[#0b6bcb]', 'Small changes that help'], info: ['Good to know', 'bg-brand', 'How the business is doing'] } as const;
+const SEV = { high: ['Act now', 'bg-danger', 'Money at risk or overdue'], mid: ['Do soon', 'bg-[#935700]', 'Worth doing this week'], low: ['Tips to improve', 'bg-[#0b6bcb]', 'Small changes that help'], info: ['Good to know', 'bg-brand', 'How the business is doing'] } as const;
 
 export function Assistant({ c }: { c: Ctx }) {
   const { S, scope, goTab } = c;
@@ -211,8 +211,8 @@ export function Assistant({ c }: { c: Ctx }) {
   return (
     <>
       <section className="rounded-4xl bg-black text-white p-5 sm:p-6 flex flex-col gap-4">
-        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center text-lg">✦</span><div><h2 className="m-0 text-lg font-semibold">Ask the finance assistant</h2><span className="text-[13px] text-white/70">It reads takings, banking, cash-ups, expenses and credit from every branch, then answers in plain words.</span></div></div>
-        <div className="flex gap-2 flex-wrap">{Object.entries(ASK).map(([k, [l]]) => <button key={k} aria-pressed={ask === k} onClick={() => setAsk(k)} className={cx('text-[13px] px-3.5 py-2 rounded-full border border-white/30', ask === k ? 'bg-white text-black' : 'text-white hover:bg-white/10')}>{l}</button>)}</div>
+        <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center text-lg">✦</span><div><h2 className="m-0 text-lg font-semibold">Ask the finance assistant</h2><span className="text-[0.8125rem] text-white/70">It reads takings, banking, cash-ups, expenses and credit from every branch, then answers in plain words.</span></div></div>
+        <div className="flex gap-2 flex-wrap">{Object.entries(ASK).map(([k, [l]]) => <button key={k} aria-pressed={ask === k} onClick={() => setAsk(k)} className={cx('text-[0.8125rem] px-3.5 py-2 rounded-full border border-white/30', ask === k ? 'bg-white text-black' : 'text-white hover:bg-white/10')}>{l}</button>)}</div>
         <div className="rounded-3xl bg-white/[0.08] p-4 flex flex-col gap-3">
           <span className="text-xs text-white/60">You asked · {ASK[ask][0]}</span>
           <strong className="text-xl">{bold(title)}</strong>
@@ -225,7 +225,7 @@ export function Assistant({ c }: { c: Ctx }) {
         {(['high', 'mid', 'low', 'info'] as const).map((k) => { const items = ins.filter((i) => i.sev === k); if (!items.length) return null; return (
           <div key={k} className="flex flex-col gap-2">
             <div className="flex items-center gap-2"><strong>{SEV[k][0]}</strong><span className={cx('pill text-white', SEV[k][1])}>{items.length}</span><span className="text-xs text-muted">{SEV[k][2]}</span></div>
-            {items.map((i) => <div key={i.title} className="flex gap-3 items-start p-3 rounded-2xl bg-canvas"><div className="flex-1 flex flex-col"><strong className="text-sm">{i.title}</strong><span className="text-[13px] text-muted">{i.body}</span></div>{i.act && i.tab && <button onClick={() => goTab(i.tab!)} className="text-xs font-semibold px-3 py-2 rounded-full bg-black text-white whitespace-nowrap">{i.act} →</button>}</div>)}
+            {items.map((i) => <div key={i.title} className="flex gap-3 items-start p-3 rounded-2xl bg-canvas"><div className="flex-1 flex flex-col"><strong className="text-sm">{i.title}</strong><span className="text-[0.8125rem] text-muted">{i.body}</span></div>{i.act && i.tab && <button onClick={() => goTab(i.tab!)} className="text-xs font-semibold px-3 py-2 rounded-full bg-black text-white whitespace-nowrap">{i.act} →</button>}</div>)}
           </div>
         ); })}
       </Card>

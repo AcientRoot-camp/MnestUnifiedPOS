@@ -19,7 +19,7 @@ export function OnlineStoreCard({ br, leads, canPost }: { br: string; leads: Lea
   return (
     <section className="bg-white rounded-3xl shadow-card p-5 flex flex-col gap-3 min-w-0 xl:col-span-2" aria-labelledby="crm-web-h">
       <div className="flex justify-between gap-3 items-start flex-wrap">
-        <div><h2 id="crm-web-h" className="m-0 text-lg font-semibold">Online store</h2><span className="text-[13px] text-muted">Sign-ups, orders, messages and reviews from the webstore arrive here as customers, leads, follow-ups and feedback</span></div>
+        <div><h2 id="crm-web-h" className="m-0 text-lg font-semibold">Online store</h2><span className="text-[0.8125rem] text-muted">Sign-ups, orders, messages and reviews from the webstore arrive here as customers, leads, follow-ups and feedback</span></div>
         <div className="flex gap-2 flex-wrap">
           <Link to="/crm/leads" className="text-sm underline">Website leads</Link>
           {canPost && <Link to="/web/codes" className="text-sm underline">Discount codes</Link>}
@@ -58,7 +58,7 @@ export function WebActivity({ phone, staff }: { phone: string; staff: boolean })
       </div>
       {user && <span className="text-xs text-muted">Signed up {user.created}{staff ? '' : ` · ${user.email}`} · {user.wish?.length || 0} in wish list · {user.cart?.length ? `${user.cart.reduce((a, l) => a + l.qty, 0)} item(s) left in basket` : 'basket empty'}</span>}
       <span className="text-xs">{orders.length} web order{orders.length === 1 ? '' : 's'} · {ghs(spend)} spent online</span>
-      {orders.slice(0, staff ? 3 : 5).map((o) => <div key={o.no} className="flex items-center gap-2 flex-wrap text-[13px]"><span className="flex-1 min-w-[160px]">#{o.no} · {o.lines.map((l) => l.name).slice(0, 2).join(', ')}{o.lines.length > 2 ? '…' : ''}<br /><span className="text-xs text-muted">{o.at} · {o.fulfil === 'D' ? 'Delivery' : o.fulfil === 'P' ? 'Pickup' : 'In store'} · {o.pay}</span></span><b>{ghs(o.total)}</b>{o.status === 'Cancelled' && <Pill t="Cancelled" tone="bad" />}{o.returnReq && <Pill t="Return asked" tone="warn" />}</div>)}
+      {orders.slice(0, staff ? 3 : 5).map((o) => <div key={o.no} className="flex items-center gap-2 flex-wrap text-[0.8125rem]"><span className="flex-1 min-w-[160px]">#{o.no} · {o.lines.map((l) => l.name).slice(0, 2).join(', ')}{o.lines.length > 2 ? '…' : ''}<br /><span className="text-xs text-muted">{o.at} · {o.fulfil === 'D' ? 'Delivery' : o.fulfil === 'P' ? 'Pickup' : 'In store'} · {o.pay}</span></span><b>{ghs(o.total)}</b>{o.status === 'Cancelled' && <Pill t="Cancelled" tone="bad" />}{o.returnReq && <Pill t="Return asked" tone="warn" />}</div>)}
     </div>
   );
 }

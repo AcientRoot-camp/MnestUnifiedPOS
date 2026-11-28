@@ -2,7 +2,8 @@
 // a blind stock take (cycle count) counted with a phone camera or a handheld scanner, and a small "scan to pick a
 // product" box for Damages and goods-in forms. A single's barcode counts 1, a carton code counts that product's carton
 // size (e.g. 40), an extra unit's code its size; GS1-128 carton codes also fill the batch and expiry.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Icon from '../../components/Icon';
 import { Link } from 'react-router-dom';
 import BarcodeCamera from '../../components/BarcodeCamera';
 import ScanWaySwitch from '../../components/ScanWaySwitch';
@@ -21,10 +22,52 @@ export function readCode(P: Product[], raw: string): { p: Product; n: number; la
   return r ? { p: r.p, n: r.n, label: r.label, gs1: r.gs1 } : null;
 }
 
+/** Scan icon: a barcode inside a scanning frame (used on the camera button and the scanner-ready line). */
+const SCAN_ICON = 'M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13.5 8v8M17 8v8';
+
+/*
+ * Plug-and-play barcode scanners. A USB or Bluetooth scanner acts like a keyboard: it "types" the code very fast and
+ * presses Enter. The scan box catches that when it has the cursor; useScannerWedge also catches it when the cursor is
+ * NOT in a text field (e.g. right after the page opens, or after tapping a button), so staff never have to click into
+ * the box first. Only the most recently opened scan box listens (wedgeOwner), so two boxes never both take a scan.
+ */
+let wedgeOwner = '';
+const MAX_GAP = 60;   // ms between characters: people type slower than this, scanners much faster
+const MIN_LEN = 4;    // ignore very short bursts
+
+/** useScannerWedge: while `on`, send fast keyboard bursts that end in Enter to onCode (see note above). */
+function useScannerWedge(id: string, on: boolean, onCode: (raw: string) => void) {
+  const cb = useRef(onCode);
+  cb.current = onCode;
+  useEffect(() => {
+    if (!on) return;
+    wedgeOwner = id;
+    let buf = '';
+    let last = 0;
+    const key = (e: KeyboardEvent) => {
+      if (wedgeOwner !== id || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Typing in a field (including this box, which handles its own Enter) is left alone.
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const now = performance.now();
+      if (now - last > MAX_GAP) buf = '';
+      last = now;
+      if (e.key === 'Enter') {
+        if (buf.length >= MIN_LEN) { e.preventDefault(); cb.current(buf); }
+        buf = '';
+      } else if (e.key.length === 1) buf += e.key;
+    };
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('keydown', key, true); if (wedgeOwner === id) wedgeOwner = ''; };
+  }, [id, on]);
+}
+
 /**
  * A scan box for stocking screens, set up for the device: on a phone or tablet the camera is the scanner (multi: it
  * opens straight away and keeps reading item after item); on a laptop or desktop the box is ready for a barcode
  * scanner plugged in by USB or paired by Bluetooth (it types the code and presses Enter), with the camera as a backup.
+ * A plugged-in scanner works even when the cursor is not in the box (useScannerWedge). The Camera / Barcode scanner
+ * switch shows on every box, the compact one included.
  * Inputs: onCode (each code read), label, compact (small box for forms), multi (keep scanning, for counting stock).
  */
 export function ScanBox({ onCode, label, compact = false, multi = false }: { onCode: (raw: string) => void; label: string; compact?: boolean; multi?: boolean }) {
@@ -33,16 +76,22 @@ export function ScanBox({ onCode, label, compact = false, multi = false }: { onC
   const [cam, setCam] = useState(way === 'camera' && multi);
   const id = 'ss-' + label.replace(/\W+/g, '-').toLowerCase();
   const box = useRef<HTMLInputElement>(null); // the scan box: a barcode scanner types into it
+  // Barcode scanner mode: also take scans when the cursor is elsewhere on the page (plug and play).
+  useScannerWedge(id, way === 'scanner' && !cam, onCode);
   return (
     <div className="flex flex-col gap-2">
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim()) { onCode(v); setV(''); } }}>
         <label className="sr-only" htmlFor={id}>{label}</label>
-        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode'} autoComplete="off" className={cx('flex-1 min-w-0 px-4 rounded-2xl border-2 border-black tracking-[0.08em] outline-none', compact ? 'h-10 text-[15px]' : 'h-12 text-[17px]')} />
-        <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className={cx('px-4 rounded-full text-white text-sm font-semibold whitespace-nowrap', compact ? 'h-10' : 'h-12')} style={{ background: '#0b5c5c' }}>{cam ? 'Close camera' : way === 'camera' ? '📷 Scan with camera' : 'Camera'}</button>
+        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode'} autoComplete="off" className={cx('flex-1 min-w-0 px-4 rounded-2xl border-2 border-black tracking-[0.08em] outline-none', compact ? 'h-10 text-[0.9375rem]' : 'h-12 text-[1.0625rem]')} />
+        <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className={cx('inline-flex items-center gap-2 px-4 rounded-full text-white text-sm font-semibold whitespace-nowrap', compact ? 'h-10' : 'h-12')} style={{ background: '#0b5c5c' }}><Icon d={SCAN_ICON} size={18} stroke={2} />{cam ? 'Close camera' : 'Scan with camera'}</button>
       </form>
       {cam && <BarcodeCamera continuous={multi} onRead={(raw) => { if (!multi) setCam(false); onCode(raw); }} height={compact ? 170 : 220} caption={multi ? 'Scan item after item · the camera stays on' : 'Hold the barcode inside the frame'} />}
-      {/* Camera: opens the camera (counting) after access is allowed. Barcode scanner: camera off, cursor in the scan box. */}
-      {!compact && <ScanWaySwitch onChange={(w) => { setCam(w === 'camera' && multi); if (w === 'scanner') window.setTimeout(() => box.current?.focus(), 0); }} />}
+      {/* Scanner ready: a plugged-in USB or paired Bluetooth scanner can scan straight away, cursor or not. */}
+      {way === 'scanner' && !cam && <span className="inline-flex items-center gap-1.5 text-xs text-ok font-semibold"><Icon d={SCAN_ICON} size={15} stroke={2} />Barcode scanner ready · scan the barcode any time</span>}
+      {/* Camera / Barcode scanner switch (on the compact "Scan to pick the product" box too). Camera asks the browser for
+          the camera first and then opens it (it keeps scanning when counting stock); Barcode scanner closes the camera
+          and puts the cursor in the scan box. */}
+      <ScanWaySwitch onChange={(w) => { setCam(w === 'camera'); if (w === 'scanner') window.setTimeout(() => box.current?.focus(), 0); }} />
     </div>
   );
 }
@@ -51,7 +100,7 @@ export function ScanBox({ onCode, label, compact = false, multi = false }: { onC
 export const Note = ({ m }: { m: { ok: boolean; t: string; code?: string } | null }) => !m ? null : (
   <div role="status" className="rounded-2xl bg-white px-4 py-3 text-sm flex items-center gap-3 flex-wrap" style={{ border: `2px solid ${m.ok ? '#1f7a2a' : '#c62828'}` }}>
     <span className="flex-1">{m.t}</span>
-    {m.code && <Link to={`/products?barcode=${encodeURIComponent(m.code)}`} className="h-9 px-4 rounded-full bg-black text-white text-[13px] font-semibold inline-flex items-center hover:text-white">Add as new product</Link>}
+    {m.code && <Link to={`/products?barcode=${encodeURIComponent(m.code)}`} className="h-9 px-4 rounded-full bg-black text-white text-[0.8125rem] font-semibold inline-flex items-center hover:text-white">Add as new product</Link>}
   </div>
 );
 /** The message for a code that is not a product: unknown 8–14 digits get "Add as new product". */
@@ -66,7 +115,7 @@ export function ScanPick({ P, onPick, label = 'Scan to pick the product' }: { P:
   const [msg, setMsg] = useState<{ ok: boolean; t: string; code?: string } | null>(null);
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold">{label}</span>
+      <span className="text-[0.8125rem] font-semibold">{label}</span>
       <ScanBox compact label={label} onCode={(raw) => { const r = readCode(P, raw); if (!r) return setMsg(unknownMsg(raw)); setMsg({ ok: true, t: `Scanned · ${r.p.name}${r.n !== 1 ? ` (${r.label})` : ''}` }); onPick(r.p, r.n); }} />
       <Note m={msg} />
     </div>
@@ -121,7 +170,7 @@ export function ReceiveScan({ doc, P, onPost, onClose }: { doc: RecvDoc; P: Prod
           </form>
         )}
         <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted">{['Product', 'Expected', 'Scanned', 'Difference', ''].map((h) => <th key={h} className="py-1.5 pr-3 font-medium">{h}</th>)}</tr></thead>
-          <tbody>{names.map((n) => { const d = (got[n] || 0) - exp(n); return <tr key={n} className="border-t border-line"><td className="py-2 pr-3 font-medium">{n}{sns[n]?.length ? <span className="block text-xs text-muted">SN {sns[n].join(', ')}</span> : null}{bt[n]?.batch || bt[n]?.expiry ? <span className="block text-xs text-muted">Batch {bt[n].batch || '—'} · expires {bt[n].expiry || '—'}</span> : null}</td><td className="py-2 pr-3">{exp(n)}</td><td className="py-2 pr-3"><b>{got[n] || 0}</b></td><td className={cx('py-2 pr-3 font-semibold', d < 0 ? 'text-danger' : d > 0 ? 'text-[#b26a00]' : 'text-ok')}>{d === 0 ? '✓ 0' : d > 0 ? `+${d}` : d}</td><td className="py-2 whitespace-nowrap"><button aria-label={`One less ${n}`} onClick={() => add(n, -1)} className="w-7 h-7 rounded-full border border-line">−</button> <button aria-label={`One more ${n}`} onClick={() => add(n, 1)} className="w-7 h-7 rounded-full border border-line">+</button></td></tr>; })}</tbody></table></div>
+          <tbody>{names.map((n) => { const d = (got[n] || 0) - exp(n); return <tr key={n} className="border-t border-line"><td className="py-2 pr-3 font-medium">{n}{sns[n]?.length ? <span className="block text-xs text-muted">SN {sns[n].join(', ')}</span> : null}{bt[n]?.batch || bt[n]?.expiry ? <span className="block text-xs text-muted">Batch {bt[n].batch || '—'} · expires {bt[n].expiry || '—'}</span> : null}</td><td className="py-2 pr-3">{exp(n)}</td><td className="py-2 pr-3"><b>{got[n] || 0}</b></td><td className={cx('py-2 pr-3 font-semibold', d < 0 ? 'text-danger' : d > 0 ? 'text-[#935700]' : 'text-ok')}>{d === 0 ? '✓ 0' : d > 0 ? `+${d}` : d}</td><td className="py-2 whitespace-nowrap"><button aria-label={`One less ${n}`} onClick={() => add(n, -1)} className="w-7 h-7 rounded-full border border-line">−</button> <button aria-label={`One more ${n}`} onClick={() => add(n, 1)} className="w-7 h-7 rounded-full border border-line">+</button></td></tr>; })}</tbody></table></div>
         {batchLines.length > 0 && (
           <div className="flex flex-col gap-2 rounded-2xl bg-[#f2f4f5] p-3">
             <b className="text-sm">Batch &amp; expiry · one per delivery line (filled automatically from GS1 carton codes)</b>
@@ -164,8 +213,8 @@ export function StockInScan({ P, places, onPost, onClose }: { P: Product[]; plac
       <section role="dialog" aria-modal="true" aria-labelledby="si-h" onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl bg-white rounded-[28px] p-6 flex flex-col gap-4 my-8">
         <div className="flex justify-between items-start gap-2"><div><h2 id="si-h" className="m-0 text-lg font-semibold">Stock in by scanning</h2><span className="text-sm text-muted">Scan each item as you put it away. On a tablet or phone the camera keeps scanning; on a laptop or desktop use the barcode scanner.</span></div><button onClick={onClose} aria-label="Close" className="w-9 h-9 rounded-full hover:bg-canvas text-xl">×</button></div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-[13px] font-semibold">Add stock to<select value={to} onChange={(e) => setTo(e.target.value as StockInTo)} className="field py-2.5 font-normal">{places.map((b) => <option key={b} value={b}>{brName(b)}</option>)}</select></label>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold">Reference (optional)<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. supplier invoice NAS-20441" className="field py-2.5 font-normal" /></label>
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Add stock to<select value={to} onChange={(e) => setTo(e.target.value as StockInTo)} className="field py-2.5 font-normal">{places.map((b) => <option key={b} value={b}>{brName(b)}</option>)}</select></label>
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Reference (optional)<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. supplier invoice NAS-20441" className="field py-2.5 font-normal" /></label>
         </div>
         <ScanBox multi onCode={scan} label="Scan an item to stock in" />
         <Note m={msg} />
@@ -205,8 +254,8 @@ export function StockTake({ P, onHand, me, branches, onPost }: { P: Product[]; o
   if (!draft) return (
     <div className="flex flex-col gap-4">
       <div className="flex gap-3 flex-wrap items-end">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Branch<select value={br} onChange={(e) => setBr(e.target.value as BrId)} className="px-4 py-2.5 rounded-full border border-line font-normal">{BRS.filter((b) => branches.includes(b.id)).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Aisle / category<select value={cat} onChange={(e) => setCat(e.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal">{cats.map((c) => <option key={c}>{c}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Branch<select value={br} onChange={(e) => setBr(e.target.value as BrId)} className="px-4 py-2.5 rounded-full border border-line font-normal">{BRS.filter((b) => branches.includes(b.id)).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Aisle / category<select value={cat} onChange={(e) => setCat(e.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal">{cats.map((c) => <option key={c}>{c}</option>)}</select></label>
         <button onClick={() => { setDraft({ id: 'SC-' + Date.now().toString().slice(-5), br, cat, by: me, started: new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), counts: {} }); setReview(false); setMsg(null); }} className="btn-primary">Start count</button>
       </div>
       <span className="text-sm text-muted">Counted on a phone or with a handheld scanner. The expected numbers stay hidden until you review, so the count is honest.</span>
@@ -241,7 +290,7 @@ export function StockTake({ P, onHand, me, branches, onPost }: { P: Product[]; o
       ) : (
         <>
           <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted">{['Product', 'Expected', 'Counted', 'Variance'].map((h) => <th key={h} className="py-1.5 pr-3 font-medium">{h}</th>)}</tr></thead>
-            <tbody>{items.map((p) => { const l = lines.find((x) => x.p.id === p.id); return <tr key={p.id} className="border-t border-line"><td className="py-2 pr-3">{p.name}</td><td className="py-2 pr-3">{onHand(p, draft.br)}</td><td className="py-2 pr-3">{l ? l.counted : <span className="text-muted">Not counted</span>}</td><td className={cx('py-2 pr-3 font-semibold', l && l.diff < 0 ? 'text-danger' : l && l.diff > 0 ? 'text-[#b26a00]' : '')}>{!l ? '—' : l.diff === 0 ? '0' : `${l.diff > 0 ? '+' : '−'}${Math.abs(l.diff)} · ${ghs(Math.abs(l.value))}`}</td></tr>; })}</tbody></table></div>
+            <tbody>{items.map((p) => { const l = lines.find((x) => x.p.id === p.id); return <tr key={p.id} className="border-t border-line"><td className="py-2 pr-3">{p.name}</td><td className="py-2 pr-3">{onHand(p, draft.br)}</td><td className="py-2 pr-3">{l ? l.counted : <span className="text-muted">Not counted</span>}</td><td className={cx('py-2 pr-3 font-semibold', l && l.diff < 0 ? 'text-danger' : l && l.diff > 0 ? 'text-[#935700]' : '')}>{!l ? '—' : l.diff === 0 ? '0' : `${l.diff > 0 ? '+' : '−'}${Math.abs(l.diff)} · ${ghs(Math.abs(l.value))}`}</td></tr>; })}</tbody></table></div>
           <span className="text-sm">Total variance {varValue < 0 ? '−' : ''}{ghs(Math.abs(varValue))} at cost{lines.length < items.length ? ` · ${items.length - lines.length} not counted (left as they are)` : ''}.</span>
           <div className="flex gap-2"><button onClick={() => setReview(false)} className="btn-ghost">Back to counting</button><button onClick={() => { onPost({ id: draft.id, br: draft.br, cat: draft.cat, by: draft.by, at: new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), lines: lines.map(({ name, expected, counted, diff, value }) => ({ name, expected, counted, diff, value })) }); setDraft(null); setReview(false); }} className="btn-primary">Post count</button></div>
         </>

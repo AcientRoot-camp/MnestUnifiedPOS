@@ -147,7 +147,7 @@ export function badgesOf(p: SP, brId?: string): Badge[] {
   if (p.was && p.was > p.price) B.push({ t: `Sale −${Math.round((1 - p.price / p.was) * 100)}%`, cls: 'bg-danger text-white' });
   if (p.best) B.push({ t: '★ Best seller', cls: 'bg-[#f2b705] text-black' });
   if (oos) B.push({ t: 'Out of stock', cls: 'bg-sub text-white' });
-  else if (brId ? (p.stock[brId] ?? 0) <= 10 : isLow(p)) B.push({ t: 'Low stock', cls: 'bg-[#b26a00] text-white' });
+  else if (brId ? (p.stock[brId] ?? 0) <= 10 : isLow(p)) B.push({ t: 'Low stock', cls: 'bg-[#935700] text-white' });
   return B;
 }
 
@@ -211,7 +211,7 @@ export const pwRules = (pw: string) => [
   { ok: /\d/.test(pw), t: 'At least one number' },
   { ok: /[^A-Za-z0-9]/.test(pw), t: 'At least one symbol' },
 ];
-export const pwMeter = (pw: string) => { const n = pwRules(pw).filter((r) => r.ok).length; return { n, label: !pw ? '—' : n <= 1 ? 'Weak' : n === 2 ? 'Fair' : n === 3 ? 'Good' : 'Strong', cls: n <= 1 ? 'bg-danger' : n === 2 ? 'bg-[#b26a00]' : n === 3 ? 'bg-[#f2b705]' : 'bg-ok' }; };
+export const pwMeter = (pw: string) => { const n = pwRules(pw).filter((r) => r.ok).length; return { n, label: !pw ? '—' : n <= 1 ? 'Weak' : n === 2 ? 'Fair' : n === 3 ? 'Good' : 'Strong', cls: n <= 1 ? 'bg-danger' : n === 2 ? 'bg-[#935700]' : n === 3 ? 'bg-[#f2b705]' : 'bg-ok' }; };
 
 /* ---------- orders ---------- */
 export type Fulfil = 'D' | 'P' | 'I';

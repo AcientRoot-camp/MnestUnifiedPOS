@@ -37,7 +37,7 @@ export const inp = 'w-full h-11 px-4 rounded-full border border-line text-sm bg-
 export function Head({ title, sub, actions }: { title: string; sub: string; actions?: ReactNode }) {
   return (
     <header className="flex items-start justify-between gap-4 flex-wrap">
-      <div className="flex flex-col gap-1 min-w-0"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{title}</h1><p className="m-0 text-sm text-muted">{sub}</p></div>
+      <div className="flex flex-col gap-1 min-w-0"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{title}</h1><p className="m-0 text-sm text-muted">{sub}</p></div>
       {actions && <div className="flex gap-2 flex-wrap items-center">{actions}</div>}
     </header>
   );
@@ -47,17 +47,17 @@ export function Tile({ l, v, n, tone, onClick }: { l: string; v: ReactNode; n?: 
   return (
     <El onClick={onClick} className={cx('bg-white rounded-3xl shadow-card p-4 flex flex-col gap-0.5 min-w-0 text-left', onClick && 'hover:ring-2 hover:ring-brand')}>
       <span className="text-xs text-muted">{l}</span>
-      <strong className="text-2xl font-semibold tracking-tight" style={{ color: tone === 'bad' ? '#c62828' : tone === 'warn' ? '#b26a00' : tone === 'ok' ? '#1f7a2a' : undefined }}>{v}</strong>
+      <strong className="text-2xl font-semibold tracking-tight" style={{ color: tone === 'bad' ? '#c62828' : tone === 'warn' ? '#935700' : tone === 'ok' ? '#1f7a2a' : undefined }}>{v}</strong>
       {n && <span className="text-xs text-muted">{n}</span>}
     </El>
   );
 }
-const TONES = { ok: ['#e7f4e8', '#1f7a2a'], warn: ['#fff8e1', '#b26a00'], bad: ['#fbeaea', '#c62828'], info: ['#e3f2fd', '#0b4f8a'], teal: ['#eef6f6', '#0b5c5c'], mute: ['#f2f4f5', '#3d3a38'], dark: ['#000', '#fff'] } as const;
+const TONES = { ok: ['#e7f4e8', '#1f7a2a'], warn: ['#fff8e1', '#935700'], bad: ['#fbeaea', '#c62828'], info: ['#e3f2fd', '#0b4f8a'], teal: ['#eef6f6', '#0b5c5c'], mute: ['#f2f4f5', '#3d3a38'], dark: ['#000', '#fff'] } as const;
 export function Pill({ t, tone = 'mute' }: { t: ReactNode; tone?: keyof typeof TONES }) {
-  return <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: TONES[tone][0], color: TONES[tone][1] }}>{t}</span>;
+  return <span className="inline-flex items-center text-[0.6875rem] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap" style={{ background: TONES[tone][0], color: TONES[tone][1] }}>{t}</span>;
 }
 export const TIER: Record<string, [string, string]> = { Gold: ['#fff3cd', '#8a6400'], Silver: ['#eceff1', '#455a64'], Bronze: ['#f6e3d4', '#8a4b1f'] };
-export const TierPill = ({ tier }: { tier: string }) => <span className="inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-full" style={{ background: TIER[tier]?.[0], color: TIER[tier]?.[1] }}>{tier}</span>;
+export const TierPill = ({ tier }: { tier: string }) => <span className="inline-flex items-center text-[0.6875rem] font-bold px-2.5 py-1 rounded-full" style={{ background: TIER[tier]?.[0], color: TIER[tier]?.[1] }}>{tier}</span>;
 
 /** Restricted action: lock note + Request (Manager/Supervisor). Sales staff never see these (hidden by the caller). */
 export function Lock({ text, req, onRequest }: { text: string; req?: string; onRequest?: () => void }) {
@@ -65,7 +65,7 @@ export function Lock({ text, req, onRequest }: { text: string; req?: string; onR
     <div className="flex items-center gap-2 flex-wrap text-sm px-4 py-2.5 rounded-2xl" style={{ background: '#fff8e1', color: '#7a4a00' }}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
       <span className="flex-1 min-w-[180px]">{text}</span>
-      {onRequest && <button onClick={onRequest} className="h-9 px-3.5 rounded-full bg-white border border-[#b26a00] text-[13px] font-semibold">{req || 'Request from Admin'}</button>}
+      {onRequest && <button onClick={onRequest} className="h-9 px-3.5 rounded-full bg-white border border-[#935700] text-[0.8125rem] font-semibold">{req || 'Request from Admin'}</button>}
     </div>
   );
 }
@@ -87,7 +87,7 @@ export function Toastish({ msg, onClose }: { msg: string; onClose: () => void })
   return <NoticeModal msg={msg} onClose={onClose} />;
 }
 export function Chips<T extends string>({ opts, value, onChange, label }: { opts: [T, string][]; value: T; onChange: (v: T) => void; label?: string }) {
-  return <div role="group" aria-label={label} className="flex gap-1.5 flex-wrap">{opts.map(([k, l]) => <button key={k} aria-pressed={value === k} onClick={() => onChange(k)} className={cx('min-h-9 px-3.5 rounded-full border text-[13px]', value === k ? 'bg-black text-white border-black font-semibold' : 'bg-white border-[#d9d9d9]')}>{l}</button>)}</div>;
+  return <div role="group" aria-label={label} className="flex gap-1.5 flex-wrap">{opts.map(([k, l]) => <button key={k} aria-pressed={value === k} onClick={() => onChange(k)} className={cx('min-h-9 px-3.5 rounded-full border text-[0.8125rem]', value === k ? 'bg-black text-white border-black font-semibold' : 'bg-white border-[#d9d9d9]')}>{l}</button>)}</div>;
 }
 /** Bars for small charts (no new colours). */
 export function Bars({ rows, money }: { rows: [string, number, string?][]; money?: (n: number) => string }) {

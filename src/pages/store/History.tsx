@@ -86,7 +86,7 @@ export function PaymentsTab({ my }: { my: ShopOrder[] }) {
       {/* Phones: one card per payment. */}
       <div className="md:hidden flex flex-col gap-2.5">{rows.map((r) => (
         <article key={r.o.no} className="rounded-3xl border border-line p-4 flex flex-col gap-2">
-          <div className="flex justify-between gap-3"><span className="flex flex-col"><strong className="text-sm">#{r.o.no}</strong><span className="text-xs text-muted">{dateOf(r.o)}</span></span><span className="flex flex-col items-end gap-1"><strong>{r.status === 'Refunded' ? '+ ' : ''}{money(r.o.total)}</strong><span className={cx('text-[11px] font-bold px-2 py-0.5 rounded-full', TONE[r.status])}>{r.status}</span></span></div>
+          <div className="flex justify-between gap-3"><span className="flex flex-col"><strong className="text-sm">#{r.o.no}</strong><span className="text-xs text-muted">{dateOf(r.o)}</span></span><span className="flex flex-col items-end gap-1"><strong>{r.status === 'Refunded' ? '+ ' : ''}{money(r.o.total)}</strong><span className={cx('text-[0.6875rem] font-bold px-2 py-0.5 rounded-full', TONE[r.status])}>{r.status}</span></span></div>
           <span className="text-sm">{r.method}</span><span className="text-xs text-muted">{r.note}{r.ref !== '—' ? ` · ref ${r.ref}` : ''}</span>
           <div className="flex gap-2">{r.o.paid && <button onClick={() => void downloadShopDoc(r.o, W, 'receipt')} className="h-9 px-3 rounded-full border border-line text-xs font-semibold">⬇ Receipt</button>}<button onClick={() => void downloadShopDoc(r.o, W, 'invoice')} className="h-9 px-3 rounded-full border border-line text-xs font-semibold">⬇ Invoice</button></div>
         </article>

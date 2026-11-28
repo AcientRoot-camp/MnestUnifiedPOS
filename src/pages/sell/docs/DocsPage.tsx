@@ -101,7 +101,7 @@ export default function DocsPage({ mode }: { mode: 'pf' | 'inv' }) {
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex flex-col gap-1">
-          <div className="flex items-center gap-3 flex-wrap"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{pf ? 'Pro-forma invoices' : 'Invoices & Receipts'}</h1>{pf && <button onClick={() => setIntro(true)} className="text-[13px] px-3 py-1.5 rounded-full border border-brand text-brand">ⓘ What is a pro-forma?</button>}</div>
+          <div className="flex items-center gap-3 flex-wrap"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{pf ? 'Pro-forma invoices' : 'Invoices & Receipts'}</h1>{pf && <button onClick={() => setIntro(true)} className="text-[0.8125rem] px-3 py-1.5 rounded-full border border-brand text-brand">ⓘ What is a pro-forma?</button>}</div>
           <p className="m-0 text-sm text-muted">{pf ? 'Estimates and quotations for customers · set how long they are valid and the advance needed · convert to an invoice when accepted' : 'Every invoice and receipt the system makes from sales, credit sales, hire purchase and the webstore · numbered per company and branch · open, print, share or upload'}</p>
         </div>
       </header>
@@ -114,9 +114,9 @@ export default function DocsPage({ mode }: { mode: 'pf' | 'inv' }) {
       {tab !== 'sheet' && (
         <>
           {tab !== 'upload' && <section className="card p-5 sm:p-6 flex flex-col gap-4">
-            <div className="flex justify-between gap-3 flex-wrap"><div><h2 className="m-0 text-lg font-semibold">{tabs.find((x) => x[0] === tab)?.[1] ?? 'Every receipt and invoice'}</h2><span className="text-[13px] text-muted">{pf ? 'All pro-formas from every branch' : 'Sales receipts and invoices, credit sales, hire purchase, pro-formas, typed invoices and online orders, from every branch'}</span></div><button onClick={csv} className="btn-ghost min-h-9 text-xs">Download list (CSV)</button></div>
+            <div className="flex justify-between gap-3 flex-wrap"><div><h2 className="m-0 text-lg font-semibold">{tabs.find((x) => x[0] === tab)?.[1] ?? 'Every receipt and invoice'}</h2><span className="text-[0.8125rem] text-muted">{pf ? 'All pro-formas from every branch' : 'Sales receipts and invoices, credit sales, hire purchase, pro-formas, typed invoices and online orders, from every branch'}</span></div><button onClick={csv} className="btn-ghost min-h-9 text-xs">Download list (CSV)</button></div>
             <div className="flex gap-2 items-end flex-wrap">
-              <label className="flex flex-col gap-1 text-[13px] font-semibold flex-1 min-w-[260px]">Search receipts and invoices<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search number, code, customer, phone, item, staff…" className="h-11 rounded-full bg-white px-4 text-sm font-normal" style={{ border: '1.5px solid #000' }} /></label>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1 min-w-[260px]">Search receipts and invoices<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search number, code, customer, phone, item, staff…" className="h-11 rounded-full bg-white px-4 text-sm font-normal" style={{ border: '1.5px solid #000' }} /></label>
               {q && <button onClick={() => setQ('')} className="btn-ghost">Clear</button>}
             </div>
             <div className="flex gap-4 flex-wrap items-center">
@@ -222,12 +222,12 @@ export default function DocsPage({ mode }: { mode: 'pf' | 'inv' }) {
             </div>
             {r.sale ? <div className="overflow-y-auto p-4"><SalesInvoice s={r.sale} /></div> :             <article className="print-doc overflow-y-auto p-8 flex flex-col gap-3 text-sm">
               <div className="flex justify-between gap-4 border-b-2 border-black pb-3"><b className="text-base">Ebenezer Unique Ventures</b><div className="text-right"><b className="tracking-wide">{r.type.toUpperCase()}</b><br />No. {r.no} · Code {r.code}<br />{r.date}</div></div>
-              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[11px] uppercase text-muted">Customer</span><br /><b>{r.cust}</b><br />{r.phone}</div><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[11px] uppercase text-muted">Details</span><br />Sold by {r.by}<br />{r.br} · {r.meth}</div></div>
-              <div><span className="text-[11px] uppercase text-muted">Items</span><p className="m-0">{r.items}</p></div>
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[0.6875rem] uppercase text-muted">Customer</span><br /><b>{r.cust}</b><br />{r.phone}</div><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[0.6875rem] uppercase text-muted">Details</span><br />Sold by {r.by}<br />{r.br} · {r.meth}</div></div>
+              <div><span className="text-[0.6875rem] uppercase text-muted">Items</span><p className="m-0">{r.items}</p></div>
               <div className="flex justify-between font-bold text-base border-t-2 border-black pt-2"><span>Total</span><span>{ghs(r.total)}</span></div>
               <span className="text-xs">Status: {r.status}</span>
             </article>}
-            <button onClick={() => setPrev(null)} className="h-12 border-t border-line text-sm font-semibold">✕ Close</button>
+            <button onClick={() => setPrev(null)} className="h-12 border-t border-line text-sm font-semibold"><span className="x-red" aria-hidden>✕</span> Close</button>
           </div>
         </div>
       ); })()}

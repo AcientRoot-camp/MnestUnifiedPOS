@@ -36,7 +36,7 @@ export default function Contracts() {
       </Head>
       <Pills opts={[['details', 'Details'], ['payments', 'Payments'], ['docs', 'Documents'], ['report', 'Report']]} value={tab} onChange={setTab} />
       <Msg text={msg} onClose={() => setMsg('')} />
-      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">{kpis.map(([l, v]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[13px] text-muted">{l}</span><strong className={cx('text-[24px] font-medium tracking-tightest', l === 'In arrears' && arrearsTotal ? 'text-danger' : '')}>{v}</strong></div>)}</div>
+      <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(180px,1fr))]">{kpis.map(([l, v]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[0.8125rem] text-muted">{l}</span><strong className={cx('text-[1.5rem] font-medium tracking-tightest', l === 'In arrears' && arrearsTotal ? 'text-danger' : '')}>{v}</strong></div>)}</div>
 
       {tab === 'details' && (
         <>
@@ -56,7 +56,7 @@ export default function Contracts() {
         <div className="grid gap-6 xl:grid-cols-[1fr_380px] items-start">
           <div className="flex flex-col gap-6">
             <Card title="Arrears">
-              <label className="text-[13px] font-semibold flex flex-col gap-1">Search payments<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search month, reference or amount" className="field py-2 font-normal" /></label>
+              <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Search payments<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search month, reference or amount" className="field py-2 font-normal" /></label>
               <T head={['Month', 'Due', 'Paid', 'Owed', 'Action']} rows={arrears.filter((m) => !q || (m.name + m.owed).toLowerCase().includes(q.toLowerCase())).map((m) => [`${m.name} 2026`, ghs(DUE), ghs(m.paid), <b key="o" className="text-danger">{ghs(m.owed)}</b>, <button key="r" onClick={() => setForm({ month: m.k, ref: '' })} className="text-xs font-semibold px-3 py-1.5 rounded-full bg-black text-white">Record payment</button>])} />
             </Card>
             <Card title="Payments received">
@@ -66,9 +66,9 @@ export default function Contracts() {
           <Card title="Record payment">
             {!form ? <span className="text-sm text-muted">Pick a month in Arrears to record its payment.</span> : (
               <>
-                <label className="text-[13px] font-semibold flex flex-col gap-1">For month<input readOnly value={`${MONTHS[form.month]} 2026`} className="field py-2 font-normal bg-canvas" /></label>
-                <label className="text-[13px] font-semibold flex flex-col gap-1">Amount (GHS)<input readOnly value={(DUE - paidOf(form.month)).toFixed(2)} className="field py-2 font-normal bg-canvas" /></label>
-                <label className="text-[13px] font-semibold flex flex-col gap-1">Bank reference<input value={form.ref} onChange={(e) => setForm({ ...form, ref: e.target.value })} placeholder="From the bank advice" className="field py-2 font-normal" /></label>
+                <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">For month<input readOnly value={`${MONTHS[form.month]} 2026`} className="field py-2 font-normal bg-canvas" /></label>
+                <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Amount (GHS)<input readOnly value={(DUE - paidOf(form.month)).toFixed(2)} className="field py-2 font-normal bg-canvas" /></label>
+                <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Bank reference<input value={form.ref} onChange={(e) => setForm({ ...form, ref: e.target.value })} placeholder="From the bank advice" className="field py-2 font-normal" /></label>
                 <button onClick={record} className="btn-primary">Save payment</button>
               </>
             )}
@@ -98,7 +98,7 @@ export default function Contracts() {
         <>
           <Card title="Due vs paid · 2026" sub="Grey = due · violet = paid">
             <div className="flex items-end gap-2 h-44">{months.slice(0, 10).map((m) => <div key={m.name} className="flex-1 flex items-end gap-0.5 h-full" title={`${m.name}: due ${ghs(DUE)}, paid ${ghs(m.paid)}`}><div className="flex-1 bg-[#d9d9d9] rounded-t" style={{ height: '100%' }} /><div className="flex-1 bg-[#6b3fa0] rounded-t" style={{ height: `${(m.paid / DUE) * 100}%` }} /></div>)}</div>
-            <div className="flex gap-2">{months.slice(0, 10).map((m) => <span key={m.name} className="flex-1 text-center text-[11px] text-muted">{m.name}</span>)}</div>
+            <div className="flex gap-2">{months.slice(0, 10).map((m) => <span key={m.name} className="flex-1 text-center text-[0.6875rem] text-muted">{m.name}</span>)}</div>
           </Card>
           <Card title="Summary" actions={<div className="flex gap-2"><button onClick={() => window.print()} className="btn-ghost min-h-9 text-xs">Export PDF</button><button onClick={() => download('contract-2026.xls', [['Month', 'Due', 'Paid', 'Owed'], ...months.slice(0, 10).map((m) => [m.name, DUE, m.paid, m.owed])])} className="btn-ghost min-h-9 text-xs">Export Excel</button><button onClick={() => download('contract-2026.csv', [['Month', 'Due', 'Paid', 'Owed'], ...months.slice(0, 10).map((m) => [m.name, DUE, m.paid, m.owed])])} className="btn-ghost min-h-9 text-xs">Export CSV</button></div>}>
             <p className="m-0 text-sm print-doc">From January to October 2026 the main contractor owed {ghs(DUE * 10)} at a monthly payment of {ghs(DUE)}. {ghs(paidTotal)} has been received and {ghs(arrearsTotal)} is in arrears across {arrears.length} months. The average payment delay is 19 days after the due date.</p>

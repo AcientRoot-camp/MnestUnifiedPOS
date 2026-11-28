@@ -68,7 +68,7 @@ export default function Developer() {
   const t0 = ALIAS[tab || ''] || tab || saved;
   const T = TABS.some(([k]) => k === t0) ? t0 : 'monitor';
   useEffect(() => { if (T !== saved) setSaved(T); }, [T]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (session?.role !== 'developer') return <><header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Developer console</h1></header><SupportOnly /></>;
+  if (session?.role !== 'developer') return <><header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Developer console</h1></header><SupportOnly /></>;
   const locked = !access.allowed;
   const act = (what: string, area = 'Developer console', issue = '') => { devLog(what, area, issue); setMsg(what); };
   const go = (k: string) => nav(`/developer/${k}`);
@@ -78,7 +78,7 @@ export default function Developer() {
   return (
     <Ctx.Provider value={{ d, act, say: setMsg, ask: setAsk, locked }}>
       <header className="flex flex-col gap-1">
-        <h1 className="m-0 text-[30px] font-medium tracking-tightest">Developer console</h1>
+        <h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Developer console</h1>
         <p className="m-0 text-sm text-muted">{SUPPORT} · anonymous system developer account · backend maintenance only</p>
         <span className={cx('text-xs font-semibold w-fit px-3 py-1 rounded-full', locked ? 'bg-red-100 text-danger' : 'bg-green-100 text-ok')}>{locked ? `Access paused by the Admin (${access.by}) · you can look but not change anything` : `Access: the Admin (${access.by}) allows ${access.scope} · since ${access.at}`}</span>
       </header>

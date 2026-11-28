@@ -253,7 +253,7 @@ export const CATS0: Category[] = [
   { name: 'Fridge', desc: 'Single-door, double-door and large fridges · hire purchase available', parent: '', color: '#0b6bcb', till: true, online: true, archived: false },
   { name: 'Air Conditioner', desc: 'Split and inverter air conditioners, 1HP to 2.5HP, with installation', parent: '', color: '#0b5c5c', till: true, online: true, archived: false },
   { name: 'Freezer', desc: 'Chest and upright freezers for homes, shops and chop bars', parent: '', color: '#3b5bdb', till: true, online: true, archived: false },
-  { name: 'Fan', desc: 'Standing, wall and ceiling fans', parent: '', color: '#b26a00', till: true, online: true, archived: false },
+  { name: 'Fan', desc: 'Standing, wall and ceiling fans', parent: '', color: '#935700', till: true, online: true, archived: false },
   { name: 'DStv & GOtv', desc: 'Decoders, dish kits and monthly subscriptions', parent: '', color: '#1f4fa0', till: true, online: true, archived: false },
   { name: 'Sound & Home Theatre', desc: 'Soundbars, home theatre systems and speakers', parent: '', color: '#6b3fa0', till: true, online: true, archived: false },
   { name: 'Washing Machine', desc: 'Front-load and top-load washing machines', parent: '', color: '#1f7a7a', till: true, online: true, archived: false },
@@ -298,7 +298,17 @@ export const DAMAGES0: Damage[] = [
   { id: 'DM-0038', name: 'Binatone 16" Standing Fan', qty: 2, src: 'storage', loc: 'adum', note: 'Roof leak soaked the boxes on the bottom row', cause: 'Storage conditions', liable: 'us', supplier: 'Binatone Ghana', value: 900, status: 'written_off', at: '9 Nov', log: [{ t: 'Written off by Yaw Boakye' }] },
 ];
 
-export type Claim = { id: string; supplier: string; items: string[]; status: 'draft' | 'sent' | 'collected' | 'closed'; at: string; log: { t: string }[] };
+/** Steps a supplier claim moves through (Damages & suppliers → Track claims; pages/catalogue/ClaimTrack.tsx). */
+export type ClaimStep = 'drafted' | 'sent' | 'handed' | 'sup_received' | 'outcome' | 'returned' | 'closed';
+/** One recorded step: when (text + ms timestamp for sorting), who, and any detail (waybill, reference, note). */
+export type ClaimEvent = { step: ClaimStep; at: string; ts: number; by: string; note?: string };
+/**
+ * A supplier claim. status is the short summary used across the page (draft → sent → collected → closed); track is
+ * the full step-by-step history. The optional fields are filled in as the claim moves on: how the items reached the
+ * supplier (handover: they collected / we delivered), the supplier's own reference number (supRef), their decision
+ * (outcome), a credit note number and amount (cn, credit), and a waybill or driver for deliveries (waybill).
+ */
+export type Claim = { id: string; supplier: string; items: string[]; status: 'draft' | 'sent' | 'collected' | 'closed'; at: string; log: { t: string }[]; track?: ClaimEvent[]; handover?: 'collected' | 'delivered'; supRef?: string; outcome?: 'replaced' | 'repaired' | 'credit' | 'rejected'; cn?: string; credit?: number; waybill?: string };
 export const CLAIMS0: Claim[] = [{ id: 'CL-0019', supplier: 'Nasco Electronics', items: ['DM-0042'], status: 'collected', at: '17 Nov', log: [{ t: 'Claim sent · 17 Nov' }, { t: 'Supplier collected the items · 18 Nov' }] }];
 
 export const total = (p: Product) => p.stock.osu + p.stock.legon + p.stock.adum;

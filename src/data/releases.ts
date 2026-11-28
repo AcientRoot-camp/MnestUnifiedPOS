@@ -15,6 +15,42 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-28b',
+    date: '28 November 2026',
+    title: 'Supplier claims, reports, stock sheets and a fresh look',
+    changes: [
+      ['Add a supplier', 'In Damages & suppliers → Suppliers, tap “+ Add supplier”. Add their email and WhatsApp number so claims can be sent to them. The supplier also appears in Suppliers.'],
+      ['Supplier claim report', 'Every supplier claim now has a full report: the items, where and how they were damaged, the value and what you are asking for. Use View claim report, Print claim or Download claim (PDF).'],
+      ['Send claims by email or WhatsApp', '“Send claim to supplier” lets you send the report to the supplier’s email or WhatsApp. Your email app or WhatsApp opens with the report written in. To add the PDF, download it and attach it, or on a phone use Share PDF.'],
+      ['Page numbers on stock sheets', 'The Stock count sheet, Stock list and Reorder list now print with “Page 1 of 5” at the bottom of each page, and the headings repeat on every page.'],
+      ['Adjust stock', 'Tapping Adjust in Inventory now opens a window straight away. Choose the reason and branch, type the quantity or use − and +, then Save adjustment.'],
+      ['Teal top bar', 'Back, search, branch, notifications and your profile now sit on a teal bar at the top of every page. Search is now the white magnifying-glass icon: tap it and the search box opens. Press Esc or × to close it.'],
+      ['Warehouse & transfers report', 'A new report lists every supplier delivery and transfer with its status, units, damage on arrival and the warehouse stock. Find it in Reports → Warehouse & transfers, or in Warehouse & transfers → Report. Print it, save it as a PDF, export it or send it.'],
+      ['Damages & supplier claims report', 'A new report shows every damage record by cause, branch and supplier, and what was claimed, recovered or written off. Find it in Reports → Damages & suppliers, or in Damages & suppliers → Report.'],
+      ['Track claims', 'Damages & suppliers → Track claims: search any claim by its number or the supplier’s reference. Each claim shows 7 steps: prepared, sent, items handed over (collected by the supplier or delivered by us), supplier received, supplier decision, received back (replacement into stock, or credit note) and closed. The Activity list shows what the company and the supplier did, and when.'],
+      ['Inventory and Products reports', 'Inventory now has an “Inventory report” tab next to Stock take, and Products has a “Products report” button next to Import CSV. Both are also in Reports. Reports now print with page numbers (“Page 1 of 4”) and the column headings repeat on every page.'],
+      ['Red close buttons', 'The × that closes windows, messages and panels is now red everywhere, so it is easy to find.'],
+      ['Version number', 'This window now shows the system version beside “What’s new”.'],
+      ['Fuller claim letter', 'The supplier claim report now has a full letter: “Dear …” on its own line, what happened, what we ask the supplier to do (numbered) and who to contact.'],
+      ['Scan to pick the product', 'The scan box has a scan icon and the Camera / Barcode scanner switch. Camera asks to use the tablet camera and opens it. A USB or Bluetooth barcode scanner works straight away, without clicking in the box first.'],
+      ['New category while adding a product', 'In Add product, “+ Add a new category” sits beside Category. Type the name, tap Add, and it is selected without leaving the form.'],
+      ['Shop barcode button', '“No barcode on the pack? Create a shop barcode” is now a clear button under the barcode box.'],
+      ['Adinkra background', 'Every page of the POS now has a light pattern of Ghanaian Adinkra symbols in the background.'],
+    ],
+  },
+  {
+    id: '2026-11-28a',
+    date: '28 November 2026',
+    title: 'Easier to read and tidier on phones',
+    changes: [
+      ['Text follows your device', 'Text across the POS and the shop now grows or shrinks with the text size set on your phone, tablet or browser. Receipts and printed documents print at the same size as before.'],
+      ['Till on phones', 'On a phone, Log out and “Work offline” are now in the More menu. The small dot on your picture shows the connection: green is online, red is offline. When the till is offline, an Offline button also shows in the top bar.'],
+      ['Home figures', 'Sales today, Profit and Orders today now sit in larger cards at the top of Home. The other figures follow below, and you can still rearrange them.'],
+      ['Tax wording at the till', 'For a sale to an individual, the sale card now says “VAT, NHIL and GETFund · inclusive”, the same as the receipt.'],
+      ['Side menu', 'The top of the side menu now shows the MNEST Systems logo with “UnifiedPOS” under it, the same as the sign-in page. Home also has a light Adinkra symbol pattern in the background.'],
+    ],
+  },
+  {
     id: '2026-11-27a',
     date: '27 November 2026',
     title: 'Payments, receipts and update notices',
@@ -34,3 +70,11 @@ export const RELEASES: Release[] = [
     ],
   },
 ];
+
+/**
+ * versionOf: the system version shown to staff for a release, made from its id: "2026-11-28b" → "v2026.11.28b".
+ * Shown in the "What's new" window beside the heading (components/UpdateNotice.tsx).
+ */
+export const versionOf = (id: string) => 'v' + id.replace(/-/g, '.');
+/** The version this build is on (the newest release). */
+export const CURRENT_VERSION = versionOf(RELEASES[0].id);

@@ -22,7 +22,7 @@ export function Card({ title, sub, actions, children, className }: { title?: str
     <section className={cx('bg-white rounded-4xl shadow-card p-5 sm:p-6 flex flex-col gap-4 min-w-0', className)}>
       {(title || actions) && (
         <div className="flex justify-between items-start gap-3 flex-wrap">
-          <div className="flex flex-col gap-0.5">{title && <h2 className="m-0 text-lg font-semibold">{title}</h2>}{sub && <span className="text-[13px] text-muted">{sub}</span>}</div>
+          <div className="flex flex-col gap-0.5">{title && <h2 className="m-0 text-lg font-semibold">{title}</h2>}{sub && <span className="text-[0.8125rem] text-muted">{sub}</span>}</div>
           {actions}
         </div>
       )}
@@ -42,7 +42,7 @@ export function Pills<T extends string>({ opts, value, onChange, small }: { opts
     {drop && <PillSelect className="lg:hidden" label="Choose" value={value} onChange={(v) => onChange(v as T)} items={opts.map(([id, label]) => ({ id, label }))} />}
     <div className={cx('gap-1.5 flex-wrap', drop ? 'hidden lg:flex' : 'flex')}>
       {opts.map(([k, l]) => (
-        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={cx('rounded-full border', small ? 'text-xs px-3 py-1.5' : 'text-[13px] px-3.5 py-2', value === k ? 'bg-black text-white border-black' : 'bg-white border-line hover:bg-canvas')}>
+        <button key={k} type="button" aria-pressed={value === k} onClick={() => onChange(k)} className={cx('rounded-full border', small ? 'text-xs px-3 py-1.5' : 'text-[0.8125rem] px-3.5 py-2', value === k ? 'bg-black text-white border-black' : 'bg-white border-line hover:bg-canvas')}>
           {l}
         </button>
       ))}
@@ -53,7 +53,7 @@ export function Pills<T extends string>({ opts, value, onChange, small }: { opts
 
 export function Field({ label, value, onChange, ph, type = 'text', inputMode }: { label: string; value: string; onChange: (v: string) => void; ph?: string; type?: string; inputMode?: 'decimal' | 'numeric' }) {
   return (
-    <label className="flex flex-col gap-1 text-[13px] font-semibold flex-1 min-w-[160px]">
+    <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1 min-w-[160px]">
       {label}
       <input type={type} inputMode={inputMode} value={value} onChange={(e) => onChange(e.target.value)} placeholder={ph} className="field font-normal py-2.5" />
     </label>

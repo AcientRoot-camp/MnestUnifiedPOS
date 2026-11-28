@@ -13,8 +13,8 @@ import { SectionBody } from '../../components/ProductDesc';
 
 export function Price({ p, big = false }: { p: SP; big?: boolean }) {
   return p.was && p.was > p.price
-    ? <span className={cx('flex items-baseline gap-2 flex-wrap', big ? 'text-2xl' : 'text-[15px]')}><s className="text-muted text-[0.8em]">{money(p.was)}</s><strong className="text-danger">{money(p.price)}</strong></span>
-    : <strong className={big ? 'text-2xl' : 'text-[13.5px] lg:text-[15px]'}>{money(p.price)}</strong>;
+    ? <span className={cx('flex items-baseline gap-2 flex-wrap', big ? 'text-2xl' : 'text-[0.9375rem]')}><s className="text-muted text-[0.8em]">{money(p.was)}</s><strong className="text-danger">{money(p.price)}</strong></span>
+    : <strong className={big ? 'text-2xl' : 'text-[0.84375rem] lg:text-[0.9375rem]'}>{money(p.price)}</strong>;
 }
 
 function Photo({ p, label = true, className = '' }: { p: SP; label?: boolean; className?: string }) {
@@ -43,17 +43,17 @@ export function ProductCard({ p, brId, compact = false }: { p: SP; brId?: string
     <div className={cx('group rounded-2xl lg:rounded-3xl border bg-white flex flex-col overflow-hidden', oos && !allMine ? 'border-black/10 opacity-80' : 'border-black/[0.18]')}>
       <div className="relative">
         <button onClick={() => open(p.id)} aria-label={`View ${p.name}`} className="block w-full"><Photo p={p} className="aspect-[5/4] lg:aspect-square" /></button>
-        {B.length > 0 && <span className="absolute left-2 top-2 lg:left-2.5 lg:top-2.5 flex flex-col gap-1 items-start pointer-events-none">{B.slice(0, 2).map((b) => <span key={b.t} className={cx('text-[10px] lg:text-[11px] font-bold px-1.5 lg:px-2 py-0.5 rounded-full', b.cls)}>{b.t}</span>)}</span>}
+        {B.length > 0 && <span className="absolute left-2 top-2 lg:left-2.5 lg:top-2.5 flex flex-col gap-1 items-start pointer-events-none">{B.slice(0, 2).map((b) => <span key={b.t} className={cx('text-[0.6875rem] font-bold px-1.5 lg:px-2 py-0.5 rounded-full', b.cls)}>{b.t}</span>)}</span>}
         <Heart p={p} className="absolute right-2 top-2 lg:right-2.5 lg:top-2.5 scale-90 lg:scale-100 origin-top-right" />
         <button onClick={() => setQv(p.id)} aria-label={`Quick view ${p.name}`} className="hidden lg:block absolute left-1/2 -translate-x-1/2 bottom-2.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-white shadow-card opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity whitespace-nowrap">👁 Quick view</button>
       </div>
       <div className="p-2.5 pr-11 lg:p-3.5 lg:pr-14 flex flex-col gap-0.5 lg:gap-1 flex-1 relative">
-        <button onClick={() => open(p.id)} className={cx('text-left text-[13px] lg:text-[14.5px] font-medium leading-snug line-clamp-2 lg:line-clamp-none', oos && !allMine && 'line-through text-[#9a9794]')}>{p.name}</button>
+        <button onClick={() => open(p.id)} className={cx('hit text-left text-[0.8125rem] lg:text-[0.90625rem] font-medium leading-snug line-clamp-2 lg:line-clamp-none', oos && !allMine && 'line-through text-[#9a9794]')}>{p.name}</button>
         <span className="flex items-baseline gap-1.5 flex-wrap"><Price p={p} />{!compact && p.ct && <span className="text-xs text-muted">· {p.ct.label.toLowerCase()} {money(p.ct.price)}</span>}</span>
-        <span className={cx('text-[11px] lg:text-xs leading-snug', allMine ? 'text-ok font-semibold' : oos ? 'text-danger font-bold' : 'text-muted')}>{allMine ? `All ${mine} left are in your basket` : brId ? stockTxt(p.stock[brId]) : stockLine(p)}</span>
+        <span className={cx('text-[0.6875rem] lg:text-xs leading-snug', allMine ? 'text-ok font-semibold' : oos ? 'text-danger font-bold' : 'text-muted')}>{allMine ? `All ${mine} left are in your basket` : brId ? stockTxt(p.stock[brId]) : stockLine(p)}</span>
         {allMine ? null : !oos
           ? <button onClick={() => add(p.id, 's')} aria-label={`Add ${p.name} to basket`} title="Add to basket" className="absolute right-2 bottom-2 lg:right-3 lg:bottom-3 w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-black text-white flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg></button>
-          : <button onClick={() => setBis(p.id)} className="mt-1.5 -mr-8 lg:mt-2 lg:-mr-11 h-8 lg:h-9 rounded-full border border-black text-[11px] lg:text-xs font-semibold">🔔 Notify me</button>}
+          : <button onClick={() => setBis(p.id)} className="mt-1.5 -mr-8 lg:mt-2 lg:-mr-11 h-8 lg:h-9 rounded-full border border-black text-[0.6875rem] lg:text-xs font-semibold">🔔 Notify me</button>}
       </div>
     </div>
   );
@@ -89,13 +89,13 @@ function DetailRows({ p }: { p: SP }) {
   const big = /appliances|electronics/i.test(p.cat) || p.price >= 1000;
   const zones = W.zones.filter((z) => z.on !== false);
   const row = 'group border-t border-line';
-  const sum = 'flex items-center justify-between gap-3 py-4 cursor-pointer list-none text-[15px] font-semibold [&::-webkit-details-marker]:hidden';
+  const sum = 'flex items-center justify-between gap-3 py-4 cursor-pointer list-none text-[0.9375rem] font-semibold [&::-webkit-details-marker]:hidden';
   const Chev = () => <span aria-hidden className="w-7 h-7 rounded-full border border-line flex items-center justify-center text-sm transition-transform group-open:rotate-45">+</span>;
   return (
     <div className="flex flex-col mt-2 border-b border-line">
       <details open className={row}><summary className={sum}>Description<Chev /></summary>
         <div className="pb-5 flex flex-col gap-3">
-          {d.intro.map((t, i) => <p key={i} className="m-0 text-[15px] leading-7 text-sub">{t}</p>)}
+          {d.intro.map((t, i) => <p key={i} className="m-0 text-[0.9375rem] leading-7 text-sub">{t}</p>)}
           {points.length > 0 && <SectionBody s={{ title: 'Highlights', bullets: points, specs: [], paras: hi?.paras || [] }} />}
         </div>
       </details>
@@ -109,7 +109,7 @@ function DetailRows({ p }: { p: SP }) {
         </div>
       </details>
       <details className={row}><summary className={sum}>Returns & refunds<Chev /></summary>
-        <div className="pb-5 flex flex-col gap-2 text-sm text-sub"><span>Unopened items can be returned within 7 days with your receipt for an exchange or refund. Faulty electricals are covered by the manufacturer’s warranty. Refunds go back to the way you paid.</span><button onClick={() => go('pages/returns')} className="w-fit text-sm font-semibold text-black underline">Read the returns policy</button></div>
+        <div className="pb-5 flex flex-col gap-2 text-sm text-sub"><span>Unopened items can be returned within 7 days with your receipt for an exchange or refund. Faulty electricals are covered by the manufacturer’s warranty. Refunds go back to the way you paid.</span><button onClick={() => go('pages/returns')} className="hit w-fit text-sm font-semibold text-black underline">Read the returns policy</button></div>
       </details>
       {big && <details className={row}><summary className={sum}>Hire purchase<Chev /></summary><div className="pb-5 text-sm text-sub">Pay a deposit today and the rest monthly over 3 to 12 months. Available in store with your Ghana Card and a guarantor; ask at any branch.</div></details>}
     </div>
@@ -135,7 +135,6 @@ export function ProductPage() {
       <div className="grid gap-8 lg:grid-cols-2 items-start">
         <div className="flex flex-col gap-3">
           <div className="relative"><Photo p={p} className="h-[340px] sm:h-[440px] rounded-3xl text-sm" /><Heart p={p} className="absolute right-4 top-4" /></div>
-          <div className="grid grid-cols-3 gap-3">{[0, 1, 2].map((i) => <span key={i} className="h-24 rounded-2xl" style={{ background: p.tone, opacity: 1 - i * 0.2 }} />)}</div>
         </div>
         <div className="flex flex-col gap-4">
           <h1 className="m-0 text-3xl font-semibold tracking-tight">{p.name}</h1>
@@ -149,7 +148,7 @@ export function ProductPage() {
           <div className="rounded-2xl bg-canvas p-4 flex flex-col gap-1.5 text-sm">
             <span className="font-semibold">Availability</span>
             {oos && <span role="status" className="text-danger">Out of stock at every branch · add it to your wishlist and we will let you know when it is back</span>}
-            {BR_INFO.map((b) => <span key={b.id} className="flex justify-between gap-2"><span>{b.name.replace(', Accra', '').replace('Adum, Kumasi', 'Adum, Kumasi')}</span><span className={cx((p.stock[b.id] ?? 0) <= 0 ? 'text-danger' : (p.stock[b.id] ?? 0) <= 10 ? 'text-[#b26a00]' : 'text-ok', 'font-medium')}>{stockTxt(p.stock[b.id])}</span></span>)}
+            {BR_INFO.map((b) => <span key={b.id} className="flex justify-between gap-2"><span>{b.name.replace(', Accra', '').replace('Adum, Kumasi', 'Adum, Kumasi')}</span><span className={cx((p.stock[b.id] ?? 0) <= 0 ? 'text-danger' : (p.stock[b.id] ?? 0) <= 10 ? 'text-[#935700]' : 'text-ok', 'font-medium')}>{stockTxt(p.stock[b.id])}</span></span>)}
           </div>
           <div className="flex gap-2 flex-wrap">
             <button onClick={() => add(p.id, unit)} disabled={oos} aria-disabled={oos} className="h-12 px-6 rounded-full bg-black text-white font-semibold disabled:bg-line disabled:text-muted">{oos ? 'Sold out' : `Add to basket · ${money(unit === 'c' && p.ct ? p.ct.price : p.price)}`}</button>
@@ -182,7 +181,7 @@ export function QuickView() {
     <div className="fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center sm:p-4" onClick={() => setQv(null)}>
       <div role="dialog" aria-modal="true" aria-labelledby="qv-h" onClick={(e) => e.stopPropagation()} className="bg-white w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] grid sm:grid-cols-2 relative">
         <button onClick={() => setQv(null)} aria-label="Close quick view" className="absolute right-3 top-3 z-10 w-10 h-10 rounded-full bg-white shadow-card text-xl">×</button>
-        <div className="relative"><Photo p={p} className="h-64 sm:h-full min-h-[260px]" />{badgesOf(p).length > 0 && <span className="absolute left-3 top-3 flex flex-col gap-1 items-start">{badgesOf(p).map((b) => <span key={b.t} className={cx('text-[11px] font-bold px-2 py-0.5 rounded-full', b.cls)}>{b.t}</span>)}</span>}</div>
+        <div className="relative"><Photo p={p} className="h-64 sm:h-full min-h-[260px]" />{badgesOf(p).length > 0 && <span className="absolute left-3 top-3 flex flex-col gap-1 items-start">{badgesOf(p).map((b) => <span key={b.t} className={cx('text-[0.6875rem] font-bold px-2 py-0.5 rounded-full', b.cls)}>{b.t}</span>)}</span>}</div>
         <div className="p-6 flex flex-col gap-3">
           <span className="text-xs text-muted">{p.cat} · {p.sku}</span>
           <h2 id="qv-h" className="m-0 text-2xl font-semibold">{p.name}</h2>
@@ -282,7 +281,7 @@ export function Basket() {
                   {ups.map(({ p: u, why }) => (
                     <div key={u.id} className="flex items-center gap-3">
                       <button onClick={() => open(u.id)} aria-label={`View ${u.name}`} className="w-12 h-12 rounded-2xl flex-none overflow-hidden bg-white border border-line">{u.img ? <img src={u.img} alt="" className="w-full h-full object-contain p-1" /> : <span className="block w-full h-full" style={{ background: u.tone }} />}</button>
-                      <span className="flex-1 min-w-0 flex flex-col"><span className="text-sm font-medium truncate">{u.name}</span><span className="text-xs text-muted flex items-center gap-1.5 flex-wrap">{why === 'New in' ? <span className="px-1.5 py-px rounded-full bg-danger text-white text-[10px] font-bold">New in</span> : <span className="truncate">{why}</span>}<span aria-hidden>·</span><span className="text-black font-semibold">{money(u.price)}</span></span></span>
+                      <span className="flex-1 min-w-0 flex flex-col"><span className="text-sm font-medium truncate">{u.name}</span><span className="text-xs text-muted flex items-center gap-1.5 flex-wrap">{why === 'New in' ? <span className="px-1.5 py-px rounded-full bg-danger text-white text-[0.625rem] font-bold">New in</span> : <span className="truncate">{why}</span>}<span aria-hidden>·</span><span className="text-black font-semibold">{money(u.price)}</span></span></span>
                       {/* Added quietly (no pop-up); the next suggestion slides into its place. */}
                       <button onClick={() => add(u.id, 's', 1, true)} aria-label={`Add ${u.name}`} className="text-xs font-semibold px-3 py-1.5 rounded-full bg-black text-white flex-none">+ Add</button>
                     </div>

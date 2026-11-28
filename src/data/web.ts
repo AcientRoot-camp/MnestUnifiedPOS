@@ -25,7 +25,9 @@ export type BranchWeb = {
 export type Site = {
   name: string; social: Record<string, string>; hero: string;
   logo?: string; heroPics?: string[]; heroVideo?: string; heroInterval?: number; heroArt?: boolean; tagline?: string; heroTitle?: string; heroText?: string;
-  announceOn?: boolean; announce?: string; phone?: string; whatsapp?: string; email?: string; hours?: string; contactIntro?: string; footerLine?: string;
+  announceOn?: boolean; announce?: string; phone?: string; whatsapp?: string; email?: string; hours?: string; contactIntro?: string;
+  /** Retired: the line under the store name in the footer is no longer shown. Kept so older saved data still loads. */
+  footerLine?: string;
   trustpilot?: string; newsOn?: boolean; log?: string[];
 };
 export type Web = {
@@ -145,7 +147,7 @@ export const WEB0: Web = {
     name: '', social: { tiktok: 'https://www.tiktok.com/@ebenezerunique', instagram: 'https://www.instagram.com/ebenezerunique', facebook: 'https://www.facebook.com/ebenezerunique', whatsapp: 'https://wa.me/233244000111', youtube: '', x: '' }, hero: 'slides',
     logo: '', heroPics: [], heroVideo: '', heroInterval: 4, heroArt: false, tagline: '', heroTitle: 'TVs, fridges and air conditioners, delivered the same day', heroText: 'TCL, Nasco, Samsung, LG and Hisense at fair prices, with warranty, installation and hire purchase. Order online, collect at a branch, or get it delivered today.',
     announceOn: false, announce: 'Free delivery in Accra on orders over GHS 500 this week.', phone: '+233 30 000 1111', whatsapp: '+233 24 400 0111', email: 'info@ebenezerunique.com.gh', hours: 'Mon–Sat 8:00–20:00 · Sun 12:00–18:00',
-    contactIntro: CONTACT_INTRO_V2, footerLine: 'Accra · Kumasi', trustpilot: '', newsOn: true, log: [],
+    contactIntro: CONTACT_INTRO_V2, trustpilot: '', newsOn: true, log: [],
   },
   faqs: FAQ0,
   navNames: {},

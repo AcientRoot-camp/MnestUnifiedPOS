@@ -41,7 +41,7 @@ export default function SystemOverlays() {
     <>
       {train.on && (
         <>
-          <div aria-hidden className="fixed inset-0 z-[5] pointer-events-none flex items-center justify-center overflow-hidden"><span className="text-[64px] sm:text-[96px] font-extrabold tracking-[0.2em] text-danger/[0.07] -rotate-[22deg] whitespace-nowrap select-none">TRAINING MODE</span></div>
+          <div aria-hidden className="fixed inset-0 z-[5] pointer-events-none flex items-center justify-center overflow-hidden"><span className="text-[4rem] sm:text-[6rem] font-extrabold tracking-[0.2em] text-danger/[0.07] -rotate-[22deg] whitespace-nowrap select-none">TRAINING MODE</span></div>
           <div role="status" className="sticky top-0 z-40 bg-danger text-white text-center text-xs font-bold tracking-wider py-1">TRAINING MODE · practice data only, not for real sales</div>
         </>
       )}
@@ -49,7 +49,7 @@ export default function SystemOverlays() {
         <div role="alert" className="sticky top-0 z-40 bg-black text-white text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
           <span>🔐 Zero Trust · you are still using a shared default password. Anyone who knows it could sign in as you. Change it now.</span>
           <button onClick={() => window.dispatchEvent(new CustomEvent('ecompos:openMe'))} className="h-8 px-3 rounded-full bg-white text-black text-xs font-semibold">Change my password</button>
-          <button onClick={() => snooze('pw:' + session.username)} className="text-xs underline text-white/80">Remind me later</button>
+          <button onClick={() => snooze('pw:' + session.username)} className="min-h-8 px-1 text-xs underline text-white/80">Remind me later</button>
         </div>
       )}
       {viewing && (

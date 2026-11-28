@@ -7,8 +7,10 @@ import { ScanPick } from './ScanStock';
 import { useSession } from '../../lib/session';
 import { cx } from '../../lib/format';
 import { Card, Pills, T } from '../finance/shared';
+import ReportDoc from '../reports/ReportDoc';
+import { warehouseReport } from '../reports/engine';
 
-type Tab = 'overview' | 'stock' | 'sup' | 'wh2br' | 'br2wh' | 'br2br' | 'history';
+type Tab = 'overview' | 'stock' | 'sup' | 'wh2br' | 'br2wh' | 'br2br' | 'history' | 'report';
 type Line = { name: string; qty: number };
 const KIND_TXT: Record<Move['kind'], string> = { sup: 'Supplier delivery', wh2br: 'Warehouse → store', br2wh: 'Store → warehouse', br2br: 'Branch → branch' };
 const ST_TXT: Record<Move['status'], string> = { requested: 'Waiting for approval', in_transit: 'On the way', received: 'Received', cancelled: 'Cancelled' };
@@ -25,6 +27,8 @@ export default function Warehouse() {
   const [, setLog] = usePersist<StockLine[]>('ecompos.stockLog2', LOG0);
   const [, setDmg] = usePersist<Damage[]>('ecompos.damages2', DAMAGES0);
   const [tab, setTab] = useState<Tab>('overview');
+  // Report tab: which branch the Warehouse & transfers report covers ('all' = every branch; staff see their own).
+  const [repBr, setRepBr] = useState<string>(SU ? 'all' : myBr);
   const [msg, setMsg] = useState('');
   const [rcv, setRcv] = useState<{ id: string; dmg: Record<string, number> } | null>(null);
   const live = P.filter((p) => p.status === 'live' && p.track !== 'digital');
@@ -80,14 +84,14 @@ export default function Warehouse() {
 
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Warehouse & transfers</h1><p className="m-0 text-sm text-muted">{SU ? 'Main warehouse and every branch' : `${brName(myBr)} branch and the main warehouse`} · supplier deliveries, transfers and stock on the move</p></header>
-      <Pills opts={[['overview', 'Overview'], ['stock', 'Warehouse stock'], ['sup', 'Supplier deliveries'], ['wh2br', 'Warehouse → store'], ['br2wh', 'Store → warehouse'], ['br2br', 'Branch → branch'], ['history', 'History']]} value={tab} onChange={(t) => { setTab(t); setRcv(null); }} />
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Warehouse & transfers</h1><p className="m-0 text-sm text-muted">{SU ? 'Main warehouse and every branch' : `${brName(myBr)} branch and the main warehouse`} · supplier deliveries, transfers and stock on the move</p></header>
+      <Pills opts={[['overview', 'Overview'], ['stock', 'Warehouse stock'], ['sup', 'Supplier deliveries'], ['wh2br', 'Warehouse → store'], ['br2wh', 'Store → warehouse'], ['br2br', 'Branch → branch'], ['history', 'History'], ['report', 'Report']]} value={tab} onChange={(t) => { setTab(t); setRcv(null); }} />
       {msg && <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#e6f4e8] border border-ok text-sm"><span className="flex-1">✓ {msg}</span><button onClick={() => setMsg('')} aria-label="Close">×</button></div>}
 
       {tab === 'overview' && (
         <>
           <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
-            {[['Units in the warehouse', live.reduce((s, p) => s + p.wh, 0).toLocaleString(), `${live.filter((p) => p.wh > 0).length} products`], ['On the move', String(M.filter((m) => m.status === 'in_transit').length), 'Dispatched, not yet received'], ['Waiting for approval', String(M.filter((m) => m.status === 'requested').length), 'Transfer requests'], ['Below reorder', String(lowCells.length), 'Branch stock cells']].map(([l, v, n]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[13px] text-muted">{l}</span><strong className="text-[26px] font-medium tracking-tightest">{v}</strong><span className="text-xs text-sub">{n}</span></div>)}
+            {[['Units in the warehouse', live.reduce((s, p) => s + p.wh, 0).toLocaleString(), `${live.filter((p) => p.wh > 0).length} products`], ['On the move', String(M.filter((m) => m.status === 'in_transit').length), 'Dispatched, not yet received'], ['Waiting for approval', String(M.filter((m) => m.status === 'requested').length), 'Transfer requests'], ['Below reorder', String(lowCells.length), 'Branch stock cells']].map(([l, v, n]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[0.8125rem] text-muted">{l}</span><strong className="text-[1.625rem] font-medium tracking-tightest">{v}</strong><span className="text-xs text-sub">{n}</span></div>)}
           </div>
           <Card title="✨ Smart stock suggestions" sub="Worked out from live stock, reorder levels and what is already on the way">
             {!suggestions.length && <span className="text-sm text-muted">Every branch is above its reorder level. Nothing needs moving right now.</span>}
@@ -116,6 +120,15 @@ export default function Warehouse() {
         <TransferForm key={tab} kind={tab} P={live} avail={avail} SU={SU} myBr={myBr} nextId={nextId(tab)} me={me}
           onSave={(m, now_) => { setM((x) => [m, ...x]); if (now_) { shift(m.lines, m.from, null); log(m.lines, m.from, -1, 'Transfer out', m.id); } setMsg(`${m.id} ${now_ ? 'dispatched' : 'requested'}`); }}
           list={M.filter((m) => m.kind === tab)} Row={Row} />
+      )}
+
+      {/* Report: the same Warehouse & transfers report as Reports → Warehouse & transfers (reports/engine.ts),
+          built from this page's live records, with print, paper size and export from the report toolbar. */}
+      {tab === 'report' && (
+        <div className="flex flex-col gap-4">
+          {SU && <Pills small opts={[['all', 'All branches'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={repBr} onChange={setRepBr} />}
+          <ReportDoc r={warehouseReport({ period: '30d', br: repBr }, M, P)} by={me} />
+        </div>
       )}
 
       {tab === 'history' && (
@@ -155,13 +168,13 @@ function Supplier({ P, M, me, onSave, nextId }: { P: Product[]; M: Move[]; me: s
     <div className="grid gap-6 xl:grid-cols-[1fr_1fr] items-start">
       <Card title="Receive a delivery from a supplier" sub="New stock, replacements for damaged goods and repaired items coming back. What you receive here is added to stock straight away and can be sold.">
         <span className="text-xs p-3 rounded-xl bg-canvas">Waiting on suppliers · CL-0019 Nasco Electronics (1 blender on claim). Items from a damage claim are added back from Damages & suppliers, so the claim closes with them.</span>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Supplier</span><Pills small opts={SUPPLIERS.map((s) => [s.name, s.name] as [string, string])} value={sup} onChange={(v) => { setSup(v); setLines([]); }} /></div>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Receive into</span><Pills small opts={[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={to} onChange={setTo} /></div>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">What kind of delivery</span><Pills small opts={[['New stock', 'New stock'], ['Replacement', 'Replacement for damaged'], ['Repaired', 'Repaired item back']]} value={kind} onChange={setKind} /></div>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Delivery or invoice number (optional)<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. INV-88214 or waybill 3391" className="field py-2.5 font-normal" /></label>
-        <span className="text-[13px] font-semibold">Add what arrived <span className="font-normal text-muted">· {sup} supplies {mine.map((p) => p.name).join(', ') || 'nothing on file'}</span></span>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Supplier</span><Pills small opts={SUPPLIERS.map((s) => [s.name, s.name] as [string, string])} value={sup} onChange={(v) => { setSup(v); setLines([]); }} /></div>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Receive into</span><Pills small opts={[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={to} onChange={setTo} /></div>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">What kind of delivery</span><Pills small opts={[['New stock', 'New stock'], ['Replacement', 'Replacement for damaged'], ['Repaired', 'Repaired item back']]} value={kind} onChange={setKind} /></div>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Delivery or invoice number (optional)<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. INV-88214 or waybill 3391" className="field py-2.5 font-normal" /></label>
+        <span className="text-[0.8125rem] font-semibold">Add what arrived <span className="font-normal text-muted">· {sup} supplies {mine.map((p) => p.name).join(', ') || 'nothing on file'}</span></span>
         <LinePicker P={mine.length ? mine : P} at={to} lines={lines} setLines={setLines} availLabel={(n) => [9999, `${(to === 'wh' ? P.find((p) => p.name === n)?.wh : P.find((p) => p.name === n)?.stock[to as BrId]) ?? 0} now`]} />
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Note (optional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. 2 cartons short, supplier to send the rest" className="field py-2.5 font-normal" /></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Note (optional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. 2 cartons short, supplier to send the rest" className="field py-2.5 font-normal" /></label>
         {err && <span role="alert" className="text-sm text-danger">{err}</span>}
         <button onClick={() => { if (!lines.length) return setErr('Add what arrived.'); onSave({ id: nextId, kind: 'sup', from: sup, to, supplier: sup, lines, reason: kind, note, status: 'received', by: me, at: now(), ref, log: [{ t: `Received into ${brName(to)} · ${now()}` }] }); setLines([]); setRef(''); setNote(''); setErr(''); }} className="btn-primary">Receive & add to stock</button>
       </Card>
@@ -192,12 +205,12 @@ function TransferForm({ kind, P, avail, SU, myBr, nextId, me, onSave, list, Row 
   return (
     <div className="grid gap-6 xl:grid-cols-[1fr_1fr] items-start">
       <Card title={title} sub={SU ? 'As Admin you can dispatch straight away.' : 'Your request goes to the Admin or the branch manager to approve and dispatch.'}>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">From</span><Pills small opts={froms.map((f) => [f, brName(f)] as [string, string])} value={from} onChange={(v) => { setFrom(v); setLines([]); }} /></div>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">To</span><Pills small opts={tos.filter((t) => t !== from).map((t) => [t, brName(t)] as [string, string])} value={to} onChange={setTo} /></div>
-        <span className="text-[13px] font-semibold">Add products · stock shown is what {brName(from)} has now</span>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">From</span><Pills small opts={froms.map((f) => [f, brName(f)] as [string, string])} value={from} onChange={(v) => { setFrom(v); setLines([]); }} /></div>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">To</span><Pills small opts={tos.filter((t) => t !== from).map((t) => [t, brName(t)] as [string, string])} value={to} onChange={setTo} /></div>
+        <span className="text-[0.8125rem] font-semibold">Add products · stock shown is what {brName(from)} has now</span>
         <LinePicker P={P} at={from} lines={lines} setLines={setLines} availLabel={(n) => [avail(n, from), `${avail(n, from)} available`]} />
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Reason</span><Pills small opts={REASONS[kind].map((r) => [r, r] as [string, string])} value={reason} onChange={setReason} /></div>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Note (optional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Use the blue van · call Ama on arrival" className="field py-2.5 font-normal" /></label>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Reason</span><Pills small opts={REASONS[kind].map((r) => [r, r] as [string, string])} value={reason} onChange={setReason} /></div>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Note (optional)<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Use the blue van · call Ama on arrival" className="field py-2.5 font-normal" /></label>
         {err && <span role="alert" className="text-sm text-danger">{err}</span>}
         <div className="flex gap-2 flex-wrap"><button onClick={() => go(false)} className="btn-ghost">Send request</button>{SU && <button onClick={() => go(true)} className="btn-primary">Dispatch now</button>}</div>
         <span className="text-xs text-muted">Stock leaves {brName(from)} when it is dispatched and is added at {brName(to)} when it is received there.</span>

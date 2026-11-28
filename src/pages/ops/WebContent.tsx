@@ -22,7 +22,7 @@ import ProductDesc from '../../components/ProductDesc';
 const D = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 16);
 const TABS: [string, string][] = [['codes', 'Discount codes'], ['careers', 'Careers / Job adverts'], ['updates', 'Store updates'], ['products', 'Product descriptions'], ['about', 'About us'], ['branches', 'Branch information'], ['reviews', 'What customers say'], ['pages', 'Pages'], ['seo', 'SEO & advanced'], ['plugins', 'Plugins & apps'], ['delivery', 'Delivery charges'], ['site', 'Store name, logo & settings']];
 const inp = 'field py-2 font-normal';
-const L = ({ l, children }: { l: string; children: React.ReactNode }) => <label className="text-[13px] font-semibold flex flex-col gap-1">{l}{children}</label>;
+const L = ({ l, children }: { l: string; children: React.ReactNode }) => <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">{l}{children}</label>;
 
 export default function WebContent() {
   const { tab = 'updates' } = useParams();
@@ -75,7 +75,7 @@ function Codes({ W, up, me, done, setErr }: { W: Web; up: (p: Partial<Web>) => v
     <div className="grid gap-6 xl:grid-cols-2 items-start">
       <Card title="Create a discount code" sub="Only the Admin can create codes. Customers type the code at checkout; it only works between the start and end time you set.">
         <div className="flex gap-2 items-end"><L l="Code"><input value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} placeholder="e.g. XMAS10" className={inp} /></L><button onClick={() => setF({ ...f, code: 'EUV' + Math.random().toString(36).slice(2, 7).toUpperCase() })} className="btn-ghost">✨ Generate</button></div>
-        <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold">Discount</span><Pills small opts={[['pct', 'Percentage'], ['cash', 'Cash off'], ['ship', 'Free delivery']]} value={f.type} onChange={(v) => setF({ ...f, type: v })} /></div>
+        <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Discount</span><Pills small opts={[['pct', 'Percentage'], ['cash', 'Cash off'], ['ship', 'Free delivery']]} value={f.type} onChange={(v) => setF({ ...f, type: v })} /></div>
         <div className="grid grid-cols-3 gap-2">{f.type !== 'ship' && <L l={f.type === 'pct' ? 'Percent off' : 'Cash off (GHS)'}><input inputMode="decimal" value={f.value} onChange={(e) => setF({ ...f, value: parseFloat(e.target.value) || 0 })} className={inp} /></L>}{f.type === 'pct' && <L l="Most it can take off (GHS)"><input inputMode="decimal" value={f.cap || ''} onChange={(e) => setF({ ...f, cap: parseFloat(e.target.value) || 0 })} placeholder="No limit" className={inp} /></L>}<L l="Minimum order (GHS)"><input inputMode="decimal" value={f.min || ''} onChange={(e) => setF({ ...f, min: parseFloat(e.target.value) || 0 })} placeholder="0" className={inp} /></L></div>
         <div className="grid grid-cols-2 gap-2"><L l="Starts"><input type="datetime-local" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} className={inp} /></L><L l="Ends"><input type="datetime-local" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} className={inp} /></L></div>
         <div className="flex gap-1.5 flex-wrap">{[['24 hours', 1], ['1 week', 7], ['This month', 30]].map(([l, n]) => <button key={l as string} onClick={() => setF({ ...f, from: D(0), to: D(n as number) })} className="text-xs px-3 py-1.5 rounded-full border border-line">{l as string}</button>)}</div>
@@ -150,7 +150,7 @@ function Careers({ W, up, done, setErr }: { W: Web; up: (p: Partial<Web>) => voi
         <L l="Duties (one per line)"><textarea rows={3} value={j.duties} onChange={(e) => setJ({ ...j, duties: e.target.value })} className={ta} /></L>
         <L l="Requirements (one per line)"><textarea rows={3} value={j.reqs} onChange={(e) => setJ({ ...j, reqs: e.target.value })} className={ta} /></L>
         <L l="What we offer (one per line)"><textarea rows={3} value={j.offer} onChange={(e) => setJ({ ...j, offer: e.target.value })} className={ta} /></L>
-        <span className="text-[13px] font-semibold">Documents applicants must upload</span>
+        <span className="text-[0.8125rem] font-semibold">Documents applicants must upload</span>
         <div className="flex gap-1.5 flex-wrap">{DOCS.map((d) => { const on = (j.docs || []).includes(d); return <button key={d} aria-pressed={on} onClick={() => setJ({ ...j, docs: on ? (j.docs || []).filter((x) => x !== d) : [...(j.docs || []), d] })} className={cx('text-xs px-3 py-1.5 rounded-full border', on ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{on ? '✓ ' : ''}{d}</button>; })}</div>
         <span className="text-xs text-muted">The CV is asked for by default. Applicants are never asked for a Ghana Card online; the branch checks it at interview.</span>
         <div className="flex gap-2 flex-wrap"><button onClick={() => save(false)} className="btn-primary">Publish job</button><button onClick={() => save(true)} className="btn-ghost">Save as draft</button>{j.id && <button onClick={() => setJ(blank)} className="btn-ghost">Cancel</button>}</div>
@@ -217,7 +217,7 @@ function Pics({ pics, set, max = 8 }: { pics: string[]; set: (p: string[]) => vo
   return (
     <div className="flex flex-col gap-2">
       <div className="flex gap-2 flex-wrap">
-        {pics.map((u, i) => <div key={i} className="relative w-24 h-20 rounded-xl overflow-hidden border border-line"><img src={u} alt={`Picture ${i + 1}`} className="w-full h-full object-cover" />{i === 0 && <span className="absolute left-1 top-1 text-[10px] font-bold px-1.5 rounded-full bg-black text-white">Cover</span>}<div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 text-white text-[10px]">{i > 0 ? <button onClick={() => set([u, ...pics.filter((_, j) => j !== i)])} className="px-1.5 py-0.5">Set cover</button> : <span />}<button onClick={() => set(pics.filter((_, j) => j !== i))} className="px-1.5 py-0.5">Remove</button></div></div>)}
+        {pics.map((u, i) => <div key={i} className="relative w-24 h-20 rounded-xl overflow-hidden border border-line"><img src={u} alt={`Picture ${i + 1}`} className="w-full h-full object-cover" />{i === 0 && <span className="absolute left-1 top-1 text-[0.625rem] font-bold px-1.5 rounded-full bg-black text-white">Cover</span>}<div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 text-white text-[0.625rem]">{i > 0 ? <button onClick={() => set([u, ...pics.filter((_, j) => j !== i)])} className="px-1.5 py-0.5">Set cover</button> : <span />}<button onClick={() => set(pics.filter((_, j) => j !== i))} className="px-1.5 py-0.5">Remove</button></div></div>)}
         {pics.length < max && <label className="w-24 h-20 rounded-xl border-2 border-dashed border-line flex items-center justify-center text-xs text-muted cursor-pointer text-center">+ Add picture<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => Array.from(e.target.files || []).slice(0, max - pics.length).forEach((f) => readImg(f, (u) => set([...pics, u].slice(0, max))))} /></label>}
       </div>
       <span className="text-xs text-muted">{pics.length} of {max} pictures · JPG or PNG, up to 5 MB each</span>
@@ -236,9 +236,9 @@ function About({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done: (
       <L l="Our story (blank line starts a new paragraph)"><textarea rows={7} value={a.story} onChange={(e) => setA({ ...a, story: e.target.value })} className={ta} /></L>
       <div className="grid md:grid-cols-3 gap-2"><L l="Our aim"><textarea rows={3} value={a.aim || ''} onChange={(e) => setA({ ...a, aim: e.target.value })} className={ta} /></L><L l="Our vision"><textarea rows={3} value={a.vision || ''} onChange={(e) => setA({ ...a, vision: e.target.value })} className={ta} /></L><L l="Our mission"><textarea rows={3} value={a.mission || ''} onChange={(e) => setA({ ...a, mission: e.target.value })} className={ta} /></L></div>
       <L l="What we stand for (one per line)"><textarea rows={4} value={a.values} onChange={(e) => setA({ ...a, values: e.target.value })} className={ta} /></L>
-      <span className="text-[13px] font-semibold">Facts shown as boxes</span>
+      <span className="text-[0.8125rem] font-semibold">Facts shown as boxes</span>
       <div className="grid grid-cols-3 gap-2">{[0, 2, 4].map((i) => <div key={i} className="flex flex-col gap-1"><input aria-label={`Fact ${i / 2 + 1} label`} value={a.facts[i]} onChange={(e) => { const f = [...a.facts]; f[i] = e.target.value; setA({ ...a, facts: f }); }} className={inp} /><input aria-label={`Fact ${i / 2 + 1} value`} value={a.facts[i + 1]} onChange={(e) => { const f = [...a.facts]; f[i + 1] = e.target.value; setA({ ...a, facts: f }); }} className={inp} /></div>)}</div>
-      <span className="text-[13px] font-semibold">Pictures (the cover shows beside your story)</span>
+      <span className="text-[0.8125rem] font-semibold">Pictures (the cover shows beside your story)</span>
       <Pics pics={a.photos || []} set={(photos) => setA({ ...a, photos })} />
       <button onClick={() => { up({ about: a }); done('About us published'); }} className="btn-primary w-fit">Publish About us</button>
     </Card>
@@ -261,7 +261,7 @@ function Branches({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done
       <L l="About this branch"><textarea rows={3} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="e.g. Opposite the Osu Castle road junction, free parking in front." className="p-3 rounded-2xl border border-line font-normal text-sm" /></L>
       <div className="grid sm:grid-cols-2 gap-2">{T('manager', 'Branch manager')}{T('landmark', 'Landmark (how to find us)')}{T('parking', 'Parking')}{T('areas', 'Delivery areas')}{T('pays', 'Ways to pay')}{T('map', 'Google Maps link (optional)', 'https://maps.google.com/…')}</div>
       <div className="flex gap-2 items-end flex-wrap">{T('lat', 'Latitude')}{T('lng', 'Longitude')}<button onClick={() => { if (!navigator.geolocation) return done('This device cannot share its location.'); navigator.geolocation.getCurrentPosition((pos) => setF({ ...f, lat: pos.coords.latitude.toFixed(5), lng: pos.coords.longitude.toFixed(5) }), () => done('Location was not shared. Type the latitude and longitude instead.')); }} className="btn-ghost">📍 Use my current location</button></div>
-      <span className="text-[13px] font-semibold">Branch pictures</span>
+      <span className="text-[0.8125rem] font-semibold">Branch pictures</span>
       <Pics pics={f.photos || []} set={(photos) => setF({ ...f, photos })} />
       {/* Until photos are uploaded the store shows this branch's illustrations (data/web.ts branchArt); either way the
           pictures change by themselves every few seconds, using "Change picture every" from Store settings. */}
@@ -270,10 +270,10 @@ function Branches({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done
         <div className="flex gap-2">{branchArt(b, BRS.findIndex((x) => x.id === b)).map((u) => <img key={u} src={u} alt="" className="w-28 h-16 rounded-lg object-cover border border-line" />)}</div>
       </div>}
       <div className="rounded-2xl bg-canvas p-3 text-xs leading-relaxed flex flex-col gap-0.5">
-        <b className="text-[13px]">Recommended photo size</b>
+        <b className="text-[0.8125rem]">Recommended photo size</b>
         <span><b>1600 × 1000 px</b> (16:10, landscape) · at least 1200 × 750 px · JPG, ideally under 500 KB. Take the shop front from across the road in daylight, plus one or two of the showroom inside. Keep the shop name and door near the middle: the card trims a little from the edges.</span>
       </div>
-      <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold">Products stocked at this branch</span><Pills small opts={[['all', 'All products'], ['none', 'None'], ['pick', 'Pick products']]} value={f.stocked || 'all'} onChange={(v) => setF({ ...f, stocked: v as 'all' | 'none' | 'pick' })} /></div>
+      <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Products stocked at this branch</span><Pills small opts={[['all', 'All products'], ['none', 'None'], ['pick', 'Pick products']]} value={f.stocked || 'all'} onChange={(v) => setF({ ...f, stocked: v as 'all' | 'none' | 'pick' })} /></div>
       {f.stocked === 'pick' && <div className="grid sm:grid-cols-2 gap-1 max-h-56 overflow-y-auto p-2 rounded-2xl bg-canvas">{live.map((p) => { const on = (f.picked || []).includes(p.id); return <label key={p.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={on} onChange={() => setF({ ...f, picked: on ? (f.picked || []).filter((x) => x !== p.id) : [...(f.picked || []), p.id] })} className="accent-brand" />{p.name}</label>; })}</div>}
       <button onClick={() => { up({ branches: { ...W.branches, [b]: f } }); done(`${brName(b)} branch page published`); }} className="btn-primary w-fit">Publish branch page</button>
     </Card>
@@ -292,7 +292,7 @@ function Reviews({ W, up, done, setErr }: { W: Web; up: (p: Partial<Web>) => voi
         <div className="grid sm:grid-cols-2 gap-2"><L l="Customer name"><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={inp} /></L><L l="Town or area"><input value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} placeholder="e.g. Osu, Accra" className={inp} /></L></div>
         <L l="What they said"><textarea rows={4} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} className="p-3 rounded-2xl border border-line font-normal text-sm" /></L>
         <L l="Product (optional)"><input value={f.product} onChange={(e) => setF({ ...f, product: e.target.value })} className={inp} /></L>
-        <div className="flex items-center gap-2"><span className="text-[13px] font-semibold">Rating</span>{[1, 2, 3, 4, 5].map((s) => <button key={s} aria-label={`${s} stars`} aria-pressed={f.stars === s} onClick={() => setF({ ...f, stars: s })} className={cx('text-xl', s <= f.stars ? 'text-[#f2b705]' : 'text-[#d9d9d9]')}>★</button>)}</div>
+        <div className="flex items-center gap-2"><span className="text-[0.8125rem] font-semibold">Rating</span>{[1, 2, 3, 4, 5].map((s) => <button key={s} aria-label={`${s} stars`} aria-pressed={f.stars === s} onClick={() => setF({ ...f, stars: s })} className={cx('text-xl', s <= f.stars ? 'text-[#f2b705]' : 'text-[#d9d9d9]')}>★</button>)}</div>
         <button aria-pressed={f.verified} onClick={() => setF({ ...f, verified: !f.verified })} className={cx('text-sm px-3.5 py-2 rounded-full border w-fit', f.verified ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{f.verified ? '✓ ' : ''}Verified buyer (bought from us)</button>
         <div className="flex gap-2"><button onClick={() => { if (f.name.trim().length < 2 || f.text.trim().length < 5) return setErr('Add the customer name and what they said.'); const r = { ...f, id: f.id || 'r' + Date.now() }; up({ reviews: f.id ? W.reviews.map((x) => (x.id === f.id ? r : x)) : [r, ...W.reviews] }); done('Review posted'); setF(blank); }} className="btn-primary">{f.id ? 'Save review' : 'Post review'}</button>{f.id && <button onClick={() => setF(blank)} className="btn-ghost">Cancel</button>}</div>
       </Card>
@@ -378,7 +378,7 @@ function Pages({ W, up, done, setErr }: { W: Web; up: (p: Partial<Web>) => void;
                 <L l="Content"><textarea rows={W.pages.find((x) => x.slug === f.editing)?.policy ? 18 : 12} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} placeholder={'Write the page here.\n\n## A heading\nA paragraph.\n- A bullet point'} className={ta} /></L>
                 <span className="text-xs text-muted">Start a line with <b>## </b> for a heading and <b>- </b> for a bullet point. A blank line starts a new paragraph. These words fill in automatically: {POLICY_TOKENS.map(([k, l]) => `${k} (${l.toLowerCase()})`).join(', ')}.</span>
                 <div className="flex items-center gap-3 flex-wrap">{f.img && <img src={f.img} alt="" className="w-20 h-14 object-cover rounded-xl" />}<label className="btn-ghost cursor-pointer">🖼 {f.img ? 'Change image' : 'Add an image'}<input type="file" accept="image/*" className="sr-only" onChange={(e) => readImg(e.target.files?.[0], (u) => setF({ ...f, img: u }))} /></label>{f.img && <button onClick={() => setF({ ...f, img: '' })} className="text-xs underline">Remove image</button>}</div>
-                {!W.pages.find((x) => x.slug === f.editing)?.policy && <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Where it shows on the store</span><div className="flex gap-2 flex-wrap"><button aria-pressed={f.inNav} onClick={() => setF({ ...f, inNav: !f.inNav })} className={cx('text-sm px-3.5 py-2 rounded-full border', f.inNav ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{f.inNav ? '✓ ' : ''}Top menu</button><button aria-pressed={f.inFooter} onClick={() => setF({ ...f, inFooter: !f.inFooter })} className={cx('text-sm px-3.5 py-2 rounded-full border', f.inFooter ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{f.inFooter ? '✓ ' : ''}Footer (Help &amp; policies)</button></div></div>}
+                {!W.pages.find((x) => x.slug === f.editing)?.policy && <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Where it shows on the store</span><div className="flex gap-2 flex-wrap"><button aria-pressed={f.inNav} onClick={() => setF({ ...f, inNav: !f.inNav })} className={cx('text-sm px-3.5 py-2 rounded-full border', f.inNav ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{f.inNav ? '✓ ' : ''}Top menu</button><button aria-pressed={f.inFooter} onClick={() => setF({ ...f, inFooter: !f.inFooter })} className={cx('text-sm px-3.5 py-2 rounded-full border', f.inFooter ? 'border-brand bg-brand-50 text-brand font-semibold' : 'border-line')}>{f.inFooter ? '✓ ' : ''}Footer (Help &amp; policies)</button></div></div>}
                 <div className="grid sm:grid-cols-2 gap-2"><L l="Google title (optional)"><input value={f.seoTitle} onChange={(e) => setF({ ...f, seoTitle: e.target.value })} placeholder={f.title ? `${f.title} | ${W.site.name || 'Our store'}` : ''} className={inp} /></L><L l="Google description (optional)"><input value={f.seoDesc} onChange={(e) => setF({ ...f, seoDesc: e.target.value })} className={inp} /></L></div>
               </div>
               {/* Live preview: how the page will read on the store (same headings, paragraphs and bullets). */}
@@ -443,15 +443,15 @@ function Seo({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done: (m:
         <L l={`Meta description · ${s.desc.length}/160`}><textarea rows={3} value={s.desc} onChange={(e) => setS({ ...s, desc: e.target.value })} className="p-3 rounded-2xl border border-line font-normal text-sm" /></L>
         <L l="Keywords"><input value={s.keywords} onChange={(e) => setS({ ...s, keywords: e.target.value })} className={inp} /></L>
         <div className="p-3 rounded-2xl border border-line text-sm"><span className="text-xs text-ok">{s.domain}</span><br /><span className="text-[#1a0dab] text-base">{s.title}</span><br /><span className="text-muted">{s.desc}</span></div>
-        <span className="text-[13px] font-semibold">Advanced</span>
+        <span className="text-[0.8125rem] font-semibold">Advanced</span>
         <L l="Search engines"><select value={s.robots} onChange={(e) => setS({ ...s, robots: e.target.value })} className={inp}><option value="index">Let search engines find the store</option><option value="noindex">Hide the store from search engines</option></select></L>
         <L l="Google Analytics 4 ID"><input value={s.ga} onChange={(e) => setS({ ...s, ga: e.target.value })} placeholder="G-XXXXXXXXXX" className={inp} /></L>
-        <span className="text-[13px] font-semibold">Redirects</span>
+        <span className="text-[0.8125rem] font-semibold">Redirects</span>
         {s.redirects.map(([a, b], i) => <div key={i} className="flex items-center gap-2 text-sm"><code>{a}</code> → <code>{b}</code><button onClick={() => setS({ ...s, redirects: s.redirects.filter((_, j) => j !== i) })} className="text-xs underline text-danger">Remove</button></div>)}
         <div className="flex gap-2"><input aria-label="Redirect from" value={rd[0]} onChange={(e) => setRd([e.target.value, rd[1]])} placeholder="/old-page" className={inp} /><input aria-label="Redirect to" value={rd[1]} onChange={(e) => setRd([rd[0], e.target.value])} placeholder="/pages/new-page" className={inp} /><button onClick={() => { if (rd[0].startsWith('/') && rd[1].startsWith('/')) { setS({ ...s, redirects: [...s.redirects, [rd[0], rd[1]]] }); setRd(['', '']); } }} className="btn-ghost">Add redirect</button></div>
         <button onClick={() => { up({ seo: s }); done('SEO settings published'); }} className="btn-primary w-fit">Publish SEO settings</button>
       </Card>
-      <Card title={`SEO health ${Math.round((checks.filter((c) => c[0]).length / checks.length) * 100)}%`}>{checks.map(([ok, t]) => <span key={t} className="text-sm">{ok ? '✅' : '⚠️'} {t}</span>)}<span className="text-xs font-semibold">sitemap.xml</span><pre className="text-[11px] p-2 rounded-xl bg-canvas overflow-x-auto">{W.pages.filter((p) => p.live).map((p) => `https://${s.domain}/pages/${p.slug}`).join('\n')}</pre><span className="text-xs font-semibold">robots.txt</span><pre className="text-[11px] p-2 rounded-xl bg-canvas">{s.robots === 'index' ? `User-agent: *\nAllow: /\nSitemap: https://${s.domain}/sitemap.xml` : 'User-agent: *\nDisallow: /'}</pre></Card>
+      <Card title={`SEO health ${Math.round((checks.filter((c) => c[0]).length / checks.length) * 100)}%`}>{checks.map(([ok, t]) => <span key={t} className="text-sm">{ok ? '✅' : '⚠️'} {t}</span>)}<span className="text-xs font-semibold">sitemap.xml</span><pre className="text-[0.6875rem] p-2 rounded-xl bg-canvas overflow-x-auto">{W.pages.filter((p) => p.live).map((p) => `https://${s.domain}/pages/${p.slug}`).join('\n')}</pre><span className="text-xs font-semibold">robots.txt</span><pre className="text-[0.6875rem] p-2 rounded-xl bg-canvas">{s.robots === 'index' ? `User-agent: *\nAllow: /\nSitemap: https://${s.domain}/sitemap.xml` : 'User-agent: *\nDisallow: /'}</pre></Card>
     </div>
   );
 }
@@ -489,30 +489,30 @@ function Site({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done: (m
           <div className="flex items-center gap-3 flex-wrap"><img src={s.logo || companyLogo()} alt="Store logo" className="w-16 h-16 rounded-xl object-contain border border-line" /><label className="btn-ghost cursor-pointer">🖼 Upload store logo<input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; if (f.size > 2 * 1024 * 1024) return alert(`${f.name} is bigger than 2 MB.`); removeBackground(f).then((r) => setS({ ...s, logo: r.url })); }} /></label>{s.logo && <button onClick={() => setS({ ...s, logo: '' })} className="text-xs underline">Use the default logo</button>}</div>
         </Card>
         <Card title="Home page">
-          <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold">Big picture at the top</span><Pills small opts={[['slides', 'Sliding pictures'], ['single', 'One picture'], ['video', 'Video'], ['none', 'No picture']]} value={s.heroVideo && s.hero === 'video' ? 'video' : s.hero} onChange={(v) => setS({ ...s, hero: v, heroVideo: v === 'video' ? s.heroVideo : '' })} /></div>
+          <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Big picture at the top</span><Pills small opts={[['slides', 'Sliding pictures'], ['single', 'One picture'], ['video', 'Video'], ['none', 'No picture']]} value={s.heroVideo && s.hero === 'video' ? 'video' : s.hero} onChange={(v) => setS({ ...s, hero: v, heroVideo: v === 'video' ? s.heroVideo : '' })} /></div>
           {s.hero !== 'video' && s.hero !== 'none' && <>
             <Pics pics={pics} set={(heroPics) => setS({ ...s, heroPics })} />
             {/* Recommended picture size: the card is about 1.9 : 1 on computers, 3 : 2 on tablets and 4 : 3 on phones, and
                 pictures are enlarged to fill it, so a 16 : 9 landscape picture with the subject in the middle suits all three. */}
             <div className="rounded-2xl bg-canvas p-3 text-xs leading-relaxed flex flex-col gap-0.5">
-              <b className="text-[13px]">Recommended picture size</b>
+              <b className="text-[0.8125rem]">Recommended picture size</b>
               <span><b>1920 × 1080 px</b> (16:9, landscape) · at least 1600 × 900 px · JPG (or PNG / WebP), ideally under 500 KB so it loads fast (5 MB at most).</span>
               <span>Keep the main subject in the <b>middle</b>: phones and upright tablets show a tall frame, so they may show only the centre half of the picture’s width, and computers trim a little from the top and bottom. Avoid text in the picture; the heading is added by the store.</span>
             </div>
             {/* Built-in illustrations (data/web.ts HERO_ART): shown when no photos are uploaded, or mixed in with them. */}
             <div className="flex flex-col gap-2">
-              <span className="text-[13px] font-semibold">Built-in illustrations · {HERO_ART.length}</span>
+              <span className="text-[0.8125rem] font-semibold">Built-in illustrations · {HERO_ART.length}</span>
               <div className="flex gap-2 flex-wrap">{HERO_ART.map((a) => <img key={a.src} src={a.src} alt={a.name} title={a.name} className="w-28 h-[50px] rounded-lg object-cover border border-line" />)}</div>
               {pics.length
                 ? <div className="flex items-center justify-between gap-3"><span className="text-xs text-muted">Also show the built-in illustrations after your {pics.length} picture{pics.length === 1 ? '' : 's'}</span><Switch on={!!s.heroArt} onChange={() => setS({ ...s, heroArt: !s.heroArt })} label="Also show the built-in illustrations" /></div>
                 : <span className="text-xs text-muted">You have not uploaded pictures, so the store shows these {HERO_ART.length} illustrations{s.hero === 'single' ? ' (only the first, because “One picture” is chosen)' : ', one after another'}.</span>}
             </div>
-            <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold">Change picture every</span><Pills small opts={[['3', '3 s'], ['4', '4 s'], ['6', '6 s'], ['8', '8 s']]} value={String(s.heroInterval || 4)} onChange={(v) => setS({ ...s, heroInterval: Number(v) })} /></div>
+            <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Change picture every</span><Pills small opts={[['3', '3 s'], ['4', '4 s'], ['6', '6 s'], ['8', '8 s']]} value={String(s.heroInterval || 4)} onChange={(v) => setS({ ...s, heroInterval: Number(v) })} /></div>
           </>}
           {s.hero === 'video' && <div className="flex items-center gap-3 flex-wrap"><label className="btn-ghost cursor-pointer">🎬 {s.heroVideo ? 'Change video' : 'Upload video'}<input type="file" accept="video/mp4,video/webm" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (f.size > 60 * 1024 * 1024) return done('The video must be 60 MB or smaller.'); setS({ ...s, hero: 'video', heroVideo: URL.createObjectURL(f) }); }} /></label><span className="text-xs text-muted">MP4 or WebM, up to 60 MB · plays muted on a loop</span></div>}
           {/* Recommended video size: same shape as the pictures; short and light so it starts quickly on mobile data. */}
           {s.hero === 'video' && <div className="rounded-2xl bg-canvas p-3 text-xs leading-relaxed flex flex-col gap-0.5">
-            <b className="text-[13px]">Recommended video size</b>
+            <b className="text-[0.8125rem]">Recommended video size</b>
             <span><b>1920 × 1080 px (1080p)</b> or 1280 × 720 px (720p), 16:9 landscape · MP4 (H.264) or WebM.</span>
             <span><b>10–30 seconds</b>, under <b>20 MB</b> (60 MB at most) so it starts quickly on mobile data. It plays muted on a loop, so no sound is needed. Keep the action in the middle: phones and upright tablets may show only the centre half of the video’s width.</span>
           </div>}
@@ -531,7 +531,6 @@ function Site({ W, up, done }: { W: Web; up: (p: Partial<Web>) => void; done: (m
           {badSoc.length > 0 && <span className="text-xs text-danger">Start these with https:// · {badSoc.join(', ')}</span>}
           {T('trustpilot', 'Trustpilot review link (optional)', 'https://www.trustpilot.com/review/…')}
           <div className="flex items-center justify-between gap-3"><span className="text-sm font-semibold">“Get offers by email” box in the footer</span><Switch on={s.newsOn !== false} onChange={() => setS({ ...s, newsOn: s.newsOn === false })} label="Offers by email" /></div>
-          {T('footerLine', 'Footer line (under the store name)')}
         </Card>
         <button onClick={publish} className="btn-primary w-fit">Publish store settings</button>
       </div>

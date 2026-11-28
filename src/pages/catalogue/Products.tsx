@@ -2,7 +2,7 @@
 // (productscan.md §2): live barcode checks, camera / handheld scanning, shop-made 200… codes, carton (ITF-14) codes
 // and printed barcode labels.
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { Toast } from '../../components/ui';
 import { BRS, CATS0, PRODUCTS0, now, total, type Category, type Product } from '../../data/catalogue';
@@ -21,6 +21,8 @@ import { BRANCHES } from '../../data/nav';
 import DescEditor from '../../components/DescEditor';
 import { plainText, shownDesc } from '../../lib/describe';
 import { ScanBox } from './ScanStock';
+import ReportDoc from '../reports/ReportDoc';
+import { productsReport } from '../reports/engine';
 import ScanWaySwitch from '../../components/ScanWaySwitch';
 
 type NP = { name: string; cat: string; sku: string; barcode: string; cartonBc: string; ctSize: string; ctLabel: NonNullable<Product['ctLabel']>; desc: string; price: string; carton: string; cost: string; qty: string; scope: string; web: boolean; pos: boolean };
@@ -53,7 +55,14 @@ export default function Products() {
   const SU = role === 'superuser';
   const me = PEOPLE[role];
   const [L, setL] = usePersist<Product[]>('ecompos.products2', PRODUCTS0);
-  const [cats] = usePersist<Category[]>('ecompos.cats2', CATS0);
+  // /products/report (the "Products report" button beside Import CSV): the Products report instead of the list.
+  const { tab: view } = useParams();
+  const [repBr, setRepBr] = useState<string>(SU ? 'all' : (session?.branch ?? 'osu'));
+  const [cats, setCats] = usePersist<Category[]>('ecompos.cats2', CATS0);
+  // "Add a new category" inside the Add product form: a small field that creates the category in place (same list
+  // as Catalogue → Categories) and selects it, so the half-filled product form is not lost by leaving the page.
+  const [newCat, setNewCat] = useState<string | null>(null);
+  const [catErr, setCatErr] = useState('');
   const [pq, setPq] = useState('');
   const [cat, setCat] = useState('All');
   const [adding, setAdding] = useState(false);
@@ -180,19 +189,34 @@ export default function Products() {
     setScan(''); setScanIn('');
   };
 
+  // Products report view: same report as Reports → Products, from the live product list. Cost and margin show for the
+  // Admin only.
+  if (view === 'report') return (
+    <>
+      <header className="flex items-start justify-between gap-4 flex-wrap">
+        <div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Products report</h1><p className="m-0 text-sm text-muted">The catalogue: prices, where each product sells, and what is missing</p></div>
+        <Link to="/products" className="btn-ghost">All products</Link>
+      </header>
+      {SU && <Pills small opts={[['all', 'All branches'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={repBr} onChange={setRepBr} />}
+      <ReportDoc r={productsReport({ period: '30d', br: repBr }, L, SU)} by={me.name} />
+    </>
+  );
+
   return (
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Products</h1><p className="m-0 text-sm text-muted">One catalogue for the till and the website</p></div>
+        <div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Products</h1><p className="m-0 text-sm text-muted">One catalogue for the till and the website</p></div>
         <div className="flex gap-2 flex-wrap">
+          {/* Products report, on the same line as Import CSV / supplier list (opens /products/report). */}
+          <Link to="/products/report" className="btn-ghost"><Icon d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2" size={16} /> Products report</Link>
           <label className="btn-ghost cursor-pointer">Import CSV / supplier list<input type="file" accept=".csv,text/csv" className="sr-only" onChange={(ev2) => { const f = ev2.target.files?.[0]; if (!f) return; f.text().then((t) => { const rows = t.split(/\r?\n/).slice(1).filter(Boolean); setToast(`${rows.length} rows read from ${f.name}. Check them in Bulk edit before publishing.`); }); }} /></label>
           <button onClick={() => setBulk(!bulk)} aria-pressed={bulk} className={bulk ? 'btn-dark' : 'btn-ghost'}>Bulk edit</button>
           <button onClick={() => { setAdding(true); setSel(''); }} className="btn-primary"><Icon name="plus" /> Add product</button>
         </div>
       </header>
       <div className="card p-4 flex gap-3 flex-wrap items-end">
-        <label className="flex flex-col gap-1 text-[13px] font-semibold flex-1 min-w-[260px]">Search products<input value={pq} onChange={(x) => setPq(x.target.value)} placeholder="Search products by name, SKU, barcode or category" className="field font-normal py-2.5" /></label>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold">Category<select value={cat} onChange={(x) => setCat(x.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal"><option value="All">All categories ({live.length})</option>{catNames.map((c) => <option key={c} value={c}>{c} ({live.filter((p) => p.cat === c).length})</option>)}</select></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1 min-w-[260px]">Search products<input value={pq} onChange={(x) => setPq(x.target.value)} placeholder="Search products by name, SKU, barcode or category" className="field font-normal py-2.5" /></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Category<select value={cat} onChange={(x) => setCat(x.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal"><option value="All">All categories ({live.length})</option>{catNames.map((c) => <option key={c} value={c}>{c} ({live.filter((p) => p.cat === c).length})</option>)}</select></label>
         <span className="text-sm text-muted pb-2.5">{shown.length} products</span>
         <Link to="/categories" className="text-sm font-semibold text-brand pb-2.5">+ Add or manage categories</Link>
         <span className="text-xs text-muted w-full">Collections: Popular this week · Wholesale deals · New in</span>
@@ -203,11 +227,36 @@ export default function Products() {
           <div className="flex justify-between gap-2"><h2 className="m-0 text-lg font-semibold">Add product</h2><span className="text-xs text-muted">Adding as {me.level}</span></div>
           <div className="grid md:grid-cols-2 gap-3">
             <L2 label="Product name"><input value={np.name} onChange={(x) => set({ name: x.target.value })} placeholder='e.g. TCL 43" 4K UHD Google TV' className="field py-2.5 font-normal" /></L2>
-            <L2 label={<span>Category</span>}><select aria-label="Category" value={np.cat} onChange={(x) => set({ cat: x.target.value })} className="field py-2.5 font-normal">{catNames.map((c) => <option key={c}>{c}</option>)}</select><Link to="/categories" className="text-xs text-brand font-normal">Add a new category</Link></L2>
+            {/* Category, with "+ Add a new category" on the same line as the label (right-hand side). */}
+            <L2 label={<span className="flex items-center justify-between gap-2"><span>Category</span><button type="button" onClick={() => { setNewCat(newCat === null ? '' : null); setCatErr(''); }} aria-expanded={newCat !== null} className="text-xs text-brand font-semibold">{newCat === null ? '+ Add a new category' : 'Cancel'}</button></span>}>
+              <select aria-label="Category" value={np.cat} onChange={(x) => set({ cat: x.target.value })} className="field py-2.5 font-normal">{catNames.map((c) => <option key={c}>{c}</option>)}</select>
+              {newCat !== null && (() => {
+                const addCat = () => {
+                  const n = newCat.trim();
+                  if (n.length < 2) return setCatErr('Type the new category name.');
+                  const dup = cats.find((c) => c.name.toLowerCase() === n.toLowerCase());
+                  if (dup && !dup.archived) { set({ cat: dup.name }); setNewCat(null); return; }
+                  setCats((x) => [...x.filter((c) => !c.archived && c.name.toLowerCase() !== n.toLowerCase()), { name: n, desc: '', parent: '', color: '#0b5c5c', till: true, online: true, archived: false }, ...x.filter((c) => c.archived && c.name.toLowerCase() !== n.toLowerCase())]);
+                  set({ cat: n }); setNewCat(null); setCatErr('');
+                };
+                return (
+                  <span className="flex gap-2 font-normal">
+                    <input autoFocus aria-label="New category name" value={newCat} onChange={(x) => { setNewCat(x.target.value); setCatErr(''); }} onKeyDown={(x) => { if (x.key === 'Enter') { x.preventDefault(); addCat(); } if (x.key === 'Escape') setNewCat(null); }} placeholder="New category name" className="field py-2 flex-1 min-w-0" />
+                    <button type="button" onClick={addCat} className="btn-primary min-h-10 text-xs">Add</button>
+                  </span>
+                );
+              })()}
+              {catErr && <span role="alert" className="text-xs text-danger font-normal">{catErr}</span>}
+            </L2>
             <L2 label="SKU"><input value={np.sku} onChange={(x) => set({ sku: x.target.value })} placeholder="Made for you if blank" className="field py-2.5 font-normal" /></L2>
             <L2 label={<span>Barcode (from the product packaging)</span>}>
               <BcField value={np.barcode} onChange={(v) => set({ barcode: v })} onScan={() => openScan('main')} check={bcNew} label="Barcode" />
-              <button onClick={() => set({ barcode: nextShopBarcode(L) })} className="text-xs text-brand font-semibold w-fit">No barcode on the pack? Create a shop barcode</button>
+              {/* Shop barcode: made easy to spot (a teal-outlined button with a barcode icon) because many local items
+                  arrive without one. It fills in the next free shop barcode; once a barcode is in, it reads "Replace…". */}
+              <button type="button" onClick={() => set({ barcode: nextShopBarcode(L) })} className="mt-1 inline-flex items-center gap-2 w-fit min-h-10 px-4 rounded-full border-2 border-brand bg-brand-50 text-brand text-[0.8125rem] font-semibold hover:bg-brand hover:text-white transition-colors">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13.5 8v8M17 8v8" /></svg>
+                <span>No barcode on the pack? <span className="underline underline-offset-2">{np.barcode ? 'Replace with a shop barcode' : 'Create a shop barcode'}</span></span>
+              </button>
             </L2>
             {parseFloat(np.carton) > 0 && (
               <L2 label={<span>Carton barcode (ITF-14 · on the outer carton)</span>}>
@@ -220,9 +269,9 @@ export default function Products() {
           {/* Shared description (POS + online store) with ✨ Auto-generate and a preview (components/DescEditor). */}
           <DescEditor value={np.desc} onChange={(v) => set({ desc: v })} input={{ name: np.name, cat: np.cat, price: parseFloat(np.price) || undefined, ctSize: parseFloat(np.carton) > 0 ? parseInt(np.ctSize, 10) || 12 : undefined, ctLabel: np.ctLabel }} />
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-semibold">Product images · the first one is the main image on the till and website <span className="font-normal text-muted">{imgs.length} of 6 · PNG, JPG or WebP, under 2 MB each</span></span>
+            <span className="text-[0.8125rem] font-semibold">Product images · the first one is the main image on the till and website <span className="font-normal text-muted">{imgs.length} of 6 · PNG, JPG or WebP, under 2 MB each</span></span>
             <div className="flex gap-2 flex-wrap">
-              {imgs.map((s, i) => <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-line"><img src={s} alt={np.name} className="w-full h-full object-cover" />{i === 0 ? <span className="absolute left-1 top-1 pill bg-black text-white">Main</span> : <button onClick={() => setImgs((x) => [x[i], ...x.filter((_, j) => j !== i)])} className="absolute left-1 bottom-1 text-[10px] px-1.5 py-0.5 rounded bg-white">Make main</button>}<button aria-label="Remove image" onClick={() => setImgs((x) => x.filter((_, j) => j !== i))} className="absolute right-1 top-1 w-5 h-5 rounded-full bg-white text-xs">×</button></div>)}
+              {imgs.map((s, i) => <div key={i} className="relative w-24 h-24 rounded-xl overflow-hidden border border-line"><img src={s} alt={np.name} className="w-full h-full object-cover" />{i === 0 ? <span className="absolute left-1 top-1 pill bg-black text-white">Main</span> : <button onClick={() => setImgs((x) => [x[i], ...x.filter((_, j) => j !== i)])} className="absolute left-1 bottom-1 text-[0.625rem] px-1.5 py-0.5 rounded bg-white">Make main</button>}<button aria-label="Remove image" onClick={() => setImgs((x) => x.filter((_, j) => j !== i))} className="absolute right-1 top-1 w-5 h-5 rounded-full bg-white text-xs">×</button></div>)}
               {imgs.length < 6 && <label className="w-24 h-24 rounded-xl border-2 border-dashed border-line flex flex-col items-center justify-center text-xs text-muted cursor-pointer hover:bg-canvas"><Icon name="camera" />Add images<input type="file" accept="image/png,image/jpeg,image/webp" multiple className="sr-only" onChange={(x) => addImgs(x.target.files)} /></label>}
             </div>
             {imgErr && <span className="text-xs text-danger">{imgErr}</span>}
@@ -236,7 +285,7 @@ export default function Products() {
               {countScan && <div className="flex flex-col gap-1.5 mt-1 font-normal"><ScanBox multi compact label="Scan each unit to count opening stock" onCode={countOne} /><ScanWaySwitch />{countMsg && <span role="status" className="text-xs">{countMsg}</span>}</div>}</L2>
             <L2 label="Available at"><select value={np.scope} onChange={(x) => set({ scope: x.target.value })} className="field py-2.5 font-normal"><option value="all">Every branch</option>{BRS.map((b) => <option key={b.id} value={b.id}>{b.name} only</option>)}</select><span className="text-xs font-normal text-muted">{np.scope === 'all' ? 'Opening stock is split across the branches.' : 'Only this branch can sell it.'}</span></L2>
           </div>
-          <div className="flex flex-col gap-2"><span className="text-[13px] font-semibold">Where it's sold · both are on for every new product</span><div className="flex gap-2 flex-wrap">{([['pos', 'Sell Now (till)', 'Shows on every till'], ['web', 'Website', 'Shows in the online shop']] as const).map(([k, l, n]) => <button key={k} aria-pressed={np[k]} onClick={() => set({ [k]: !np[k] } as Partial<NP>)} className={cx('text-left p-3 rounded-2xl border min-w-[200px]', np[k] ? 'border-brand bg-brand-50' : 'border-line')}><b className="text-sm">{np[k] ? '✓ ' : ''}{l}</b><br /><span className="text-xs text-muted">{n}</span></button>)}</div></div>
+          <div className="flex flex-col gap-2"><span className="text-[0.8125rem] font-semibold">Where it's sold · both are on for every new product</span><div className="flex gap-2 flex-wrap">{([['pos', 'Sell Now (till)', 'Shows on every till'], ['web', 'Website', 'Shows in the online shop']] as const).map(([k, l, n]) => <button key={k} aria-pressed={np[k]} onClick={() => set({ [k]: !np[k] } as Partial<NP>)} className={cx('text-left p-3 rounded-2xl border min-w-[200px]', np[k] ? 'border-brand bg-brand-50' : 'border-line')}><b className="text-sm">{np[k] ? '✓ ' : ''}{l}</b><br /><span className="text-xs text-muted">{n}</span></button>)}</div></div>
           {addErr && <span role="alert" className="text-sm text-danger">{addErr}</span>}
           <div className="flex gap-2 justify-end"><button onClick={() => { setAdding(false); setNp(EMPTY); }} className="btn-ghost">Cancel</button><button onClick={save} className="btn-primary">{SU ? 'Save product' : 'Send for approval'}</button></div>
         </section>
@@ -246,7 +295,7 @@ export default function Products() {
 
       {queue.length > 0 && (
         <section className="card p-5 sm:p-6 flex flex-col gap-3">
-          <div className="flex justify-between items-center"><div><h2 className="m-0 text-lg font-semibold">{SU ? 'Waiting for your approval' : 'Sent for approval'}</h2><span className="text-[13px] text-muted">{SU ? 'Add the cost price, then approve to publish on Sell Now and the website' : 'The Admin adds the cost price and approves'}</span></div><span className="pill bg-danger text-white">{queue.length}</span></div>
+          <div className="flex justify-between items-center"><div><h2 className="m-0 text-lg font-semibold">{SU ? 'Waiting for your approval' : 'Sent for approval'}</h2><span className="text-[0.8125rem] text-muted">{SU ? 'Add the cost price, then approve to publish on Sell Now and the website' : 'The Admin adds the cost price and approves'}</span></div><span className="pill bg-danger text-white">{queue.length}</span></div>
           {queue.map((p) => {
             const s = q[p.id] || {};
             const c = parseFloat(s.cost || '') || 0;
@@ -320,11 +369,11 @@ export default function Products() {
               const vfBc = vf.bc ? barcodeCheck(vf.bc, L) : null;
               return (
               <>
-                <span className="text-[13px] font-semibold">Selling units (one stock pool, counted in {ev.byWeight ? 'kg' : 'singles'})</span>
+                <span className="text-[0.8125rem] font-semibold">Selling units (one stock pool, counted in {ev.byWeight ? 'kg' : 'singles'})</span>
                 {[['Single', ev.byWeight ? '1 kg' : '1 unit', ghs(ev.price) + (ev.byWeight ? ' / kg' : ''), ev.barcode], ...(ev.carton ? [[ctName(ev), `${per} units`, ghs(ev.carton), cartonOf(ev)]] : []), ...(ev.units || []).map((u) => [u.label, `${u.size} units`, ghs(u.price), u.bc || ''])].map(([l, c, pr, b], k) => <div key={k} className="flex justify-between gap-2 text-sm p-3 rounded-xl bg-canvas flex-wrap items-center"><b>{l}</b><span className="text-muted">{c}</span><span className="text-xs text-muted font-mono">{b || 'no barcode'}</span><b>{pr}</b>{k > (ev.carton ? 1 : 0) && <button onClick={() => setEdit({ ...edit, units: (ev.units || []).filter((_, n) => n !== k - (ev.carton ? 2 : 1)) })} aria-label={`Remove ${l}`} className="text-xs text-danger font-semibold">Remove</button>}</div>)}
                 {ev.carton ? (
                   <>
-                    <div className="flex gap-2 flex-wrap items-end"><L2 label="Singles in one"><input inputMode="numeric" value={String(ev.ctSize ?? 12)} onChange={(x) => setEdit({ ...edit, ctSize: parseInt(x.target.value.replace(/\D/g, ''), 10) || undefined })} className="field py-2 w-24 font-normal" /></L2><div className="flex flex-col gap-1"><span className="text-[13px] font-semibold">Called</span><Pills small opts={[['Carton', 'Carton'], ['Crate', 'Crate'], ['Pack', 'Pack']]} value={ctName(ev)} onChange={(v) => setEdit({ ...edit, ctLabel: v as Product['ctLabel'] })} /></div><L2 label={`${ctName(ev)} price (GHS)`}><input type="number" step="0.01" value={ev.carton} onChange={(x) => setEdit({ ...edit, carton: parseFloat(x.target.value) || undefined })} className="field py-2 w-32 font-normal" /></L2></div>
+                    <div className="flex gap-2 flex-wrap items-end"><L2 label="Singles in one"><input inputMode="numeric" value={String(ev.ctSize ?? 12)} onChange={(x) => setEdit({ ...edit, ctSize: parseInt(x.target.value.replace(/\D/g, ''), 10) || undefined })} className="field py-2 w-24 font-normal" /></L2><div className="flex flex-col gap-1"><span className="text-[0.8125rem] font-semibold">Called</span><Pills small opts={[['Carton', 'Carton'], ['Crate', 'Crate'], ['Pack', 'Pack']]} value={ctName(ev)} onChange={(v) => setEdit({ ...edit, ctLabel: v as Product['ctLabel'] })} /></div><L2 label={`${ctName(ev)} price (GHS)`}><input type="number" step="0.01" value={ev.carton} onChange={(x) => setEdit({ ...edit, carton: parseFloat(x.target.value) || undefined })} className="field py-2 w-32 font-normal" /></L2></div>
                     <L2 label={<span>{ctName(ev)} barcode (ITF-14)</span>}><BcField value={ev.cartonBc ?? ''} onChange={(v) => setEdit({ ...edit, cartonBc: v })} onScan={() => openScan('editCarton')} check={ctEdit || { msg: ev.cartonBc ? `Scanning it sells or receives a whole ${cartonTxt(ev)}.` : `Empty: the till uses the standard code ${cartonOf(ev) || '(needs a 13-digit single barcode)'} · a whole ${cartonTxt(ev)}.`, color: '#5f5c5a', block: false }} label="Carton barcode" /></L2>
                   </>
                 ) : !ev.byWeight && <button onClick={() => setEdit({ ...edit, carton: Math.round(ev.price * 12 * 0.92), ctSize: 12, ctLabel: 'Carton' })} className="btn-ghost w-fit min-h-9 text-xs">Sell by the carton too</button>}
@@ -335,7 +384,7 @@ export default function Products() {
                   <button onClick={() => { const size = parseInt(uf.size, 10) || 0; const price = parseFloat(uf.price) || 0; if (uf.label.trim().length < 2 || size < 2 || !(price > 0)) return setToast('Give the unit a name, how many singles it holds (2 or more) and a price.'); if (ufBc?.block) return setToast(ufBc.msg); setEdit({ ...edit, units: [...(ev.units || []), { id: 'u' + Date.now().toString(36), label: uf.label.trim(), size, price, bc: cleanCode(uf.bc) || undefined }] }); setUf({ label: 'Half carton', size: '', price: '', bc: '' }); }} className="btn-dark min-h-9 text-xs w-fit mt-2">Add this unit</button>
                 </details>}
                 {/* Variants (sizes): each is its own product with its own SKU, price, stock and barcode. */}
-                <span className="text-[13px] font-semibold">Variants</span>
+                <span className="text-[0.8125rem] font-semibold">Variants</span>
                 <table className="w-full text-sm"><thead><tr>{['Size', 'SKU', 'Price', 'Stock', 'Barcode'].map((h) => <th key={h} className="text-left text-xs text-muted p-1">{h}</th>)}</tr></thead><tbody><tr><td className="p-1">{ev.size || 'Standard'}</td><td className="p-1">{e.sku}</td><td className="p-1">{ghs(e.price)}</td><td className="p-1">{total(e)}</td><td className="p-1 font-mono text-xs">{e.barcode}</td></tr>{kids.map((k) => <tr key={k.id}><td className="p-1"><button onClick={() => { setSel(k.id); setEdit({}); }} className="underline">{k.size}</button>{k.status === 'pending' ? ' · waiting for approval' : ''}</td><td className="p-1">{k.sku}</td><td className="p-1">{ghs(k.price)}</td><td className="p-1">{total(k)}</td><td className="p-1 font-mono text-xs">{k.barcode}</td></tr>)}</tbody></table>
                 {!ev.variantOf && <details className="rounded-2xl border border-line p-3"><summary className="text-sm font-semibold cursor-pointer">Add variant (another size)</summary>
                   <div className="grid sm:grid-cols-2 gap-2 mt-3"><L2 label="Size"><input value={vf.size} onChange={(x) => setVf({ ...vf, size: x.target.value })} placeholder="e.g. 10kg or 2L" className="field py-2 font-normal" /></L2><L2 label="Price (GHS)"><input inputMode="decimal" value={vf.price} onChange={(x) => setVf({ ...vf, price: x.target.value })} placeholder="0.00" className="field py-2 font-normal" /></L2></div>
@@ -356,11 +405,11 @@ export default function Products() {
                   {SU && <L2 label="Cost price (GHS) · Admin only"><input type="number" step="0.01" value={ev.cost} onChange={(x) => setEdit({ ...edit, cost: parseFloat(x.target.value) || 0 })} className="field py-2.5 font-normal" /></L2>}
                 </div>
                 {SU ? <div className="grid grid-cols-2 gap-2 text-sm"><div className="p-3 rounded-xl bg-canvas">Profit per single<br /><b>{ghs(ev.price - ev.cost)}</b></div><div className="p-3 rounded-xl bg-canvas">Margin<br /><b>{margin(ev.price, ev.cost)}</b></div><span className="text-xs text-muted col-span-2">Cost price and profit are visible to the Admin only.</span></div> : <span className="text-xs text-muted">Cost price and profit are visible to the Admin only.</span>}
-                <span className="text-[13px] font-semibold">Price lists</span>
+                <span className="text-[0.8125rem] font-semibold">Price lists</span>
                 {[['Retail', ev.price], ['Wholesale (10+)', ev.price * 0.93], ['Staff', ev.price * 0.9]].map(([g, p]) => <div key={g as string} className="flex justify-between text-sm"><span>{g as string}</span><b>{ghs(p as number)}</b></div>)}
                 {/* Scheduled sale: saved on the product and shown on the Sell Now card and the online store as the
                     normal price crossed out next to the sale price (lib/pricing.ts). Empty dates = no limit. */}
-                <span className="text-[13px] font-semibold">Scheduled sale</span>
+                <span className="text-[0.8125rem] font-semibold">Scheduled sale</span>
                 <div className="grid grid-cols-3 gap-2">
                   <L2 label="Sale price"><input type="number" step="0.01" min="0" inputMode="decimal" placeholder="GHS 0.00" value={ev.sale ?? ''} onChange={(x) => setEdit({ ...edit, sale: x.target.value === '' ? undefined : parseFloat(x.target.value) || 0 })} className="field py-2 font-normal" /></L2>
                   <L2 label="Starts"><input type="date" value={ev.saleFrom ?? ''} max={ev.saleTo || undefined} onChange={(x) => setEdit({ ...edit, saleFrom: x.target.value || undefined })} className="field py-2 font-normal" /></L2>
@@ -393,7 +442,7 @@ export default function Products() {
         <div className="fixed inset-0 z-[500] flex items-start justify-center p-4 pt-16" style={{ background: 'rgba(0,0,0,.45)' }} onClick={() => setScan('')}>
           <section role="dialog" aria-modal="true" aria-labelledby="sc-h" onClick={(x) => x.stopPropagation()} className="w-full max-w-[460px] bg-white rounded-[28px] p-6 flex flex-col gap-4">
             <div className="flex justify-between items-center gap-2"><h2 id="sc-h" className="m-0 text-lg font-semibold">Scan product barcode</h2><button onClick={() => setScan('')} className="h-9 px-4 rounded-full text-white text-sm font-semibold" style={{ background: '#c62828' }}>Close</button></div>
-            <div className="flex items-center gap-2"><span className="text-[13px] font-semibold">Scan with</span><Pills small opts={[['cam', 'Camera'], ['usb', 'Handheld scanner']]} value={scan} onChange={setScan} /></div>
+            <div className="flex items-center gap-2"><span className="text-[0.8125rem] font-semibold">Scan with</span><Pills small opts={[['cam', 'Camera'], ['usb', 'Handheld scanner']]} value={scan} onChange={setScan} /></div>
             {scan === 'cam' ? (
               <>
                 <BarcodeCamera key={scanFor} onRead={acceptScan} height={220} />
@@ -402,7 +451,7 @@ export default function Products() {
             ) : (
               <>
                 <span className="text-sm">USB or Bluetooth handheld scanners work like a keyboard. Click in the box below, then scan the barcode on the pack. The scanner types the number and presses Enter for you.</span>
-                <label className="flex flex-col gap-1 text-xs font-semibold">Waiting for scanner…<input autoFocus value={scanIn} onChange={(x) => setScanIn(x.target.value)} onKeyDown={(x) => { if (x.key === 'Enter' || x.keyCode === 13) { x.preventDefault(); acceptScan(scanIn); } }} placeholder="Scan now" autoComplete="off" className="h-14 px-4 rounded-2xl border-2 border-black font-normal text-[18px] tracking-[0.08em] outline-none" /></label>
+                <label className="flex flex-col gap-1 text-xs font-semibold">Waiting for scanner…<input autoFocus value={scanIn} onChange={(x) => setScanIn(x.target.value)} onKeyDown={(x) => { if (x.key === 'Enter' || x.keyCode === 13) { x.preventDefault(); acceptScan(scanIn); } }} placeholder="Scan now" autoComplete="off" className="h-14 px-4 rounded-2xl border-2 border-black font-normal text-[1.125rem] tracking-[0.08em] outline-none" /></label>
               </>
             )}
             <span className="text-xs text-muted">Works with EAN-13, EAN-8, UPC-A and carton (ITF-14) barcodes.</span>
@@ -415,7 +464,7 @@ export default function Products() {
           <section role="dialog" aria-modal="true" aria-labelledby="lb-h" onClick={(x) => x.stopPropagation()} className="no-print max-w-[720px] mx-auto bg-white rounded-[28px] p-6 flex flex-col gap-4">
             <div className="flex justify-between items-center gap-2"><h2 id="lb-h" className="m-0 text-lg font-semibold">Print barcode labels · {e.name}</h2><button onClick={() => setLabels(null)} className="h-9 px-4 rounded-full text-white text-sm font-semibold" style={{ background: '#c62828' }}>Close</button></div>
             <div className="flex gap-3 items-end flex-wrap">
-              <label className="flex flex-col gap-1 text-[13px] font-semibold">How many labels<input type="number" min={1} max={200} value={labels.n} onChange={(x) => setLabels({ n: x.target.value })} className="field py-2 w-28 font-normal" /></label>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">How many labels<input type="number" min={1} max={200} value={labels.n} onChange={(x) => setLabels({ n: x.target.value })} className="field py-2 w-28 font-normal" /></label>
               <span className="text-sm text-muted pb-2">Barcode {e.barcode} · {item.price}</span>
             </div>
             {/* The branch's label printer from IT management → Hardware (productscan.md §2.5). */}
@@ -441,8 +490,8 @@ export default function Products() {
 
 // A string label wraps the control in <label>; a label holding its own button uses a plain group so clicks don't hit the button.
 function L2({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
-  if (typeof label !== 'string') return <div role="group" className="flex flex-col gap-1 text-[13px] font-semibold">{label}{children}</div>;
-  return <label className="flex flex-col gap-1 text-[13px] font-semibold">{label}{children}</label>;
+  if (typeof label !== 'string') return <div role="group" className="flex flex-col gap-1 text-[0.8125rem] font-semibold">{label}{children}</div>;
+  return <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">{label}{children}</label>;
 }
 
 /**

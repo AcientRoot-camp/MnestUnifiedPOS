@@ -49,7 +49,7 @@ export default function Relationship({ customer: x }: { customer: Customer }) {
   return (
     <section className="bg-white rounded-[28px] shadow-card p-5 flex flex-col gap-4" aria-labelledby="rel-h">
       <div className="flex justify-between gap-3 flex-wrap items-start">
-        <div><h2 id="rel-h" className="m-0 text-lg font-semibold">Relationship</h2><span className="text-[13px] text-muted">{staff ? 'What you need to serve them well' : 'Everything this customer has done with us, in one place'}</span></div>
+        <div><h2 id="rel-h" className="m-0 text-lg font-semibold">Relationship</h2><span className="text-[0.8125rem] text-muted">{staff ? 'What you need to serve them well' : 'Everything this customer has done with us, in one place'}</span></div>
         <div className="flex gap-1.5 flex-wrap"><TierPill tier={x.tier} /><Pill t={life} tone={life === 'At risk' || life === 'Lapsed' ? 'warn' : life === 'Loyal' ? 'ok' : 'teal'} />{tags.map((t) => <Pill key={t} t={t} />)}</div>
       </div>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -60,7 +60,7 @@ export default function Relationship({ customer: x }: { customer: Customer }) {
           <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Open follow-up</span><br /><b className="text-sm">{tasks[0]?.title || 'None'}</b></div>
         </> : <>
           <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Lifetime spend</span><br /><b className="text-lg">{ghs(s.total)}</b><br /><span className="text-xs text-muted">{s.count} visits</span></div>
-          {full ? <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Health score</span><br /><b className="text-lg" style={{ color: h.score >= 70 ? '#1f7a2a' : h.score >= 40 ? '#b26a00' : '#c62828' }}>{h.score} / 100</b><br /><span className="text-xs text-muted">{h.why}</span></div> : <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Last visit</span><br /><b className="text-lg">{s.last ? fmtWhen(s.last) : '—'}</b></div>}
+          {full ? <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Health score</span><br /><b className="text-lg" style={{ color: h.score >= 70 ? '#1f7a2a' : h.score >= 40 ? '#935700' : '#c62828' }}>{h.score} / 100</b><br /><span className="text-xs text-muted">{h.why}</span></div> : <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Last visit</span><br /><b className="text-lg">{s.last ? fmtWhen(s.last) : '—'}</b></div>}
           <div className="rounded-2xl p-3" style={{ background: owe ? '#fbeaea' : '#f6f7f8' }}><span className="text-xs text-muted">Credit owed</span><br /><b className="text-lg" style={{ color: owe ? '#c62828' : undefined }}>{ghs(owe)}</b></div>
           <div className="rounded-2xl bg-[#f6f7f8] p-3"><span className="text-xs text-muted">Owner</span><br /><b className="text-lg">{owner}</b></div>
         </>}

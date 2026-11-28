@@ -64,7 +64,6 @@ const PAGES: Record<string, ReactElement> = {
   customers: <Customers />,
   collect: <Collect />,
   orders: <Orders />,
-  products: <Products />,
   categories: <Categories />,
   warehouse: <Warehouse />,
   damages: <Damages />,
@@ -85,7 +84,7 @@ const PAGES: Record<string, ReactElement> = {
   security: <Security />,
 };
 // Pages that read a sub-tab from the URL.
-const TABBED: Record<string, ReactElement> = { crm: <CRM />, reports: <Reports />, suppliers: <Suppliers />, expenses: <Expenses />, web: <WebContent />, branches: <Branches />, developer: <Developer />, backup: <Backup />, sales: <SalesReturns />, inventory: <Inventory /> };
+const TABBED: Record<string, ReactElement> = { products: <Products />, crm: <CRM />, reports: <Reports />, suppliers: <Suppliers />, expenses: <Expenses />, web: <WebContent />, branches: <Branches />, developer: <Developer />, backup: <Backup />, sales: <SalesReturns />, inventory: <Inventory /> };
 const BESPOKE = ['finance', ...Object.keys(PAGES), ...Object.keys(TABBED)];
 
 /**

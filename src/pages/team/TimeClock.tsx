@@ -90,7 +90,7 @@ export function ClockSelf({ e, code, gate, L, biz, onPunch }: { e: Emp; code: st
       {/* Header: initials, name, role · branch · staff no */}
       <div className="flex items-center gap-3">
         <span className="w-[54px] h-[54px] rounded-full text-white font-semibold flex items-center justify-center flex-none" style={{ background: e.color }}>{ini(e.name)}</span>
-        <div className="flex flex-col min-w-0"><h2 id="ck-me" className="m-0 text-[20px] font-semibold leading-tight">{e.name}</h2><span className="text-sm text-muted">{e.title} · {brTxt(e.br)} · {staffNo(e)}</span></div>
+        <div className="flex flex-col min-w-0"><h2 id="ck-me" className="m-0 text-[1.25rem] font-semibold leading-tight">{e.name}</h2><span className="text-sm text-muted">{e.title} · {brTxt(e.br)} · {staffNo(e)}</span></div>
       </div>
       {/* Duty strip */}
       <div className="rounded-2xl px-4 py-3 text-sm flex items-center gap-2.5" style={open ? { background: '#e7f4e8', color: '#1f5f24' } : { background: '#f2f4f5', color: '#5f5c5a' }}>
@@ -126,7 +126,7 @@ export function ClockSelf({ e, code, gate, L, biz, onPunch }: { e: Emp; code: st
         <strong className="text-sm">My sign-in and sign-out</strong>
         {!mine.length ? <span className="text-sm text-muted">Nothing yet. Scan the gate QR when you arrive.</span> : (
           <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted">{['Day', 'In', 'Out', 'Hours', 'How'].map((h) => <th key={h} className="py-1.5 pr-3 font-medium">{h}</th>)}</tr></thead>
-            <tbody>{mine.slice(0, 14).map((c) => <tr key={c.id} className="border-t border-line"><td className="py-2 pr-3 whitespace-nowrap">{dayTxt(c.day)}</td><td className="py-2 pr-3 whitespace-nowrap" style={{ color: c.late ? '#b26a00' : undefined }}>{c.inAt}{c.late ? ' · late' : ''}</td><td className="py-2 pr-3 whitespace-nowrap">{c.outAt || 'still on duty'}</td><td className="py-2 pr-3">{hrs(c)}</td><td className="py-2 text-muted">{c.via}</td></tr>)}</tbody></table></div>
+            <tbody>{mine.slice(0, 14).map((c) => <tr key={c.id} className="border-t border-line"><td className="py-2 pr-3 whitespace-nowrap">{dayTxt(c.day)}</td><td className="py-2 pr-3 whitespace-nowrap" style={{ color: c.late ? '#935700' : undefined }}>{c.inAt}{c.late ? ' · late' : ''}</td><td className="py-2 pr-3 whitespace-nowrap">{c.outAt || 'still on duty'}</td><td className="py-2 pr-3">{hrs(c)}</td><td className="py-2 text-muted">{c.via}</td></tr>)}</tbody></table></div>
         )}
       </div>
       {/* Camera permission explanation, before the browser asks */}
@@ -206,7 +206,7 @@ export function ClockAdmin({ E, codes, gate, L, me, biz, logo, who, setWho, onPu
         <h2 className="m-0 text-xl font-semibold">{isGate ? 'Company gate pass' : target!.name}</h2>
         <span className="text-sm text-muted">{isGate ? `${biz} · works at the main gate of every branch` : `${target!.title} · ${brTxt(target!.br)} · ${staffNo(target!)}`}</span>
         <QrBox text={qrText} label={isGate ? `Gate QR code ${tCode}` : `Badge QR code for ${target!.name}, ${tCode}`} />
-        <b className="text-[17px] tracking-[.08em]">{tCode}</b>
+        <b className="text-[1.0625rem] tracking-[.08em]">{tCode}</b>
         {isGate && gate && <span className="text-xs text-muted">Issued {gate.at} by {gate.by || 'HR'}</span>}
         <p className="m-0 text-sm text-sub leading-relaxed max-w-xs">{isGate ? 'Staff open your profile on the right top of the home welcome screen and select My sign-in, ID card, payslips & leave, and scan the QR code with your camera. The first scan of the day signs them in, the next signs them out. If the camera will not read it, they type the code above.' : 'Scan this badge at the start and the end of the shift. The first scan signs in, the next signs out.'}</p>
         <div className="no-print flex gap-1.5 flex-wrap justify-center" role="group" aria-label="Show the QR for">
@@ -244,10 +244,10 @@ export function ClockAdmin({ E, codes, gate, L, me, biz, logo, who, setWho, onPu
         <section className="bg-white rounded-[24px] p-6 flex flex-col gap-4 shadow-card">
           <div className="flex justify-between gap-2 flex-wrap items-center"><h2 className="m-0 text-lg font-semibold">Attendance</h2>
             <div className="flex gap-1.5" role="group" aria-label="Period">{RANGES.map(([n, l]) => <button key={n} onClick={() => setRange(n)} aria-pressed={range === n} className={cx('h-9 px-3.5 rounded-full text-sm border', range === n ? 'text-white border-transparent font-semibold' : 'bg-white border-line')} style={range === n ? { background: TEAL } : undefined}>{l}</button>)}</div></div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">{([['Shifts', String(R.length), '#000000'], ['Hours', (R.reduce((a, c) => a + minsOf(c), 0) / 60).toFixed(1), TEAL], ['On duty now', String(onNow.length), '#1f7a2a'], ['Late arrivals', String(R.filter((c) => c.late).length), R.some((c) => c.late) ? '#b26a00' : '#1f7a2a']] as [string, string, string][]).map(([k, v, c]) => <div key={k} className="rounded-2xl bg-[#f2f4f5] p-3 flex flex-col"><span className="text-xs text-muted">{k}</span><b className="text-2xl" style={{ color: c }}>{v}</b></div>)}</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">{([['Shifts', String(R.length), '#000000'], ['Hours', (R.reduce((a, c) => a + minsOf(c), 0) / 60).toFixed(1), TEAL], ['On duty now', String(onNow.length), '#1f7a2a'], ['Late arrivals', String(R.filter((c) => c.late).length), R.some((c) => c.late) ? '#935700' : '#1f7a2a']] as [string, string, string][]).map(([k, v, c]) => <div key={k} className="rounded-2xl bg-[#f2f4f5] p-3 flex flex-col"><span className="text-xs text-muted">{k}</span><b className="text-2xl" style={{ color: c }}>{v}</b></div>)}</div>
           {!R.length ? <span className="text-sm text-muted">No attendance recorded in this period yet.</span> : (
             <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="text-left text-xs text-muted">{['Employee', 'Branch', 'Day', 'In', 'Out', 'Hours', 'How'].map((h) => <th key={h} className="py-1.5 pr-3 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
-              <tbody>{R.slice(0, 40).map((c) => <tr key={c.id} className="border-t border-line"><td className="py-2 pr-3 whitespace-nowrap font-medium">{c.name}</td><td className="py-2 pr-3 whitespace-nowrap">{brName(c.br)}</td><td className="py-2 pr-3 whitespace-nowrap">{dayTxt(c.day)}</td><td className="py-2 pr-3 whitespace-nowrap" style={{ color: c.late ? '#b26a00' : undefined }}>{c.inAt}{c.late ? ' · late' : ''}</td><td className="py-2 pr-3 whitespace-nowrap">{c.outAt || 'still on duty'}</td><td className="py-2 pr-3">{hrs(c)}</td><td className="py-2 text-muted whitespace-nowrap">{c.via}</td></tr>)}</tbody></table></div>
+              <tbody>{R.slice(0, 40).map((c) => <tr key={c.id} className="border-t border-line"><td className="py-2 pr-3 whitespace-nowrap font-medium">{c.name}</td><td className="py-2 pr-3 whitespace-nowrap">{brName(c.br)}</td><td className="py-2 pr-3 whitespace-nowrap">{dayTxt(c.day)}</td><td className="py-2 pr-3 whitespace-nowrap" style={{ color: c.late ? '#935700' : undefined }}>{c.inAt}{c.late ? ' · late' : ''}</td><td className="py-2 pr-3 whitespace-nowrap">{c.outAt || 'still on duty'}</td><td className="py-2 pr-3">{hrs(c)}</td><td className="py-2 text-muted whitespace-nowrap">{c.via}</td></tr>)}</tbody></table></div>
           )}
         </section>
       </div>

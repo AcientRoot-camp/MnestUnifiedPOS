@@ -57,7 +57,7 @@ export default function Setup() {
       {hold && (() => { const c = d.cos.find((x) => x.id === hold.id)!; return (
         <Modal title={`Put ${c.name} on hold?`} onClose={() => setHold(null)}>
           <span className="text-sm text-sub">{c.owner} (Admin) and every user of the company and its branches (managers, supervisors, sales staff and riders) will be blocked until it is settled.</span>
-          <span className="text-[13px] font-semibold">Why is the account on hold?</span>
+          <span className="text-[0.8125rem] font-semibold">Why is the account on hold?</span>
           <Chips label="Reason" value={hold.r} onChange={(r) => setHold({ ...hold, r })} opts={REASONS.map((r) => [r, r] as [string, string])} />
           {hold.r === 'Other' && <F l="State the reason"><input value={hold.other} onChange={(e) => setHold({ ...hold, other: e.target.value })} placeholder="Type the reason for holding this company" className={inp} /></F>}
           <F l="Note for the record (optional)"><input value={hold.note} onChange={(e) => setHold({ ...hold, note: e.target.value })} placeholder="e.g. Invoice INV-2026-118 unpaid since 1 Oct" className={inp} /></F>

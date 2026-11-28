@@ -12,6 +12,10 @@ import NoticeModal from '../components/Notice';
 
 type KpiId = 'sales' | 'credit' | 'hp' | 'exp' | 'disc' | 'grand' | 'cost' | 'profit' | 'await' | 'orders' | 'collected' | 'returns';
 const KPI0: KpiId[] = ['sales', 'credit', 'hp', 'exp', 'disc', 'grand', 'cost', 'profit', 'await', 'orders', 'collected', 'returns'];
+// Lead figures: shown first in a larger row so the eye lands on what matters most at the till (sales, profit, orders),
+// instead of twelve cards of equal weight. Profit is hidden from non-admins, so the row then holds two cards.
+// The remaining cards keep the user's saved order and can still be rearranged.
+const LEAD: KpiId[] = ['sales', 'profit', 'orders'];
 const KPI_GO: Partial<Record<KpiId, [string, string]>> = { orders: ['/orders', 'See the orders ›'], collected: ['/collect', 'Open Collect orders ›'], returns: ['/sales', 'Open Sales & returns ›'] };
 const KPI_NAME: Record<KpiId, string> = { sales: 'Sales today', credit: 'Credit sales today', hp: 'Hire purchase today', exp: 'Expenses today', disc: 'Discount today', grand: 'Grand sales today', cost: 'Product cost', profit: 'Profit', orders: 'Orders today', collected: 'Collected today', returns: 'Returns today', await: 'Awaiting pickup or delivery' };
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -132,7 +136,7 @@ function LiveFeed({ onHide }: { onHide: () => void }) {
               <span className="relative w-3 h-3 rounded-full" style={{ background: paused ? '#8aa3a2' : '#5ee0a0', boxShadow: paused ? 'none' : '0 0 12px #5ee0a0' }} />
             </span>
             <div className="min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>{paused ? 'Paused' : 'Live'} · head office</span>
+              <span className="text-[0.6875rem] font-semibold uppercase tracking-[.2em]" style={{ color: GOLD }}>{paused ? 'Paused' : 'Live'} · head office</span>
               <h2 id="live-h" className="m-0 text-xl font-semibold tracking-tight leading-tight">Live from {bsel === 'all' ? 'all branches' : brN(bsel)}</h2>
             </div>
           </div>
@@ -152,15 +156,15 @@ function LiveFeed({ onHide }: { onHide: () => void }) {
             ['Flagged', String(flagged), 'For follow-up'],
           ].map(([l, v, n], i) => (
             <button key={l} onClick={() => setF(i === 2 ? 'decide' : i === 3 ? 'flag' : i === 1 ? 'sale' : 'all')} className="text-left rounded-2xl px-3.5 py-3 border border-white/10 bg-white/[.06] hover:bg-white/[.12] transition-colors min-w-0">
-              <span className="block text-[11px] text-white/60">{l}</span>
+              <span className="block text-[0.6875rem] text-white/60">{l}</span>
               <strong className="block text-xl font-semibold tabular-nums tracking-tight" style={i === 2 && pending ? { color: GOLD } : undefined}>{v}</strong>
-              <span className="block text-[11px] text-white/50 truncate">{n}</span>
+              <span className="block text-[0.6875rem] text-white/50 truncate">{n}</span>
             </button>
           ))}
         </div>
         <div className="relative flex gap-2 flex-wrap">
           {BRANCHES.map((b) => { const n = evs.filter((e) => tick - e.ts < 36e5 && e.br === b.id).length; return (
-            <button key={b.id} onClick={() => setBsel(bsel === b.id ? 'all' : b.id)} aria-pressed={bsel === b.id} className={cx('inline-flex items-center gap-2 text-xs rounded-full pl-2 pr-3 py-1 border transition-colors', bsel === b.id ? 'bg-white text-[#062a29] border-white' : 'bg-black/20 border-white/10 hover:bg-white/10')}>
+            <button key={b.id} onClick={() => setBsel(bsel === b.id ? 'all' : b.id)} aria-pressed={bsel === b.id} className={cx('inline-flex items-center gap-2 text-xs rounded-full pl-2 pr-3 py-1 min-h-[28px] lg:min-h-0 border transition-colors', bsel === b.id ? 'bg-white text-[#062a29] border-white' : 'bg-black/20 border-white/10 hover:bg-white/10')}>
               <span className="w-2 h-2 rounded-full" style={{ background: BR_TONE[b.id] || '#fff' }} aria-hidden />{b.short}<b className="tabular-nums">{n}</b><span className={bsel === b.id ? 'text-[#062a29]/60' : 'text-white/50'}>/hr</span>
             </button>
           ); })}
@@ -180,14 +184,14 @@ function LiveFeed({ onHide }: { onHide: () => void }) {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={K.d} /></svg>
             </span>
             <div className={cx('flex-1 min-w-0 rounded-2xl px-3.5 py-2.5 border transition-colors', urgent ? 'border-[#e8d29a] bg-[#fffbf0]' : e.flag ? 'border-[#f0c9c9] bg-[#fff8f8]' : 'border-transparent group-hover:border-line group-hover:bg-[#fafbfb]')}>
-              <div className="flex items-center gap-2 flex-wrap text-[11px]">
+              <div className="flex items-center gap-2 flex-wrap text-[0.6875rem]">
                 <span className="font-semibold uppercase tracking-wider" style={{ color: K.c }}>{K.l}</span>
                 <span className="text-muted">·</span>
                 <span className="inline-flex items-center gap-1 font-medium text-[#3d3a38]"><span className="w-1.5 h-1.5 rounded-full" style={{ background: { osu: '#0b8a7e', legon: '#4a6cd4', adum: '#c08a1e' }[e.br] || '#999' }} aria-hidden />{brN(e.br)}</span>
                 <span className="ml-auto text-muted tabular-nums">{new Date(e.ts).toTimeString().slice(0, 5)}</span>
               </div>
               <p className="m-0 mt-1 text-sm leading-snug text-[#1c1b1a]">{e.flag && <span className="text-[#c62828]" aria-label="Flagged">⚑ </span>}{e.text}</p>
-              {(urgent || e.done) && <span className="mt-1.5 inline-flex text-[11px] font-semibold px-2 py-0.5 rounded-full" style={urgent ? { background: '#f7ecd0', color: '#7a5a10' } : { background: '#e7f4e8', color: '#1f7a2a' }}>{urgent ? 'Needs a decision' : 'Done'}</span>}
+              {(urgent || e.done) && <span className="mt-1.5 inline-flex text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full" style={urgent ? { background: '#f7ecd0', color: '#7a5a10' } : { background: '#e7f4e8', color: '#1f7a2a' }}>{urgent ? 'Needs a decision' : 'Done'}</span>}
               <div className="flex gap-1.5 flex-wrap mt-2 md:mt-0 md:max-h-0 md:opacity-0 md:overflow-hidden md:group-hover:max-h-12 md:group-hover:opacity-100 md:group-hover:mt-2 md:group-focus-within:max-h-12 md:group-focus-within:opacity-100 md:group-focus-within:mt-2 transition-all">
                 {[[e.flag ? 'Unflag' : 'Flag for follow-up', () => up(e.id, { flag: !e.flag })], ['Note to branch', () => setNote({ id: e.id, t: '' })], [e.done ? 'Reopen' : 'Mark done', () => up(e.id, { done: !e.done })]].map(([l, fn]) => <button key={l as string} onClick={fn as () => void} className="h-8 px-3 rounded-full text-xs font-medium border border-line bg-white hover:border-[#0b5c5c] hover:text-[#0b5c5c]">{l as string}</button>)}
               </div>
@@ -222,21 +226,21 @@ function FinanceCard({ day, T, onHide }: { day: string; T: Day; onHide: () => vo
         <span aria-hidden className="absolute -left-20 -bottom-24 w-64 h-64 rounded-full opacity-[.07]" style={{ background: GOLD }} />
         <div className="relative flex justify-between items-start gap-3">
           <div className="min-w-0">
-            <span className="text-[10px] font-semibold uppercase tracking-[.22em]" style={{ color: GOLD }}>Finance · today</span>
+            <span className="text-[0.6875rem] font-semibold uppercase tracking-[.2em]" style={{ color: GOLD }}>Finance · today</span>
             <h2 id="fin-h" className="m-0 text-xl font-semibold tracking-tight leading-tight">Finance across all branches</h2>
           </div>
           <button onClick={onHide} aria-label="Hide Finance across all branches" title="Hide" className="w-9 h-9 rounded-full flex items-center justify-center border border-white/20 bg-white/10 hover:bg-white/20"><Eye on /></button>
         </div>
         <div className="relative flex items-end justify-between gap-3 flex-wrap">
-          <div><span className="block text-[11px] text-white/60">Takings today</span><strong className="block text-[34px] leading-none font-semibold tracking-tight tabular-nums">{ghs0(total)}</strong></div>
-          <div className="text-right"><span className="block text-[11px] text-white/60">Banked</span><strong className="block text-lg font-semibold tabular-nums" style={{ color: '#5ee0a0' }}>{pctB}%</strong></div>
+          <div><span className="block text-[0.6875rem] text-white/60">Takings today</span><strong className="block text-[2.125rem] leading-none font-semibold tracking-tight tabular-nums">{ghs0(total)}</strong></div>
+          <div className="text-right"><span className="block text-[0.6875rem] text-white/60">Banked</span><strong className="block text-lg font-semibold tabular-nums" style={{ color: '#5ee0a0' }}>{pctB}%</strong></div>
         </div>
         <div className="relative h-2 rounded-full bg-white/10 overflow-hidden flex" role="img" aria-label={`Share of takings by branch`}>
           {rows.map((r) => <span key={r.b.id} className="h-full" style={{ width: `${total ? (r.v / total) * 100 : 0}%`, background: TONE[r.b.id] }} />)}
         </div>
         <div className="relative grid grid-cols-2 gap-2">
-          <div className="rounded-2xl px-3.5 py-3 border border-white/10 bg-white/[.06]"><span className="block text-[11px] text-white/60">Not yet banked</span><strong className="block text-lg font-semibold tabular-nums" style={unbanked ? { color: GOLD } : undefined}>{ghs0(unbanked)}</strong></div>
-          <div className="rounded-2xl px-3.5 py-3 border border-white/10 bg-white/[.06]"><span className="block text-[11px] text-white/60">Waiting for your check</span><strong className="block text-lg font-semibold">2 deposits</strong></div>
+          <div className="rounded-2xl px-3.5 py-3 border border-white/10 bg-white/[.06]"><span className="block text-[0.6875rem] text-white/60">Not yet banked</span><strong className="block text-lg font-semibold tabular-nums" style={unbanked ? { color: GOLD } : undefined}>{ghs0(unbanked)}</strong></div>
+          <div className="rounded-2xl px-3.5 py-3 border border-white/10 bg-white/[.06]"><span className="block text-[0.6875rem] text-white/60">Waiting for your check</span><strong className="block text-lg font-semibold">2 deposits</strong></div>
         </div>
       </div>
       <ul className="m-0 list-none px-5 sm:px-6 py-3 flex flex-col">
@@ -244,13 +248,13 @@ function FinanceCard({ day, T, onHide }: { day: string; T: Day; onHide: () => vo
           <li key={r.b.id} className="py-3 border-b border-line last:border-0 flex flex-col gap-2">
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white flex-none" style={{ background: TONE[r.b.id] }} aria-hidden>{r.b.short.slice(0, 2).toUpperCase()}</span>
-              <span className="flex-1 min-w-0"><b className="text-sm">{r.b.short}</b><span className="block text-[11px] text-muted">{ghs0(r.cash)} cash & MoMo · {ghs0(r.credit)} credit</span></span>
+              <span className="flex-1 min-w-0"><b className="text-sm">{r.b.short}</b><span className="block text-[0.6875rem] text-muted">{ghs0(r.cash)} cash & MoMo · {ghs0(r.credit)} credit</span></span>
               <b className="text-base tabular-nums">{ghs0(r.v)}</b>
             </div>
             <div className="flex items-center gap-2 pl-12">
               <span className="flex-1 h-1.5 rounded-full bg-[#f2f4f5] overflow-hidden"><span className="block h-full rounded-full" style={{ width: `${total ? (r.v / total) * 100 : 0}%`, background: TONE[r.b.id] }} /></span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={r.closed ? { background: '#e7f4e8', color: '#1f7a2a' } : { background: '#fff8e1', color: '#b26a00' }}>{r.closed ? 'Cash-up closed' : 'Cash-up open'}</span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={r.banked ? { background: '#e3f1f1', color: '#0b5c5c' } : { background: '#f7ecd0', color: '#7a5a10' }}>{r.banked ? 'Banked' : 'Not banked'}</span>
+              <span className="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full" style={r.closed ? { background: '#e7f4e8', color: '#1f7a2a' } : { background: '#fff8e1', color: '#935700' }}>{r.closed ? 'Cash-up closed' : 'Cash-up open'}</span>
+              <span className="text-[0.6875rem] font-semibold px-2 py-0.5 rounded-full" style={r.banked ? { background: '#e3f1f1', color: '#0b5c5c' } : { background: '#f7ecd0', color: '#7a5a10' }}>{r.banked ? 'Banked' : 'Not banked'}</span>
             </div>
           </li>
         ))}
@@ -324,35 +328,40 @@ export default function Dashboard() {
   const latest = [...wo].slice(0, 6);
   const brName = br === 'all' ? 'All branches' : BRANCHES.find((b) => b.id === br)?.short;
   const stageTxt = (o: WebOrder) => (o.type === 'D' ? ['Being confirmed', 'Preparing order', 'Packing', 'In transit', 'Out for delivery', 'Delivered'] : ['Being confirmed', 'Preparing order', 'Packing', 'Ready to collect', 'Collected'])[o.stage];
-  return (
-    <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {me.name.split(' ')[0]}</h1><p className="m-0 text-sm text-muted">{todayLong()} | {now} | Today at {brName} | Prices in GHS</p></header>
-      {/* One row: branch pills on the left, card controls (live feed, finance, rearrange) on the right. */}
-      <div className="flex justify-between items-center gap-3 flex-wrap"><BranchPills value={br} onChange={setViewBranch} options={branchOpts} /><div className="flex gap-2 flex-wrap">{arrange && <button onClick={() => setOrder(KPI0)} className="btn-ghost min-h-9 text-xs">Reset order</button>}{SU && br === 'all' && <><button onClick={() => setShow({ ...show, live: !show.live })} aria-pressed={show.live} className="btn-ghost min-h-9 text-xs inline-flex items-center gap-1.5"><Eye on={show.live} />{show.live ? 'Hide' : 'Show'} live feed</button><button onClick={() => setShow({ ...show, fin: !show.fin })} aria-pressed={show.fin} className="btn-ghost min-h-9 text-xs inline-flex items-center gap-1.5"><Eye on={show.fin} />{show.fin ? 'Hide' : 'Show'} finance</button></>}<button onClick={() => setArrange(!arrange)} aria-pressed={arrange} className="btn-ghost min-h-9 text-xs">{arrange ? 'Done' : 'Rearrange cards'}</button></div></div>
-      {arrange && <span className="text-sm text-muted -mt-3">Drag a card, or use ← → to move it. Your order is saved for you.</span>}
-      <section aria-label="Key figures" className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">
-        {ids.map((k) => { const [v, n, tone] = kpis[k]; return (
-          <div key={k} draggable={arrange} onDragStart={() => setDrag(k)} onDragOver={(e) => { e.preventDefault(); }} onDrop={() => { if (!drag || drag === k) return; const a = ids.filter((x) => x !== drag); a.splice(a.indexOf(k), 0, drag); setOrder(a); setDrag(null); }}
-            className={cx('card p-5 flex flex-col gap-1 text-left relative transition-all duration-200 outline-none', arrange ? 'ring-2 ring-dashed ring-brand/40 cursor-move' : 'cursor-pointer hover:-translate-y-0.5 hover:ring-2 hover:ring-brand hover:shadow-[0_14px_30px_-14px_rgba(11,92,92,.45)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:-translate-y-0.5 active:translate-y-0 active:ring-brand active:bg-[#f3faf9]', drag === k && 'opacity-50')}
+  const lead = LEAD.filter((k) => ids.includes(k));
+  const rest = ids.filter((k) => !LEAD.includes(k));
+  /** kpiCard: one clickable figure card (opens its history, list or page). lead = larger lead-row style. */
+  const kpiCard = (k: KpiId, lead: boolean) => { const [v, n, tone] = kpis[k]; return (
+          <div key={k} draggable={arrange && !lead} onDragStart={() => setDrag(k)} onDragOver={(e) => { e.preventDefault(); }} onDrop={() => { if (!drag || drag === k) return; const a = ids.filter((x) => x !== drag); a.splice(a.indexOf(k), 0, drag); setOrder(a); setDrag(null); }}
+            className={cx('card flex flex-col gap-1 text-left', lead ? 'p-6' : 'p-5', 'relative transition-all duration-200 outline-none', arrange && !lead ? 'ring-2 ring-dashed ring-brand/40 cursor-move' : 'cursor-pointer hover:-translate-y-0.5 hover:ring-2 hover:ring-brand hover:shadow-[0_14px_30px_-14px_rgba(11,92,92,.45)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:-translate-y-0.5 active:translate-y-0 active:ring-brand active:bg-[#f3faf9]', drag === k && 'opacity-50')}
             onClick={() => { if (arrange) return; if (k === 'await') setAwaitOpen(true); else if (KPI_GO[k]) nav(KPI_GO[k]![0]); else setHist(k); }} role="button" tabIndex={0} aria-label={`${KPI_NAME[k]}: ${v}`} onKeyDown={(e) => { if (arrange || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); if (k === 'await') setAwaitOpen(true); else if (KPI_GO[k]) nav(KPI_GO[k]![0]); else setHist(k); }}>
-            <span className="text-[13px] text-muted flex justify-between gap-2">{KPI_NAME[k]}{arrange && <span className="flex gap-1"><button onClick={(e) => { e.stopPropagation(); move(k, -1); }} aria-label={`Move ${KPI_NAME[k]} left`} className="w-6 h-6 rounded-full bg-canvas">←</button><button onClick={(e) => { e.stopPropagation(); move(k, 1); }} aria-label={`Move ${KPI_NAME[k]} right`} className="w-6 h-6 rounded-full bg-canvas">→</button></span>}</span>
-            <strong className="text-[26px] font-medium tracking-tightest">{v}</strong>
+            <span className={cx('flex justify-between gap-2', lead ? 'text-sm font-medium text-sub' : 'text-[0.8125rem] text-muted')}>{KPI_NAME[k]}{arrange && !lead && <span className="flex gap-1"><button onClick={(e) => { e.stopPropagation(); move(k, -1); }} aria-label={`Move ${KPI_NAME[k]} left`} className="w-6 h-6 rounded-full bg-canvas">←</button><button onClick={(e) => { e.stopPropagation(); move(k, 1); }} aria-label={`Move ${KPI_NAME[k]} right`} className="w-6 h-6 rounded-full bg-canvas">→</button></span>}</span>
+            <strong className={cx('font-medium tracking-tightest', lead ? 'text-[2.125rem] sm:text-[1.875rem] xl:text-[2.375rem] leading-tight' : 'text-[1.625rem]')}>{v}</strong>
             <span className={cx('text-xs', tone === 'up' ? 'text-ok' : tone === 'down' ? 'text-danger' : 'text-muted')}>{n}</span>
             {k === 'await' ? <span className="text-xs font-semibold text-brand mt-1">See the orders ›</span> : KPI_GO[k] ? <span className="text-xs font-semibold text-brand mt-1">{KPI_GO[k]![1]}</span> : <span className="text-xs font-semibold text-brand w-fit mt-1">View history ›</span>}
           </div>
-        ); })}
-      </section>
+  ); };
+  return (
+    // Wrapper: same spacing as the page's own column. (The Adinkra background now comes from AppLayout.)
+    <div className="flex flex-col gap-5 sm:gap-6">
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 17 ? 'Good afternoon' : 'Good evening'}, {me.name.split(' ')[0]}</h1><p className="m-0 text-sm text-muted">{todayLong()} | {now} | Today at {brName} | Prices in GHS</p></header>
+      {/* One row: branch pills on the left, card controls (live feed, finance, rearrange) on the right. */}
+      <div className="flex justify-between items-center gap-3 flex-wrap"><BranchPills value={br} onChange={setViewBranch} options={branchOpts} /><div className="flex gap-2 flex-wrap">{arrange && <button onClick={() => setOrder(KPI0)} className="btn-ghost min-h-9 text-xs">Reset order</button>}{SU && br === 'all' && <><button onClick={() => setShow({ ...show, live: !show.live })} aria-pressed={show.live} className="btn-ghost min-h-9 text-xs inline-flex items-center gap-1.5"><Eye on={show.live} />{show.live ? 'Hide' : 'Show'} live feed</button><button onClick={() => setShow({ ...show, fin: !show.fin })} aria-pressed={show.fin} className="btn-ghost min-h-9 text-xs inline-flex items-center gap-1.5"><Eye on={show.fin} />{show.fin ? 'Hide' : 'Show'} finance</button></>}<button onClick={() => setArrange(!arrange)} aria-pressed={arrange} className="btn-ghost min-h-9 text-xs">{arrange ? 'Done' : 'Rearrange cards'}</button></div></div>
+      {arrange && <span className="text-sm text-muted -mt-3">Drag a card, or use ← → to move it. Your order is saved for you.</span>}
+      {/* Lead row (bigger cards) then the rest. kpiCard() draws one card; lead = true gives it the larger style. */}
+      <section aria-label="Main figures" className={cx('grid gap-3 grid-cols-1', lead.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>{lead.map((k) => kpiCard(k, true))}</section>
+      <section aria-label="Key figures" className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(210px,1fr))]">{rest.map((k) => kpiCard(k, false))}</section>
 
       {SU && br === 'all' && (show.live || show.fin) && <div className={cx('grid gap-6 items-start', show.live && show.fin && 'xl:grid-cols-[1.4fr_1fr]')}>{show.live && <LiveFeed onHide={() => setShow({ ...show, live: false })} />}{show.fin && <FinanceCard day={T.day} T={T} onHide={() => setShow({ ...show, fin: false })} />}</div>}
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
         <section className="card p-5 flex flex-col gap-3"><div className="flex justify-between"><h2 className="m-0 text-lg font-semibold">Sales by hour</h2><Link to="/reports" className="text-sm font-semibold text-brand">Full report →</Link></div>
-          <div className="flex items-end gap-1.5 h-48" role="img" aria-label="Sales by hour, 8:00 to 20:00">{hours.map(([h, v]) => <div key={h} className="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div className="w-full rounded-lg" style={{ height: `${Math.max(2, (v / max) * 85)}%`, background: v === max ? '#22c55e' : '#0b5c5c' }} title={ghs(v)} /><span className="text-[10px] text-muted">{h}</span></div>)}</div>
+          <div className="flex items-end gap-1.5 h-48" role="img" aria-label="Sales by hour, 8:00 to 20:00">{hours.map(([h, v]) => <div key={h} className="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div className="w-full rounded-lg" style={{ height: `${Math.max(2, (v / max) * 85)}%`, background: v === max ? '#22c55e' : '#0b5c5c' }} title={ghs(v)} /><span className="text-[0.6875rem] lg:text-[0.625rem] text-muted">{h}</span></div>)}</div>
           <div className="flex gap-3 flex-wrap text-xs">{[['In-store POS', ch.pos, '#0b5c5c'], ['Website', ch.web, '#22c55e'], ['Phone', ch.phone, '#f2b705']].map(([l, v, c]) => <span key={l as string} className="flex items-center gap-1.5"><span className="w-3 h-3 rounded" style={{ background: c as string }} />{l as string} · {Math.round(((v as number) / chT) * 100)}%</span>)}</div>
         </section>
         <section className="card p-5 flex flex-col gap-2"><div className="flex justify-between"><h2 className="m-0 text-lg font-semibold">Needs attention</h2><span className="pill bg-red-100 text-red-800">{attn.length} open</span></div>
           {!attn.length && <p className="text-sm text-muted m-0">All caught up.</p>}
-          {attn.map((a) => <div key={a.id} className="flex gap-3 items-start p-3 rounded-2xl bg-canvas"><span className="w-9 h-9 rounded-xl bg-white text-brand flex items-center justify-center flex-none"><Icon name={a.icon} /></span><span className="flex-1 flex flex-col min-w-0"><span className="text-sm font-semibold">{a.kind}</span><span className="text-[13px] text-muted">{a.text}</span></span><button onClick={() => { setAttention((l) => l.filter((x) => x.id !== a.id)); nav(a.to); }} className="text-xs font-semibold px-3 py-2 rounded-full bg-ok text-white">{a.btn}</button></div>)}
+          {attn.map((a) => <div key={a.id} className="flex gap-3 items-start p-3 rounded-2xl bg-canvas"><span className="w-9 h-9 rounded-xl bg-white text-brand flex items-center justify-center flex-none"><Icon name={a.icon} /></span><span className="flex-1 flex flex-col min-w-0"><span className="text-sm font-semibold">{a.kind}</span><span className="text-[0.8125rem] text-muted">{a.text}</span></span><button onClick={() => { setAttention((l) => l.filter((x) => x.id !== a.id)); nav(a.to); }} className="text-xs font-semibold px-3 py-2 rounded-full bg-ok text-white">{a.btn}</button></div>)}
         </section>
       </div>
 
@@ -428,6 +437,6 @@ export default function Dashboard() {
           </section>
         </div>
       )}
-    </>
+    </div>
   );
 }

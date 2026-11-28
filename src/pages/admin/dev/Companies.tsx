@@ -35,8 +35,8 @@ export function EditCompany({ id, onClose }: { id: string; onClose: () => void }
         <F l="Phone"><input value={c.phone} onChange={(e) => setC({ ...c, phone: e.target.value })} className={inp} /></F>
       </div>
       <LogoPick name={c.name} logo={c.logo} set={(logo) => setC({ ...c, logo })} />
-      <div className="flex gap-4 flex-wrap items-center"><span className="text-[13px] font-semibold">Plan</span><Chips value={c.plan} onChange={(plan: Plan) => setC({ ...c, plan })} opts={PLANS.map((p) => [p, p] as [Plan, string])} /><span className="text-[13px] font-semibold">Status</span><Chips value={c.status} onChange={(status) => setC({ ...c, status })} opts={[['Active', 'Active'], ['Suspended', 'Suspended · users cannot sign in']]} /></div>
-      <span className="text-[13px] font-semibold">System features · {Object.values(c.feats).filter(Boolean).length} of {FEATS.length} on</span>
+      <div className="flex gap-4 flex-wrap items-center"><span className="text-[0.8125rem] font-semibold">Plan</span><Chips value={c.plan} onChange={(plan: Plan) => setC({ ...c, plan })} opts={PLANS.map((p) => [p, p] as [Plan, string])} /><span className="text-[0.8125rem] font-semibold">Status</span><Chips value={c.status} onChange={(status) => setC({ ...c, status })} opts={[['Active', 'Active'], ['Suspended', 'Suspended · users cannot sign in']]} /></div>
+      <span className="text-[0.8125rem] font-semibold">System features · {Object.values(c.feats).filter(Boolean).length} of {FEATS.length} on</span>
       <div className="grid gap-1.5 sm:grid-cols-2">{FEATS.map((f) => <Sw key={f} label={f} on={c.feats[f] !== false} onClick={() => setC({ ...c, feats: { ...c.feats, [f]: c.feats[f] === false } })} />)}</div>
       <Err e={err} />
       <div className="flex gap-2 justify-end"><button onClick={onClose} className={B.ghost}>Cancel</button><button onClick={() => { if (c.name.trim().length < 2) return setErr('422 Unprocessable Content · Add the business name.'); if (!/^\S+@\S+\.\S+$/.test(c.email)) return setErr('422 Unprocessable Content · Type a valid owner email.'); d.upCo(id, { ...c, name: c.name.trim() }); act(`Edited company ${c.name.trim()}${c.name !== c0.name ? ` (renamed from ${c0.name})` : ''}${c.status !== c0.status ? ` · ${c.status}` : ''}`, 'New company'); onClose(); }} className={B.primary}>Save company</button></div>
@@ -127,7 +127,7 @@ export default function Companies({ manage }: { manage: (id: string) => void }) 
                 <F l="Town / city"><input value={n.city} onChange={(e) => setN({ ...n, city: e.target.value })} placeholder="e.g. Accra" className={inp} /></F>
               </div>
               <LogoPick name={n.name} logo={n.logo} set={(logo) => setN({ ...n, logo })} />
-              <div className="flex gap-2 items-center flex-wrap"><span className="text-[13px] font-semibold">Plan</span><Chips value={n.plan} onChange={(plan: Plan) => setN({ ...n, plan })} opts={PLANS.map((p) => [p, p] as [Plan, string])} /></div>
+              <div className="flex gap-2 items-center flex-wrap"><span className="text-[0.8125rem] font-semibold">Plan</span><Chips value={n.plan} onChange={(plan: Plan) => setN({ ...n, plan })} opts={PLANS.map((p) => [p, p] as [Plan, string])} /></div>
               <div className="rounded-2xl bg-canvas p-3 text-sm flex flex-col gap-1"><span>New database name: <b>{n.name.trim() ? db : '—'}</b></span><span className="text-xs text-muted">Same features as every company:</span><div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs">{FEATS.map((f) => <span key={f}>✓ {f}</span>)}</div></div>
               <Err e={err} />
               <button onClick={create} className={cx(B.primary, 'w-fit')}>Create company &amp; new database</button>

@@ -28,7 +28,7 @@ export default function Audit() {
   const kinds = Array.from(new Set(evs.map((e) => e.kind)));
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Audit trail</h1><p className="m-0 text-sm text-muted">Every sale, price change, void, approval, sign-in and account change, recorded against the person who made it. Records cannot be edited or deleted.</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Audit trail</h1><p className="m-0 text-sm text-muted">Every sale, price change, void, approval, sign-in and account change, recorded against the person who made it. Records cannot be edited or deleted.</p></header>
       <Card title={`${L.length} events · ${new Date(from).toLocaleDateString('en-GB')} – ${new Date(to).toLocaleDateString('en-GB')}`} actions={<div className="flex gap-2"><button onClick={() => download('audit-trail.csv', [['When', 'Who', 'Branch', 'What happened', 'Detail'], ...L.map((e) => [new Date(e.ts).toLocaleString('en-GB'), e.who, e.br === 'all' ? 'All' : brName(e.br), e.kind, e.what])])} className="btn-ghost min-h-9 text-xs">Export CSV</button><button onClick={() => window.print()} className="btn-ghost min-h-9 text-xs">Export PDF</button></div>}>
         <div className="flex gap-3 flex-wrap items-end">
           <label className="text-xs font-semibold flex flex-col gap-1">From<input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="px-3 py-2 rounded-full border border-line font-normal" /></label>

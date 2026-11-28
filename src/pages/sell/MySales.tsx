@@ -83,12 +83,12 @@ export default function MySales() {
   return (
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1 max-w-2xl"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{mine ? 'My sales' : `${WHO}’s sales`}</h1><p className="m-0 text-sm text-muted">{mine ? 'Everything you sold at the till' : `Everything ${WHO} (${LEVEL[WHO]}) sold at the till`} — by day, week, month, year or any dates you choose. History is kept for every trading day.</p></div>
+        <div className="flex flex-col gap-1 max-w-2xl"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{mine ? 'My sales' : `${WHO}’s sales`}</h1><p className="m-0 text-sm text-muted">{mine ? 'Everything you sold at the till' : `Everything ${WHO} (${LEVEL[WHO]}) sold at the till`} — by day, week, month, year or any dates you choose. History is kept for every trading day.</p></div>
         <div className="flex gap-2"><button onClick={csv} className="h-11 px-5 rounded-full bg-white border border-black text-sm font-semibold">Download CSV</button><button onClick={() => window.print()} className="h-11 px-5 rounded-full bg-black text-white text-sm font-semibold">Print report</button></div>
       </header>
       {pickable.length > 1 && (
         <div className="card p-4 flex flex-col gap-2">
-          <span className="text-[13px] text-muted">{role === 'superuser' ? 'You are looking at your own sales. As Admin you can open anyone’s sales history.' : 'You can also open the sales history of the Supervisors and Sales staff at your branch.'}</span>
+          <span className="text-[0.8125rem] text-muted">{role === 'superuser' ? 'You are looking at your own sales. As Admin you can open anyone’s sales history.' : 'You can also open the sales history of the Supervisors and Sales staff at your branch.'}</span>
           <Pills small opts={pickable.map((n) => [n, `${n === ME ? 'Me · ' : ''}${n} (${LEVEL[n]})`] as [string, string])} value={WHO} onChange={(v) => { setWho(v === ME ? '' : v); setShown(25); }} />
         </div>
       )}
@@ -116,13 +116,13 @@ export default function MySales() {
           { l: 'Number of sales', v: String(L.length), s: `${pct(L.length, PL.length)} vs ${prevName}`, up: L.length >= PL.length },
           { l: 'Items sold', v: ITEMS.toLocaleString('en-GB'), s: L.length ? `${(ITEMS / L.length).toFixed(1)} items per sale` : 'No sales', up: true },
           { l: 'Average sale', v: ghs(L.length ? TOT / L.length : 0), s: `Biggest ${ghs(Math.max(0, ...L.map((s) => s.total)))}`, up: true },
-        ].map((k) => <div key={k.l} className="card p-[22px] flex flex-col gap-2"><span className="text-[13px] text-muted">{k.l}</span><strong className="text-[26px] font-medium tracking-tightest">{k.v}</strong><span className={cx('text-xs', k.up ? 'text-ok' : 'text-danger')}>{k.s}</span></div>)}
+        ].map((k) => <div key={k.l} className="card p-[22px] flex flex-col gap-2"><span className="text-[0.8125rem] text-muted">{k.l}</span><strong className="text-[1.625rem] font-medium tracking-tightest">{k.v}</strong><span className={cx('text-xs', k.up ? 'text-ok' : 'text-danger')}>{k.s}</span></div>)}
       </div>
       <Card title={per === 'day' ? 'Sales by hour' : byMonth ? 'Sales by month' : 'Sales by day'} sub={rangeTxt}>
         <div className="flex items-end gap-1.5 h-48" role="img" aria-label={`Bar chart of sales in ${rangeTxt}`}>
-          {bars.map((b, i) => <div key={i} className="flex-1 flex flex-col justify-end items-center gap-1 h-full" title={`${b.label}: ${ghs(b.total)}`}>{b.total === max && b.total > 0 && <span className="text-[10px] text-muted whitespace-nowrap">{Math.round(b.total).toLocaleString()}</span>}<div className={cx('w-full rounded-t-md', b.total === max && b.total > 0 ? 'bg-[#22c55e]' : 'bg-brand')} style={{ height: `${(b.total / max) * 85}%`, minHeight: b.total ? 3 : 0 }} /></div>)}
+          {bars.map((b, i) => <div key={i} className="flex-1 flex flex-col justify-end items-center gap-1 h-full" title={`${b.label}: ${ghs(b.total)}`}>{b.total === max && b.total > 0 && <span className="text-[0.625rem] text-muted whitespace-nowrap">{Math.round(b.total).toLocaleString()}</span>}<div className={cx('w-full rounded-t-md', b.total === max && b.total > 0 ? 'bg-[#22c55e]' : 'bg-brand')} style={{ height: `${(b.total / max) * 85}%`, minHeight: b.total ? 3 : 0 }} /></div>)}
         </div>
-        <div className="flex gap-1.5">{bars.map((b, i) => <span key={i} className="flex-1 text-center text-[10px] text-muted truncate">{b.label}</span>)}</div>
+        <div className="flex gap-1.5">{bars.map((b, i) => <span key={i} className="flex-1 text-center text-[0.625rem] text-muted truncate">{b.label}</span>)}</div>
       </Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="How customers paid">
@@ -136,7 +136,7 @@ export default function MySales() {
         <T head={[{ day: 'Day', week: 'Week', month: 'Month', year: 'Year' }[HB], 'Sales', 'Items', 'Average sale', 'Total', 'Change', 'Open']} rows={hist.map((h) => [h.label, String(h.count), String(h.items), ghs(h.avg), <b key="t">{ghs(h.total)}</b>, <span key="c" className={h.change.startsWith('▲') ? 'text-ok' : h.change.startsWith('▼') ? 'text-danger' : 'text-muted'}>{h.change}</span>, <button key="v" onClick={() => { setPer(HB as Per); setOff(-h.i); setHistBy(HB as 'day'); }} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-line">View</button>])} />
       </Card>
       <Card title="Every sale in this period" sub={`${LF.length} ${LF.length === 1 ? 'sale' : 'sales'} · ${rangeTxt}`}>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold max-w-md">Search sale no., customer or item<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. 1182, Mensah, fridge" className="field font-normal py-2.5" /></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold max-w-md">Search sale no., customer or item<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. 1182, Mensah, fridge" className="field font-normal py-2.5" /></label>
         {!LF.length ? <span className="text-sm text-muted">{q ? `No sale matches “${q}”.` : 'No sales in this period.'}</span> : <T head={['Sale', 'When', 'Items', 'Customer', 'Paid by', 'Total']} rows={LF.slice(0, shown).map((s) => ['#' + s.no, when(s), s.lines.map((l) => `${l.qty} × ${l.name}`).join(', '), s.cust, s.method === 'CREDIT' ? 'Credit' : s.method, <b key="t">{ghs(s.total)}</b>])} />}
         {LF.length > shown && <button onClick={() => setShown(shown + 25)} className="btn-ghost w-fit">Show more · {Math.min(25, LF.length - shown)}</button>}
       </Card>

@@ -23,8 +23,8 @@ const TEAL = '#0b5c5c';
 const SHADOW = 'rgba(69,36,219,0.34) 0 4px 24px 0';
 const pill = (on: boolean) => cx('px-4 rounded-full border text-sm font-medium', on ? 'bg-black text-white border-black' : 'bg-white text-black border-[#d9d9d9]');
 const Phone = ({ v, set, id, label }: { v: string; set: (x: string) => void; id: string; label: string }) => (
-  <label htmlFor={id} className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">{label}
-    <span className="flex items-center h-12 rounded-full border border-[#d9d9d9] bg-white px-4 gap-2"><b className="text-black">+233</b><input id={id} inputMode="numeric" value={v} onChange={(e) => set(e.target.value.replace(/[^\d ]/g, '').slice(0, 12))} placeholder="24 555 0142" className="flex-1 min-w-0 outline-none bg-transparent font-normal text-black text-[15px]" /></span>
+  <label htmlFor={id} className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">{label}
+    <span className="flex items-center h-12 rounded-full border border-[#d9d9d9] bg-white px-4 gap-2"><b className="text-black">+233</b><input id={id} inputMode="numeric" value={v} onChange={(e) => set(e.target.value.replace(/[^\d ]/g, '').slice(0, 12))} placeholder="24 555 0142" className="flex-1 min-w-0 self-stretch outline-none bg-transparent font-normal text-black text-[0.9375rem]" /></span>
     <span className="text-xs font-normal text-[#5f5c5a]">9 digits after +233, without the first 0</span>
   </label>
 );
@@ -97,16 +97,16 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
     return (
       <div role="status" aria-live="polite" className="flex flex-col items-center text-center gap-4 py-12">
         <span aria-hidden className="w-16 h-16 rounded-full animate-spin" style={{ border: '5px solid #e3ecec', borderTopColor: TEAL }} />
-        <b className="text-[20px] font-semibold">{processing.kind === 'credit' && !paying ? 'Recording the credit sale…' : 'Processing payment…'}</b>
+        <b className="text-[1.25rem] font-semibold">{processing.kind === 'credit' && !paying ? 'Recording the credit sale…' : 'Processing payment…'}</b>
         <span className="text-sm text-[#5f5c5a]">{paying ? `${ghs(paying)} · ${processing.method.split(' · ')[0]}` : `${ghs(processing.balance || 0)} owed`} · please wait, do not close this screen</span>
       </div>
     );
   }
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3"><button onClick={onBack} aria-label="Back to the sale" className="w-10 h-10 rounded-full border border-[#d9d9d9] bg-white text-xl flex items-center justify-center">‹</button><h2 className="m-0 text-xl font-medium tracking-[-0.03em] flex-1">Take payment</h2><b className="text-[22px] font-medium">{ghs(total)}</b></div>
+      <div className="flex items-center gap-3"><button onClick={onBack} aria-label="Back to the sale" className="w-10 h-10 rounded-full border border-[#d9d9d9] bg-white text-xl flex items-center justify-center">‹</button><h2 className="m-0 text-xl font-medium tracking-[-0.03em] flex-1">Take payment</h2><b className="text-[1.375rem] font-medium">{ghs(total)}</b></div>
       <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(110px,1fr))' }}>
-        {tiles.map(([k, l]) => { const lk = locked(k); return <button key={k} aria-pressed={m === k} onClick={() => { if (lk) { setAsk(k); return; } setM(k); setErr(''); }} className={cx('h-[52px] rounded-2xl border text-sm font-medium flex flex-col items-center justify-center leading-tight', m === k && !lk ? 'bg-black text-white border-black' : 'bg-white border-[#d9d9d9]', lk && 'opacity-60')}>{lk ? '🔒 ' : ''}{l}{lk && <span className="text-[10px] font-normal">Locked</span>}</button>; })}
+        {tiles.map(([k, l]) => { const lk = locked(k); return <button key={k} aria-pressed={m === k} onClick={() => { if (lk) { setAsk(k); return; } setM(k); setErr(''); }} className={cx('h-[52px] rounded-2xl border text-sm font-medium flex flex-col items-center justify-center leading-tight', m === k && !lk ? 'bg-black text-white border-black' : 'bg-white border-[#d9d9d9]', lk && 'opacity-60')}>{lk ? '🔒 ' : ''}{l}{lk && <span className="text-[0.6875rem] font-normal">Locked</span>}</button>; })}
       </div>
 
       {ask && <div role="alertdialog" className="rounded-[18px] border-2 border-black p-4 flex flex-col gap-2.5 bg-white">
@@ -120,13 +120,13 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
       {!m && !ask && <div role="status" className="rounded-2xl px-4 py-3 text-sm font-medium" style={{ background: '#fff4e5', color: '#8a4b00' }}>Choose how the customer is paying. The receipt and invoice appear only after the payment is made.</div>}
 
       {m === 'cash' && <div className="flex flex-col gap-3">
-        <span className="text-[13px] font-semibold text-[#3d3a38]">Cash tendered</span>
+        <span className="text-[0.8125rem] font-semibold text-[#3d3a38]">Cash tendered</span>
         <div className="grid grid-cols-4 gap-2"><button aria-pressed={exact} onClick={() => { setExact(true); setTender(''); setErr(''); }} className={cx('h-12 rounded-full border text-sm font-semibold', exact ? 'bg-black text-white border-black' : 'bg-white border-[#d9d9d9]')}>Exact</button></div>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">Or type the amount received
-          <span className={cx('flex items-center h-12 rounded-full border bg-white px-4 gap-2', !exact && tender && cash < total ? 'border-[#c62828]' : 'border-[#d9d9d9]')}><b className="text-black">GHS</b><input inputMode="decimal" value={tender} onChange={(e) => { setTender(e.target.value.replace(/[^\d.]/g, '')); setExact(false); setErr(''); }} className="flex-1 min-w-0 outline-none bg-transparent text-black text-[17px] font-semibold" placeholder="0.00" /></span>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">Or type the amount received
+          <span className={cx('flex items-center h-12 rounded-full border bg-white px-4 gap-2', !exact && tender && cash < total ? 'border-[#c62828]' : 'border-[#d9d9d9]')}><b className="text-black">GHS</b><input inputMode="decimal" value={tender} onChange={(e) => { setTender(e.target.value.replace(/[^\d.]/g, '')); setExact(false); setErr(''); }} className="flex-1 min-w-0 self-stretch outline-none bg-transparent text-black text-[1.0625rem] font-semibold" placeholder="0.00" /></span>
         </label>
-        {(exact || tender) ? <div className="rounded-2xl px-4 py-3 text-[15px] font-semibold" style={{ background: cash >= total ? '#f2f4f5' : '#fbeaea', color: cash >= total ? '#000' : '#7d1a1a' }}>{cash >= total ? `Change due ${ghs(cash - total)}` : `Short by ${ghs(total - cash)}`}</div>
-          : <span className="text-sm" style={{ color: '#b26a00' }}>Tap <b>Exact</b> or type the amount received to complete the sale.</span>}
+        {(exact || tender) ? <div className="rounded-2xl px-4 py-3 text-[0.9375rem] font-semibold" style={{ background: cash >= total ? '#f2f4f5' : '#fbeaea', color: cash >= total ? '#000' : '#7d1a1a' }}>{cash >= total ? `Change due ${ghs(cash - total)}` : `Short by ${ghs(total - cash)}`}</div>
+          : <span className="text-sm" style={{ color: '#935700' }}>Tap <b>Exact</b> or type the amount received to complete the sale.</span>}
         {(exact || !!tender) && cash >= total && received(cashKey, `I have received ${ghs(cash)} in cash from the customer${cash > total ? ` and will give ${ghs(cash - total)} change` : ''}.`)}
         {cta('Payment received · complete sale', (exact || !!tender) && cash >= total && !!got[cashKey], finishCash)}
       </div>}
@@ -146,7 +146,7 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
           {mref.trim().length >= 4 && <label className="flex items-start gap-2.5 text-sm font-medium cursor-pointer"><input type="checkbox" checked={!!got[momoKey]} onChange={(e) => setGot({ ...got, [momoKey]: e.target.checked })} className="mt-0.5 w-5 h-5 flex-none accent-white" /><span>I have seen the customer’s SMS confirming {ghs(total)} was sent to the merchant number.</span></label>}
           <button disabled={mref.trim().length < 4 || !got[momoKey]} onClick={() => complete({ ...base, method: `Mobile Money · ${net || 'MTN'} · to merchant (offline)`, parts: [{ m: 'Mobile Money', amt: total }], change: 0, momoNet: net || 'MTN', payRef: mref.trim(), kind: 'sale' })} className="h-11 rounded-full bg-white text-black text-sm font-semibold disabled:opacity-50">Record and verify when back online</button>
         </div>}
-        {momoSt === 'timeout' && <span className="text-sm" style={{ color: '#b26a00' }}>The prompt timed out. Check the number and send it again.</span>}
+        {momoSt === 'timeout' && <span className="text-sm" style={{ color: '#935700' }}>The prompt timed out. Check the number and send it again.</span>}
       </div>}
 
       {m === 'ghpay' && <div className="flex flex-col gap-3">
@@ -154,7 +154,7 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
           <span className="bg-white rounded-xl p-2 flex-none"><QR seed={ghRef + total} size={128} /></span>
           <div className="flex flex-col gap-1 text-sm"><b className="text-lg">GhPay · {ghs(total)}</b><span>Scan with any Ghanaian bank app or GhanaPay wallet. Paid instantly through GhIPSS.</span><span className="text-white/70">Ref {ghRef}</span></div>
         </div>
-        <span className="text-[13px] font-semibold text-[#3d3a38]">Or send a payment request to the customer's phone</span>
+        <span className="text-[0.8125rem] font-semibold text-[#3d3a38]">Or send a payment request to the customer's phone</span>
         <div className="flex gap-2 items-start"><div className="flex-1"><Phone v={ghPhone} set={setGhPhone} id="pay-gh" label="Customer phone" /></div><button onClick={() => { if (phClean(ghPhone).length !== 9) return setErr('Enter 9 digits after +233.'); setErr(''); setGhSent(true); }} className="h-12 px-5 rounded-full bg-black text-white text-sm font-semibold mt-[22px]">Send</button></div>
         {ghSent && <span role="status" className="text-sm" style={{ color: '#0b4f8a' }}>Request sent to +233 {phClean(ghPhone)} · waiting for the customer to approve</span>}
         {!online && <span className="text-sm text-[#c62828]">GhPay needs the internet. Use cash or MoMo to merchant while offline.</span>}
@@ -165,8 +165,8 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
       {m === 'split' && <div className="flex flex-col gap-3">
         <div className="flex gap-2">{(['momo', 'ghpay'] as const).map((k) => <button key={k} aria-pressed={sp.kind === k} onClick={() => setSp({ ...sp, kind: k })} className={cx(pill(sp.kind === k), 'h-11')}>{k === 'momo' ? 'Cash + MoMo' : 'Cash + GhPay'}</button>)}</div>
         <div className="grid grid-cols-2 gap-2">
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">Cash amount<span className="flex items-center h-12 rounded-full border border-[#d9d9d9] px-4 gap-2"><b className="text-black">GHS</b><input inputMode="decimal" value={sp.cash} onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setSp({ ...sp, cash: v, other: String(Math.max(0, Math.round((total - (parseFloat(v) || 0)) * 100) / 100)) }); }} className="flex-1 min-w-0 outline-none font-normal text-black" /></span></label>
-          <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">{sp.kind === 'momo' ? 'MoMo' : 'GhPay'} amount<span className="flex items-center h-12 rounded-full border border-[#d9d9d9] px-4 gap-2"><b className="text-black">GHS</b><input inputMode="decimal" value={sp.other} onChange={(e) => setSp({ ...sp, other: e.target.value.replace(/[^\d.]/g, '') })} className="flex-1 min-w-0 outline-none font-normal text-black" /></span></label>
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">Cash amount<span className="flex items-center h-12 rounded-full border border-[#d9d9d9] px-4 gap-2"><b className="text-black">GHS</b><input inputMode="decimal" value={sp.cash} onChange={(e) => { const v = e.target.value.replace(/[^\d.]/g, ''); setSp({ ...sp, cash: v, other: String(Math.max(0, Math.round((total - (parseFloat(v) || 0)) * 100) / 100)) }); }} className="flex-1 min-w-0 self-stretch outline-none font-normal text-black" /></span></label>
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">{sp.kind === 'momo' ? 'MoMo' : 'GhPay'} amount<span className="flex items-center h-12 rounded-full border border-[#d9d9d9] px-4 gap-2"><b className="text-black">GHS</b><input inputMode="decimal" value={sp.other} onChange={(e) => setSp({ ...sp, other: e.target.value.replace(/[^\d.]/g, '') })} className="flex-1 min-w-0 self-stretch outline-none font-normal text-black" /></span></label>
         </div>
         <div role="status" className="rounded-2xl px-4 py-3 text-sm font-semibold" style={{ background: Math.abs(spLeft) < 0.01 ? '#e7f4e8' : '#fff4e5', color: Math.abs(spLeft) < 0.01 ? '#1f7a2a' : '#8a4b00' }}>{Math.abs(spLeft) < 0.01 ? '✓ Both parts add up to the total' : spLeft > 0 ? `${ghs(spLeft)} left to cover` : `${ghs(-spLeft)} more than the total`}</div>
         {Math.abs(spLeft) < 0.01 && spCash > 0 && spOther > 0 && <>
@@ -180,17 +180,17 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
         <button onClick={onIntro} className="w-fit h-9 px-4 rounded-full border border-[#d9d9d9] bg-white text-sm">ⓘ What is a credit sale?</button>
         <div className="rounded-2xl bg-[#f2f4f5] p-3.5 flex flex-col gap-0.5 text-sm">{cust?.name && phClean(cust.phone).length === 9 ? <><b>{cust.name}</b><span className="text-[#5f5c5a]">{cust.phone} · goods total {ghs(total)}</span></> : <span className="text-[#c62828]">Add the customer’s name and phone number in the Customer section. A credit sale cannot be anonymous.</span>}</div>
         {owes > 0 && <div className="rounded-2xl p-3 text-sm" style={{ background: '#fff4e5', color: '#8a4b00' }}>⚠ {cust?.name.split(' ')[0]} already owes {ghs(owes)} on earlier credit sales.</div>}
-        <span className="text-[13px] font-semibold text-[#3d3a38]">Paying something now?</span>
+        <span className="text-[0.8125rem] font-semibold text-[#3d3a38]">Paying something now?</span>
         <div className="flex gap-2 flex-wrap">{([['Nothing now', 0], ['Half', Math.round(total / 2 * 100) / 100], ['Round it', Math.floor(total / 100) * 100 || Math.floor(total / 10) * 10]] as [string, number][]).map(([l, v]) => <button key={l} aria-pressed={paidNow === v && (now !== '' || v === 0)} onClick={() => setNow(String(v))} className={cx(pill(paidNow === v && (now !== '' || v === 0)), 'h-10')}>{l}</button>)}</div>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">Amount paid now (GHS)<input inputMode="decimal" value={now} onChange={(e) => setNow(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0.00" className="h-12 rounded-full border border-[#d9d9d9] px-4 font-normal text-black" /></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">Amount paid now (GHS)<input inputMode="decimal" value={now} onChange={(e) => setNow(e.target.value.replace(/[^\d.]/g, ''))} placeholder="0.00" className="h-12 rounded-full border border-[#d9d9d9] px-4 font-normal text-black" /></label>
         {paidNow > 0 && <>
-          <span className="text-[13px] font-semibold text-[#3d3a38]">How is the {ghs(paidNow)} being paid?</span>
+          <span className="text-[0.8125rem] font-semibold text-[#3d3a38]">How is the {ghs(paidNow)} being paid?</span>
           <div className="flex gap-2 flex-wrap">{(['Cash', 'Mobile Money', 'GhPay'] as const).map((k) => <button key={k} aria-pressed={nowBy === k} onClick={() => { setNowBy(k); setErr(''); }} className={cx(pill(nowBy === k), 'h-10')}>{k}</button>)}</div>
           {nowBy && received(nowKey, `I have received ${ghs(paidNow)} by ${nowBy}.`)}
         </>}
-        <span className="text-[13px] font-semibold text-[#3d3a38]">When is the balance due?</span>
+        <span className="text-[0.8125rem] font-semibold text-[#3d3a38]">When is the balance due?</span>
         <div className="flex gap-2 flex-wrap">{([['1 week', 7], ['2 weeks', 14], ['30 days', 30], ['60 days', 60]] as [string, number][]).map(([l, d]) => <button key={l} aria-pressed={!pickDate && days === d} onClick={() => { setDays(d); setPickDate(''); }} className={cx(pill(!pickDate && days === d), 'h-10')}>{l}</button>)}</div>
-        <label className="flex flex-col gap-1 text-[13px] font-semibold text-[#3d3a38]">Or pick the date<input type="date" value={pickDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setPickDate(e.target.value)} className="h-12 rounded-full border border-[#d9d9d9] px-4 font-normal text-black" /></label>
+        <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold text-[#3d3a38]">Or pick the date<input type="date" value={pickDate} min={new Date().toISOString().slice(0, 10)} onChange={(e) => setPickDate(e.target.value)} className="h-12 rounded-full border border-[#d9d9d9] px-4 font-normal text-black" /></label>
         <div className="rounded-2xl p-4 flex justify-between items-center" style={{ background: '#e7f2f2' }}><span className="flex flex-col text-sm"><b>Balance on account</b><span className="text-[#5f5c5a]">Due {dueTxt}</span></span><b className="text-xl" style={{ color: TEAL }}>{ghs(bal)}</b></div>
         {!SU && reqId && <div role="status" className={cx('rounded-[18px] p-4 flex flex-col gap-1.5 text-sm', req?.status === 'approved' ? 'bg-[#e7f4e8]' : req?.status === 'rejected' ? 'bg-[#fbeaea]' : 'bg-black text-white')}>
           <b>{req?.status === 'approved' ? '✓ Credit sale approved' : req?.status === 'rejected' ? 'Credit sale not approved' : 'Waiting for the Admin to approve'}</b>

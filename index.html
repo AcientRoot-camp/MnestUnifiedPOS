@@ -15,6 +15,9 @@
     <!-- The app manifest (store or POS), its home-screen icon and theme colour are added at start-up by
          src/lib/pwa.ts, depending on whether the address is the store or /pos. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The app is designed in light colours only for now. "only light" stops browsers (Chrome auto dark mode,
+         Samsung Internet, Android "force dark") from inverting some colours and leaving pages half-dark and hard to read. -->
+    <meta name="color-scheme" content="only light" />
     <title>MNest UnifiedPOS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />

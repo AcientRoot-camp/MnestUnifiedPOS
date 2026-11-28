@@ -40,7 +40,7 @@ export default function Settings() {
   const done = OB.filter(([k]) => ob[k]).length;
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Settings</h1><p className="m-0 text-sm text-muted">Company, business details, branches, online store, plan and privacy.</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Settings</h1><p className="m-0 text-sm text-muted">Company, business details, branches, online store, plan and privacy.</p></header>
       <Pills opts={([['company', 'Manage company'], ['business', 'Business'], ['branches', 'Branches'], ['store', 'Online store'], ['plan', 'Plan & billing'], ['legal', 'Privacy & legal']] as [Tab, string][]).filter(([k]) => SU || ['business', 'branches', 'store'].includes(k))} value={tab} onChange={setTab} />
       {!SU && <span className="text-sm text-muted">Managers can see the business details. Only the Admin can change them, the logo and the plan.</span>}
       <Msg text={msg} onClose={() => setMsg('')} />
@@ -60,9 +60,9 @@ export default function Settings() {
       )}
       {tab === 'business' && (
         <div className="grid gap-4 lg:grid-cols-3 items-start">
-          <Card title="Sell Now header"><div className="rounded-2xl bg-black text-white p-3 flex items-center gap-2"><img src={logo || COMPANY_ICON} alt="" className="w-9 h-9 object-contain bg-white rounded-lg p-0.5" /><span className="flex flex-col leading-tight"><b className="text-sm">{draft.name}</b><span className="text-[11px] text-white/70">Sell Now · Osu · Till 1</span></span></div></Card>
-          <Card title="Online store header"><div className="rounded-2xl p-3 flex items-center gap-2 text-white" style={{ background: '#1a1240' }}><img src={logo || COMPANY_LOGO} alt="" className="w-9 h-9 object-contain bg-white rounded-lg p-0.5" /><b className="text-sm truncate">{draft.name}</b><span className="ml-auto text-[11px]">Sign in · ♡ · 🛍</span></div><span className="text-xs text-muted">{draft.web}</span></Card>
-          <Card title="Receipt"><div className="rounded-xl border border-line p-3 font-mono text-[11px] leading-4 text-center flex flex-col"><b>{draft.name}</b><span>{draft.addr}, {draft.city}</span><span>{draft.gps} · {draft.phone}</span><span>TIN {draft.tin} · VAT {draft.vat || "—"}</span><span className="border-t border-dashed border-black/30 mt-1 pt-1">{draft.footer}</span></div></Card>
+          <Card title="Sell Now header"><div className="rounded-2xl bg-black text-white p-3 flex items-center gap-2"><img src={logo || COMPANY_ICON} alt="" className="w-9 h-9 object-contain bg-white rounded-lg p-0.5" /><span className="flex flex-col leading-tight"><b className="text-sm">{draft.name}</b><span className="text-[0.6875rem] text-white/70">Sell Now · Osu · Till 1</span></span></div></Card>
+          <Card title="Online store header"><div className="rounded-2xl p-3 flex items-center gap-2 text-white" style={{ background: '#1a1240' }}><img src={logo || COMPANY_LOGO} alt="" className="w-9 h-9 object-contain bg-white rounded-lg p-0.5" /><b className="text-sm truncate">{draft.name}</b><span className="ml-auto text-[0.6875rem]">Sign in · ♡ · 🛍</span></div><span className="text-xs text-muted">{draft.web}</span></Card>
+          <Card title="Receipt"><div className="rounded-xl border border-line p-3 font-mono text-[0.6875rem] leading-4 text-center flex flex-col"><b>{draft.name}</b><span>{draft.addr}, {draft.city}</span><span>{draft.gps} · {draft.phone}</span><span>TIN {draft.tin} · VAT {draft.vat || "—"}</span><span className="border-t border-dashed border-black/30 mt-1 pt-1">{draft.footer}</span></div></Card>
         </div>
       )}
       {tab === 'branches' && <Card title="Branches">{BRANCHES.map((b) => <div key={b.id} className="flex justify-between items-center text-sm p-3 rounded-2xl bg-canvas"><span><b>{b.name}</b><br /><span className="text-xs text-muted">{b.city} · Manager {b.manager}</span></span><Link to={`/branches/${b.id}`} className="text-xs font-semibold text-brand">Open →</Link></div>)}</Card>}

@@ -139,7 +139,7 @@ export default function SellChannels({ say }: { say: (m: string) => void }) {
       {CHANS.map((c) => { const s = of(c.k); return (
         <div key={c.k} className="flex flex-col gap-2 p-3 rounded-2xl bg-canvas">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm min-w-0"><b>{c.name}</b>{s.on && <span className="pill bg-green-100 text-green-800 ml-2 text-[10px]">Connected</span>}<br /><span className="text-muted text-xs">{c.d}</span></span>
+            <span className="text-sm min-w-0"><b>{c.name}</b>{s.on && <span className="pill bg-green-100 text-green-800 ml-2 text-[0.625rem]">Connected</span>}<br /><span className="text-muted text-xs">{c.d}</span></span>
             <Switch on={s.on} onChange={() => toggle(c.k)} label={c.name} />
           </div>
           {s.on && (

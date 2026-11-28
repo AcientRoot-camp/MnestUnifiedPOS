@@ -82,15 +82,16 @@ function Hero() {
         {slides.length > 1 && !W.site.heroVideo && (
           <div className="absolute z-10 right-3 bottom-3 lg:right-4 lg:bottom-4 flex items-center gap-2 bg-black/40 rounded-full px-2 py-1">
             <button onClick={() => setI((i - 1 + slides.length) % slides.length)} aria-label="Previous picture" className="w-8 h-8 text-white text-xl">‹</button>
-            {slides.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`Show picture ${k + 1}`} aria-current={k === i} className={cx('w-2.5 h-2.5 rounded-full', k === i ? 'bg-white' : 'bg-white/40')} />)}
+            {/* Each dot is 10 px to see but 28 px to tap (padding), Apple's minimum tap target on phones and tablets. */}
+            {slides.map((_, k) => <button key={k} onClick={() => setI(k)} aria-label={`Show picture ${k + 1}`} aria-current={k === i} className="p-[9px] -m-[5px] rounded-full"><span className={cx('block w-2.5 h-2.5 rounded-full', k === i ? 'bg-white' : 'bg-white/40')} /></button>)}
             <button onClick={() => setI((i + 1) % slides.length)} aria-label="Next picture" className="w-8 h-8 text-white text-xl">›</button>
           </div>
         )}
       </div>}
       <div className="hero-copy relative z-10 p-[1.5rem] sm:p-[2.5rem] lg:p-[3rem] max-w-[42rem] max-lg:max-w-none flex flex-col gap-2.5 sm:gap-3 xl:gap-4 text-white">
         {tag && <span className="w-fit text-xs font-semibold px-3 py-1 rounded-full bg-white/15 backdrop-blur">{tag}</span>}
-        <h1 ref={h1} id="hero-h" className="m-0 text-[22px] sm:text-[28px] lg:text-[36px] xl:text-[52px] leading-[1.1] xl:leading-[1.05] font-semibold tracking-tight">{W.site.heroTitle}</h1>
-        <p className="m-0 text-[13px] leading-snug sm:text-[14px] xl:text-lg xl:leading-7 text-white/85">{W.site.heroText}</p>
+        <h1 ref={h1} id="hero-h" className="m-0 text-[1.375rem] sm:text-[1.75rem] lg:text-[2.25rem] xl:text-[3.25rem] leading-[1.1] xl:leading-[1.05] font-semibold tracking-tight">{W.site.heroTitle}</h1>
+        <p className="m-0 text-[0.8125rem] leading-snug sm:text-[0.875rem] xl:text-lg xl:leading-7 text-white/85">{W.site.heroText}</p>
         <div className="flex gap-2 flex-wrap"><a href="#featured" className="h-12 px-6 rounded-full bg-white text-black font-semibold flex items-center hover:text-black">Shop now</a>{pageOn(W, 'branches') && <button onClick={() => go('branches')} className="h-12 px-6 rounded-full border border-white/60 text-white font-semibold">Find a branch</button>}</div>
       </div>
     </section>
@@ -146,7 +147,7 @@ function Grid() {
   return (
     <section id="featured" aria-labelledby="feat-h" className="px-[var(--gut)] pt-12 flex flex-col gap-4 scroll-mt-40">
       <div className="flex items-end justify-between gap-3 flex-wrap">
-        <h2 id="feat-h" className="m-0 text-[28px] font-semibold tracking-tight">Shop all products</h2>
+        <h2 id="feat-h" className="m-0 text-[1.75rem] font-semibold tracking-tight">Shop all products</h2>
         {/* Laptops and up: product count and Sort by in the heading row. Phones and tablets: Sort by moves into the row
             with "Show filters" below, so the two controls sit side by side on one line. */}
         <div className="flex items-center gap-3 flex-wrap"><span role="status" className="text-sm text-muted">{list.length} of {products.length} products</span><label htmlFor="sh-sort" className="hidden lg:inline text-sm font-semibold">Sort by</label><select id="sh-sort" value={sort} onChange={(e) => setSort(e.target.value)} className="hidden lg:block h-10 px-4 rounded-full border border-line bg-white text-sm">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
@@ -157,8 +158,8 @@ function Grid() {
       <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start">
         {/* Phones and tablets: "Show filters" on the left and Sort by on the right, on the same line. */}
         <div className="lg:hidden w-full flex items-center justify-between gap-2">
-          <button onClick={() => setFOpen(!fOpen)} aria-expanded={fOpen} aria-controls="shop-filters" className="h-11 px-3.5 sm:px-5 rounded-full border border-line text-[13px] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 flex-none whitespace-nowrap"><Svg d="filter" size={16} />{fOpen ? 'Hide filters' : 'Show filters'}</button>
-          <span className="flex items-center gap-2 min-w-0"><label htmlFor="sh-sort-m" className="text-[13px] sm:text-sm font-semibold whitespace-nowrap">Sort by</label><select id="sh-sort-m" value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 pl-2.5 pr-1 rounded-full border border-line bg-white text-[13px] sm:text-sm min-w-0 max-w-[12.5rem]">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></span>
+          <button onClick={() => setFOpen(!fOpen)} aria-expanded={fOpen} aria-controls="shop-filters" className="h-11 px-3.5 sm:px-5 rounded-full border border-line text-[0.8125rem] sm:text-sm font-semibold flex items-center gap-1.5 sm:gap-2 flex-none whitespace-nowrap"><Svg d="filter" size={16} />{fOpen ? 'Hide filters' : 'Show filters'}</button>
+          <span className="flex items-center gap-2 min-w-0"><label htmlFor="sh-sort-m" className="text-[0.8125rem] sm:text-sm font-semibold whitespace-nowrap">Sort by</label><select id="sh-sort-m" value={sort} onChange={(e) => setSort(e.target.value)} className="h-11 pl-2.5 pr-1 rounded-full border border-line bg-white text-[0.8125rem] sm:text-sm min-w-0 max-w-[12.5rem]">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></span>
         </div>
         <aside id="shop-filters" aria-label="Filter products" className={cx('w-full lg:w-60 flex-none flex-col gap-5 lg:sticky lg:top-40', fOpen ? 'flex' : 'hidden lg:flex')}>
           <div className="flex justify-between items-center"><strong>Filters</strong>{chips.length > 0 && <button onClick={clear} className="text-xs underline">Clear all</button>}</div>
@@ -187,9 +188,9 @@ function Categories() {
   const pick = (c: string) => { window.dispatchEvent(new CustomEvent('shop:cat', { detail: c })); document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' }); };
   return (
     <section id="categories" aria-labelledby="cats-h" className="px-[var(--gut)] pt-14 flex flex-col gap-6">
-      <div><h2 id="cats-h" className="m-0 text-[28px] font-semibold tracking-tight">Shop by category</h2><span className="text-sm text-muted">Everything we sell online, grouped the same way as in our shops</span></div>
+      <div><h2 id="cats-h" className="m-0 text-[1.75rem] font-semibold tracking-tight">Shop by category</h2><span className="text-sm text-muted">Everything we sell online, grouped the same way as in our shops</span></div>
       <div role="list" aria-label="Categories" className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-        {cats.map((c) => { const L = products.filter((p) => p.cat === c); return <a key={c} role="listitem" href="#featured" onClick={(e) => { e.preventDefault(); pick(c); }} className="rounded-3xl p-4 flex flex-col gap-1 min-h-[110px] hover:text-black" style={{ background: CAT_INFO[c]?.[1] ?? '#eef0f1' }}><span className="font-semibold">{c}</span><span className="text-xs text-muted">{L.length} products</span><span className="text-[11px] text-sub line-clamp-2">{L.slice(0, 3).map((p) => p.name.replace(/\s[\d.,]+\s?(kg|g|ml|L)$/i, '')).join(' · ')}</span></a>; })}
+        {cats.map((c) => { const L = products.filter((p) => p.cat === c); return <a key={c} role="listitem" href="#featured" onClick={(e) => { e.preventDefault(); pick(c); }} className="rounded-3xl p-4 flex flex-col gap-1 min-h-[110px] hover:text-black" style={{ background: CAT_INFO[c]?.[1] ?? '#eef0f1' }}><span className="font-semibold">{c}</span><span className="text-xs text-muted">{L.length} products</span><span className="text-[0.6875rem] text-sub line-clamp-2">{L.slice(0, 3).map((p) => p.name.replace(/\s[\d.,]+\s?(kg|g|ml|L)$/i, '')).join(' · ')}</span></a>; })}
       </div>
       {cats.map((c) => { const L = products.filter((p) => p.cat === c); return (
         <div key={c} id={`cat-${c.toLowerCase()}`} className="flex flex-col gap-3">
@@ -221,7 +222,7 @@ export function ReviewsBand({ page = false }: { page?: boolean }) {
   return (
     <section aria-labelledby="rvb-h" className={cx('px-[var(--gut)] flex flex-col gap-5', page ? 'pt-2' : 'pt-14')}>
       <div className="flex items-end justify-between gap-3 flex-wrap">
-        <div>{page ? <h1 id="rvb-h" className="m-0 text-[32px] font-semibold tracking-tight">What customers say</h1> : <h2 id="rvb-h" className="m-0 text-[28px] font-semibold tracking-tight">What our customers say</h2>}<span className="text-sm text-muted">{R.length ? <><span className="text-[#f2b705]">★</span> {avg} average from {R.length} reviews</> : 'No reviews yet'}</span></div>
+        <div>{page ? <h1 id="rvb-h" className="m-0 text-[2rem] font-semibold tracking-tight">What customers say</h1> : <h2 id="rvb-h" className="m-0 text-[1.75rem] font-semibold tracking-tight">What our customers say</h2>}<span className="text-sm text-muted">{R.length ? <><span className="text-[#f2b705]">★</span> {avg} average from {R.length} reviews</> : 'No reviews yet'}</span></div>
         <div className="flex gap-2">{!page && pageOn(W, 'reviews') && <button onClick={() => go('reviews')} className="h-10 px-4 rounded-full border border-line text-sm font-semibold">All reviews</button>}<button onClick={() => { setOpen(!open); setDone(false); }} aria-expanded={open} className="h-10 px-4 rounded-full bg-black text-white text-sm font-semibold">✍ Write a review</button></div>
       </div>
       <NoticeModal msg={done ? 'Thank you! Your review is now live on our website.' : ''} onClose={() => setDone(false)} />
@@ -241,7 +242,7 @@ export function ReviewsBand({ page = false }: { page?: boolean }) {
         {(page ? R : R.slice(0, 4)).map((r) => (
           <figure key={r.id} role="listitem" className="m-0 rounded-3xl border border-line p-5 flex flex-col gap-3 bg-white">
             <span aria-label={`Rating ${r.stars} out of 5`} className="text-[#f2b705] tracking-wider">{stars(r.stars)}</span>
-            <blockquote className="m-0 text-[15px] leading-6">“{r.text}”</blockquote>
+            <blockquote className="m-0 text-[0.9375rem] leading-6">“{r.text}”</blockquote>
             <figcaption className="flex items-center gap-3 mt-auto"><span className="w-9 h-9 rounded-full bg-black text-white text-xs font-bold flex items-center justify-center overflow-hidden">{r.photo ? <img src={r.photo} alt={r.name} className="w-full h-full object-cover" /> : ini(r.name)}</span><span className="flex flex-col"><strong className="text-sm">{r.name}</strong><span className="text-xs text-muted">{[r.place, r.product, r.verified ? '✓ Verified buyer' : ''].filter(Boolean).join(' · ')}</span></span></figcaption>
           </figure>
         ))}
@@ -286,7 +287,7 @@ export default function Home() {
       <Hero />
       {posts.length > 0 && pageOn(W, 'updates') && (
         <section aria-labelledby="upd-h" className="px-[var(--gut)] pt-12 flex flex-col gap-4">
-          <div className="flex justify-between items-end gap-3"><h2 id="upd-h" className="m-0 text-[28px] font-semibold tracking-tight">Latest from the store</h2><button onClick={() => go('updates')} className="text-sm font-semibold underline">All updates</button></div>
+          <div className="flex justify-between items-end gap-3"><h2 id="upd-h" className="m-0 text-[1.75rem] font-semibold tracking-tight">Latest from the store</h2><button onClick={() => go('updates')} className="hit text-sm font-semibold underline">All updates</button></div>
           <div className="grid gap-4 md:grid-cols-2">{posts.slice(0, 2).map((u) => <UpdateCard key={u.id} u={u} />)}</div>
         </section>
       )}

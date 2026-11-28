@@ -11,7 +11,7 @@ type Line = { name: string; price: number; qty: number };
 
 function Step({ n, title, children }: { n: string; title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line"><span className="text-[13px] font-bold uppercase tracking-wide text-brand">{n} · {title}</span>{children}</div>
+    <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line"><span className="text-[0.8125rem] font-bold uppercase tracking-wide text-brand">{n} · {title}</span>{children}</div>
   );
 }
 
@@ -112,10 +112,10 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
   };
 
   const input = (label: string, value: string, on: (v: string) => void, ph = '') => (
-    <label className="flex flex-col gap-1 text-[13px] font-semibold">{label}<input value={value} onChange={(e) => on(e.target.value)} placeholder={ph} className="field font-normal py-2.5" /></label>
+    <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">{label}<input value={value} onChange={(e) => on(e.target.value)} placeholder={ph} className="field font-normal py-2.5" /></label>
   );
   const pills = (opts: [string, string][], v: string, on: (k: string) => void) => (
-    <div className="flex gap-1.5 flex-wrap">{opts.map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => on(k)} className={cx('text-[13px] px-3.5 py-2 rounded-full border', v === k ? 'bg-black text-white border-black' : 'border-line bg-white')}>{l}</button>)}</div>
+    <div className="flex gap-1.5 flex-wrap">{opts.map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => on(k)} className={cx('text-[0.8125rem] px-3.5 py-2 rounded-full border', v === k ? 'bg-black text-white border-black' : 'border-line bg-white')}>{l}</button>)}</div>
   );
 
   return (
@@ -125,15 +125,15 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
 
         {!tgAt ? (
           <div className="flex flex-col gap-3 p-4 rounded-2xl bg-brand-50 border border-brand-100">
-            <div className="flex flex-col gap-0.5"><span className="text-xs font-bold uppercase tracking-wide text-brand">Step 0 · before you start</span><strong>Hire purchase terms & conditions</strong><span className="text-[13px] text-sub">Read these to the customer (and guarantor) in a language they understand. Both must understand and accept them before the agreement is filled in.</span></div>
-            <ol className="list-decimal pl-5 text-[13px] flex flex-col gap-1">{TERMS(COMPANY.name).map(([h, t]) => <li key={h}><strong>{h}</strong> · {t}</li>)}</ol>
+            <div className="flex flex-col gap-0.5"><span className="text-xs font-bold uppercase tracking-wide text-brand">Step 0 · before you start</span><strong>Hire purchase terms & conditions</strong><span className="text-[0.8125rem] text-sub">Read these to the customer (and guarantor) in a language they understand. Both must understand and accept them before the agreement is filled in.</span></div>
+            <ol className="list-decimal pl-5 text-[0.8125rem] flex flex-col gap-1">{TERMS(COMPANY.name).map(([h, t]) => <li key={h}><strong>{h}</strong> · {t}</li>)}</ol>
             <div className="flex flex-col gap-2 p-3 rounded-2xl bg-white border border-line">
               <strong className="text-sm">Terms read to</strong>
               <div className="grid sm:grid-cols-2 gap-3">
                 {input(biz ? 'Business name' : 'Customer name', tw.name, (v) => setTw({ ...tw, name: v }), biz ? 'e.g. Accra Royal School' : 'Full name')}
-                <label className="flex flex-col gap-1 text-[13px] font-semibold">{biz ? 'Business Tel' : 'Customer Tel'}<span className="flex items-center gap-2"><span className="text-sm font-bold">+233</span><input inputMode="numeric" maxLength={12} value={tw.tel} onChange={(e) => setTw({ ...tw, tel: e.target.value.replace(/[^\d ]/g, '') })} placeholder="24 555 0142" className="field font-normal py-2.5" /></span>{tw.tel && d9(tw.tel).length !== 9 ? <span className="text-xs text-danger font-normal">Enter 9 digits after +233</span> : <span className="text-xs text-muted font-normal">9 digits after +233, without the first 0</span>}</label>
+                <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">{biz ? 'Business Tel' : 'Customer Tel'}<span className="flex items-center gap-2"><span className="text-sm font-bold">+233</span><input inputMode="numeric" maxLength={12} value={tw.tel} onChange={(e) => setTw({ ...tw, tel: e.target.value.replace(/[^\d ]/g, '') })} placeholder="24 555 0142" className="field font-normal py-2.5" /></span>{tw.tel && d9(tw.tel).length !== 9 ? <span className="text-xs text-danger font-normal">Enter 9 digits after +233</span> : <span className="text-xs text-muted font-normal">9 digits after +233, without the first 0</span>}</label>
                 {input(biz ? 'Authorised officer name' : 'Guarantor name', tw.gName, (v) => setTw({ ...tw, gName: v }), biz ? 'Who signs for the business' : 'Full name')}
-                <label className="flex flex-col gap-1 text-[13px] font-semibold">{biz ? 'Authorised officer Tel' : 'Guarantor Tel'}<span className="flex items-center gap-2"><span className="text-sm font-bold">+233</span><input inputMode="numeric" maxLength={12} value={tw.gTel} onChange={(e) => setTw({ ...tw, gTel: e.target.value.replace(/[^\d ]/g, '') })} placeholder="24 555 0142" className="field font-normal py-2.5" /></span>{tw.gTel && d9(tw.gTel).length !== 9 ? <span className="text-xs text-danger font-normal">Enter 9 digits after +233</span> : <span className="text-xs text-muted font-normal">9 digits after +233, without the first 0</span>}</label>
+                <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">{biz ? 'Authorised officer Tel' : 'Guarantor Tel'}<span className="flex items-center gap-2"><span className="text-sm font-bold">+233</span><input inputMode="numeric" maxLength={12} value={tw.gTel} onChange={(e) => setTw({ ...tw, gTel: e.target.value.replace(/[^\d ]/g, '') })} placeholder="24 555 0142" className="field font-normal py-2.5" /></span>{tw.gTel && d9(tw.gTel).length !== 9 ? <span className="text-xs text-danger font-normal">Enter 9 digits after +233</span> : <span className="text-xs text-muted font-normal">9 digits after +233, without the first 0</span>}</label>
               </div>
             </div>
             {TERM_CHECKS(biz, { name: tw.name, tel: d9(tw.tel), gName: tw.gName, gTel: d9(tw.gTel) }).map((c, i) => <label key={i} className="flex gap-2.5 items-start text-sm"><input type="checkbox" checked={!!tgChk[i]} onChange={() => setTgChk((x) => ({ ...x, [i]: !x[i] }))} className="mt-0.5 w-4 h-4 accent-[#0b5c5c]" />{c}</label>)}
@@ -145,11 +145,11 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
 
         {tgAt && !cgOk && (
           <div className="flex flex-col gap-3 p-4 rounded-2xl border border-line">
-            <div className="flex flex-col gap-0.5"><span className="text-xs font-bold uppercase tracking-wide text-brand">Step 1 · assign the customer</span><strong>Who is this agreement for?</strong><span className="text-[13px] text-sub">Search the customer database by name or phone. If they are not there yet, add them as a new customer.</span></div>
-            <div className="flex items-center gap-2 flex-wrap"><span className="text-[13px] font-semibold">Customer type</span>{pills([['ind', 'Individual'], ['biz', 'Business']], buyer, (k) => { setBuyer(k as 'ind' | 'biz'); setCust(null); })}<span className="text-xs text-muted">{biz ? 'Business buyers are charged VAT 15% + NHIL & GETFund 2.5% each' : 'Individuals pay no VAT or levies'}</span></div>
+            <div className="flex flex-col gap-0.5"><span className="text-xs font-bold uppercase tracking-wide text-brand">Step 1 · assign the customer</span><strong>Who is this agreement for?</strong><span className="text-[0.8125rem] text-sub">Search the customer database by name or phone. If they are not there yet, add them as a new customer.</span></div>
+            <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Customer type</span>{pills([['ind', 'Individual'], ['biz', 'Business']], buyer, (k) => { setBuyer(k as 'ind' | 'biz'); setCust(null); })}<span className="text-xs text-muted">{biz ? 'Business buyers are charged VAT 15% + NHIL & GETFund 2.5% each' : 'Individuals pay no VAT or levies'}</span></div>
             {!cust ? (
               <div className="relative flex flex-col gap-1">
-                <label htmlFor="cq" className="text-[13px] font-semibold">{biz ? 'Business name · search or add' : 'Customer name · search or add'}</label>
+                <label htmlFor="cq" className="text-[0.8125rem] font-semibold">{biz ? 'Business name · search or add' : 'Customer name · search or add'}</label>
                 <input id="cq" value={cq} onChange={(e) => setCq(e.target.value)} placeholder={biz ? 'Search a business, or type a new one' : 'Search by name or phone, or type a new customer’s name'} className="field" />
                 {hits.map((h) => <button key={h.name} onClick={() => { setCust({ name: h.name, isNew: false }); set({ phone: h.phone, bizMob: h.phone }); setCq(''); }} className="text-left px-4 py-2.5 rounded-xl hover:bg-canvas text-sm flex justify-between"><b>{h.name}</b><span className="text-xs text-muted">{h.phone} · Saved customer</span></button>)}
                 {canAdd && <button onClick={() => { setCust({ name: cq.trim().replace(/\s+/g, ' '), isNew: true }); setCq(''); }} className="text-left text-sm font-semibold text-brand px-4 py-2">+ Add “{cq.trim()}” as a new {biz ? 'business' : 'customer'}</button>}
@@ -182,7 +182,7 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
                   {input('Digital address', f.addr, (v) => set({ addr: v }), 'e.g. GA-492-1187')}
                   {input('Employer / monthly income', f.emp, (v) => set({ emp: v }), 'Employer · GHS per month')}
                   {input('Guarantor name', f.gName, (v) => set({ gName: v }), 'Full name')}
-                  <label className="flex flex-col gap-1 text-[13px] font-semibold">Guarantor phone
+                  <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Guarantor phone
                     <span className="flex items-center gap-2"><span className="text-sm text-muted">+233</span><input maxLength={12} value={f.gPhone} onChange={(e) => set({ gPhone: e.target.value.replace(/[^\d ]/g, '') })} placeholder="24 555 0142" className="field font-normal py-2.5" /></span>
                     {f.gPhone && f.gPhone.replace(/\D/g, '').length !== 9 ? <span className="text-xs text-danger font-normal">Enter 9 digits after +233</span> : <span className="text-xs text-muted font-normal">9 digits after +233, without the first 0</span>}
                   </label>
@@ -193,7 +193,7 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
 
             <Step n="2" title="Items on hire purchase · search everything in stock">
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="hpq" className="text-[13px] font-semibold">Search products in stock</label>
+                <label htmlFor="hpq" className="text-[0.8125rem] font-semibold">Search products in stock</label>
                 <input id="hpq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type to search products in stock · e.g. freezer, fridge, TV" className="field" />
                 {res.map((c) => {
                   const n = c[3][BR_IDX[br]];
@@ -276,7 +276,7 @@ export default function NewAgreement({ branch, onCreate }: { branch: string; onC
           <span className="text-xs text-[#c9c6c4] pt-1">The customer pays {ghs(charge)} more than the cash price for paying over time.</span>
         </section>
         <section className="card p-5 flex flex-col gap-1.5 text-sm">
-          <h3 className="m-0 text-[15px] font-semibold">Schedule preview</h3>
+          <h3 className="m-0 text-[0.9375rem] font-semibold">Schedule preview</h3>
           {preview.length === 0 && <span className="text-xs text-muted">Add items to see the schedule.</span>}
           {preview.map((p) => <div key={p.no} className="flex justify-between"><span>{p.no} · {p.due}</span><span>{ghs(p.amt)}</span></div>)}
           {count > 6 && <span className="text-xs text-muted">… and {count - 6} more</span>}

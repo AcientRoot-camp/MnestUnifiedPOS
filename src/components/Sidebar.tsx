@@ -5,7 +5,7 @@ import { CO0, ini as devIni, type Company } from '../pages/admin/dev/data';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import Icon from './Icon';
-import Logo, { LogoMark } from './Logo';
+import { BRAND_TEAL_TEXT } from './Logo';
 import { BRANCHES, PEOPLE, buildNav, type NavGroup } from '../data/nav';
 import { useSession } from '../lib/session';
 import { cx } from '../lib/format';
@@ -82,8 +82,10 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
             >
               <Icon name="menu" size={20} />
             </button>
-            <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="w-10 h-10 flex items-center justify-center">
-              <LogoMark size={36} />
+            {/* Collapsed rail: just the MNEST "m" mark (public/assets/mnest-icon.svg) on a small white tile, since the
+                full logo and "UnifiedPOS" do not fit in 40px. White tile: the navy arch would vanish on the black rail. */}
+            <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center">
+              <img src="/assets/mnest-icon.svg" alt="" className="w-full h-full object-contain" />
             </Link>
             <button
               onClick={() => setBizOpen((v) => !v)}
@@ -101,14 +103,24 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
               <button
                 onClick={mobileOpen ? onClose : toggleCollapsed}
                 aria-label={mobileOpen ? 'Close menu' : 'Collapse menu'}
+                data-keep-color
                 aria-expanded={!mobileOpen ? true : undefined}
                 title={mobileOpen ? 'Close menu' : 'Collapse menu'}
                 className="w-9 h-9 flex-none rounded-xl bg-white/[0.12] flex items-center justify-center"
               >
                 <Icon name="menu" />
               </button>
-              <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="flex-1 flex justify-center py-0.5 rounded-2xl">
-                <Logo size={72} dark textClass="text-[15px]" />
+              {/* Product logo, matching the sign-in page: the MNEST Systems logo (public/assets/mnest-logo-tight.svg) on
+                  top and "UnifiedPOS" in teal under it, replacing the shopping-cart artwork and "MNest UnifiedPOS"
+                  wordmark. It sits on a white card because the logo's navy lettering and the teal text would not
+                  read on the black side menu. */}
+              {/* The white card hugs the logo (w-fit, tight padding) instead of stretching across the menu, so there is
+                  no wide band of empty white around it; the link area itself still fills the row and centres the card. */}
+              <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="flex-1 flex justify-center rounded-2xl">
+                <span className="w-fit flex flex-col items-center gap-0.5 px-2.5 pt-1.5 pb-2 rounded-xl bg-white">
+                  <img src="/assets/mnest-logo-tight.svg" alt="" className="block w-[4.5rem] h-auto" />
+                  <span className="font-extrabold tracking-[-0.02em] leading-none text-[0.9375rem]" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
+                </span>
               </Link>
             </div>
             <button
@@ -237,8 +249,8 @@ function ExpandedGroup({ g, open, active, onToggle, onPick }: { g: NavGroup; ope
         className={cx('flex items-center gap-2 w-full min-h-[34px] px-3 rounded-xl text-left', active ? 'bg-brand' : 'hover:bg-white/[0.08]')}
       >
         <Icon name={g.label} size={16} />
-        <span className="flex-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-white/90">{g.label}</span>
-        {!open && sum > 0 && <span className="text-[11px] font-semibold min-w-5 px-1.5 py-0.5 rounded-full bg-danger text-center">{sum}</span>}
+        <span className="flex-1 text-[0.75rem] font-semibold uppercase tracking-[0.06em] text-white/90">{g.label}</span>
+        {!open && sum > 0 && <span className="text-[0.6875rem] font-semibold min-w-5 px-1.5 py-0.5 rounded-full bg-danger text-center">{sum}</span>}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" aria-hidden className="flex-none"><path d="M5 12h14" />{!open && <path d="M12 5v14" />}</svg>
       </button>
       {open && (
@@ -255,7 +267,7 @@ function ExpandedGroup({ g, open, active, onToggle, onPick }: { g: NavGroup; ope
             >
               <Icon name={i.id.startsWith('br:') ? 'pin' : i.id} />
               <span className="flex-1">{i.label}</span>
-              {i.badge && <span className="text-xs font-medium min-w-5 px-[7px] py-0.5 rounded-full text-center" style={{ background: i.tone === 'warn' ? '#b26a00' : '#c62828' }} title={i.tone === 'warn' ? 'Overdue' : undefined}>{i.badge}</span>}
+              {i.badge && <span className="text-xs font-medium min-w-5 px-[7px] py-0.5 rounded-full text-center" style={{ background: i.tone === 'warn' ? '#935700' : '#c62828' }} title={i.tone === 'warn' ? 'Overdue' : undefined}>{i.badge}</span>}
             </NavLink>
           ))}
         </div>
@@ -278,7 +290,7 @@ function RailGroup({ g, flyout, setFlyout, active }: { g: NavGroup; flyout: stri
       >
         <Icon name={g.label} size={19} />
         {sum > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-4 text-center">{sum}</span>
+          <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-danger text-white text-[0.625rem] font-bold leading-4 text-center">{sum}</span>
         )}
       </button>
       {on && (
@@ -290,11 +302,11 @@ function RailGroup({ g, flyout, setFlyout, active }: { g: NavGroup; flyout: stri
               to={i.path}
               end
               onClick={() => setFlyout('')}
-              className={({ isActive }) => cx('flex items-center gap-2.5 min-h-[38px] px-2.5 rounded-[10px] text-[13.5px]', isActive ? 'bg-canvas font-semibold' : 'hover:bg-canvas')}
+              className={({ isActive }) => cx('flex items-center gap-2.5 min-h-[38px] px-2.5 rounded-[10px] text-[0.84375rem]', isActive ? 'bg-canvas font-semibold' : 'hover:bg-canvas')}
             >
               <Icon name={i.id.startsWith('br:') ? 'pin' : i.id} size={17} />
               <span className="flex-1 truncate">{i.label}</span>
-              {i.badge && <span className="text-[11px] font-semibold min-w-5 px-[7px] py-0.5 rounded-full text-white text-center" style={{ background: i.tone === 'warn' ? '#b26a00' : '#c62828' }}>{i.badge}</span>}
+              {i.badge && <span className="text-[0.6875rem] font-semibold min-w-5 px-[7px] py-0.5 rounded-full text-white text-center" style={{ background: i.tone === 'warn' ? '#935700' : '#c62828' }}>{i.badge}</span>}
             </NavLink>
           ))}
         </div>

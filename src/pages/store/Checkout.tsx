@@ -180,10 +180,10 @@ export function Checkout() {
 
   return (
     <main className="px-[var(--gut)] py-8 flex flex-col gap-6">
-      <div className="flex items-end justify-between gap-3 flex-wrap"><h1 className="m-0 text-[32px] font-semibold tracking-tight">Checkout</h1><span className="text-sm text-muted">Step {step} of 5 · {STEPN[step - 1]}</span></div>
+      <div className="flex items-end justify-between gap-3 flex-wrap"><h1 className="m-0 text-[2rem] font-semibold tracking-tight">Checkout</h1><span className="text-sm text-muted">Step {step} of 5 · {STEPN[step - 1]}</span></div>
       <nav aria-label="Checkout progress" className="flex flex-col gap-3">
         <div className="h-1.5 rounded-full bg-canvas overflow-hidden"><div className="h-full bg-black transition-all" style={{ width: `${((step - 1) / 4) * 100}%` }} /></div>
-        <ol className="m-0 p-0 list-none grid grid-cols-5 gap-1">{STEPN.map((n, i) => { const k = i + 1; const lk = locked && k >= 2 && k <= 4; return <li key={n} className="flex flex-col items-center gap-1 text-center"><button onClick={() => goStep(k)} disabled={lk} aria-current={k === step ? 'step' : undefined} aria-label={`Step ${k}: ${n}${k < step ? ', done' : ''}${lk ? ', locked after payment' : ''}`} className={cx('w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center', k < step ? 'bg-ok text-white' : k === step ? 'bg-black text-white' : 'bg-canvas text-muted', lk && 'opacity-50')}>{k < step ? '✓' : k}</button><span className={cx('text-[11px] sm:text-xs', k === step ? 'font-semibold' : 'text-muted')}>{n}</span></li>; })}</ol>
+        <ol className="m-0 p-0 list-none grid grid-cols-5 gap-1">{STEPN.map((n, i) => { const k = i + 1; const lk = locked && k >= 2 && k <= 4; return <li key={n} className="flex flex-col items-center gap-1 text-center"><button onClick={() => goStep(k)} disabled={lk} aria-current={k === step ? 'step' : undefined} aria-label={`Step ${k}: ${n}${k < step ? ', done' : ''}${lk ? ', locked after payment' : ''}`} className={cx('w-9 h-9 rounded-full text-sm font-bold flex items-center justify-center', k < step ? 'bg-ok text-white' : k === step ? 'bg-black text-white' : 'bg-canvas text-muted', lk && 'opacity-50')}>{k < step ? '✓' : k}</button><span className={cx('text-[0.6875rem] sm:text-xs', k === step ? 'font-semibold' : 'text-muted')}>{n}</span></li>; })}</ol>
       </nav>
       <div className="grid gap-6 lg:grid-cols-[1fr_380px] items-start">
         <div className="flex flex-col gap-5 min-w-0">
@@ -332,7 +332,7 @@ export function Checkout() {
           <div role="dialog" aria-modal="true" aria-labelledby="ps-h" className="bg-white w-full max-w-sm rounded-3xl overflow-hidden">
             <div className="bg-[#011b33] text-white p-5 flex justify-between gap-3"><div className="flex flex-col"><strong id="ps-h">Paystack secure checkout</strong><span className="text-xs text-white/70">{BIZ} · {co.email || 'guest@checkout'}</span></div><div className="text-right"><span className="text-xs text-white/70">Pay</span><br /><strong>{money(total)}</strong></div></div>
             <div className="p-5 flex flex-col gap-3">
-              {ps === 'choose' && <><span className="text-sm font-semibold">Choose how to pay</span>{['Card', 'Mobile Money', 'Bank transfer'].map((m) => <button key={m} onClick={() => setPsM(m)} aria-pressed={psM === m} className={cx('h-11 rounded-2xl border text-sm font-semibold', psM === m ? 'border-[#3bb75e] bg-green-50' : 'border-line')}>{m}</button>)}<button onClick={psPay} className="h-11 rounded-full bg-[#3bb75e] text-white font-semibold">Pay {money(total)}</button><span className="text-[11px] text-muted text-center">Demo · in the live system Paystack's own secure window opens here</span></>}
+              {ps === 'choose' && <><span className="text-sm font-semibold">Choose how to pay</span>{['Card', 'Mobile Money', 'Bank transfer'].map((m) => <button key={m} onClick={() => setPsM(m)} aria-pressed={psM === m} className={cx('h-11 rounded-2xl border text-sm font-semibold', psM === m ? 'border-[#3bb75e] bg-green-50' : 'border-line')}>{m}</button>)}<button onClick={psPay} className="h-11 rounded-full bg-[#3bb75e] text-white font-semibold">Pay {money(total)}</button><span className="text-[0.6875rem] text-muted text-center">Demo · in the live system Paystack's own secure window opens here</span></>}
               {ps === 'busy' && <div role="status" aria-live="polite" className="flex flex-col items-center gap-3 py-6"><span className="w-8 h-8 border-4 border-[#3bb75e] border-t-transparent rounded-full animate-spin" /><span className="text-sm">Processing payment…</span></div>}
               {ps === 'done' && <div role="status" className="flex flex-col items-center gap-2 py-6"><span className="w-12 h-12 rounded-full bg-[#3bb75e] text-white text-2xl flex items-center justify-center">✓</span><strong>Payment successful</strong><span className="text-xs text-muted">Taking you to review…</span></div>}
               {ps === 'choose' && <button onClick={() => setPs('')} className="text-sm underline">Cancel payment</button>}
@@ -367,10 +367,10 @@ export function Done() {
   return (
     <main className="px-[var(--gut)] py-12 flex flex-col items-center text-center gap-4 max-w-2xl mx-auto">
       <span className="w-16 h-16 rounded-full bg-ok text-white flex items-center justify-center"><Svg d="check" size={32} /></span>
-      <h1 className="m-0 text-[30px] font-semibold tracking-tight">{title}</h1>
+      <h1 className="m-0 text-[1.875rem] font-semibold tracking-tight">{title}</h1>
       <p className="m-0 text-base text-sub">{note}</p>
       <p role="note" className="m-0 text-sm rounded-2xl bg-canvas px-4 py-3">📍 {o.where} · {o.when}</p>
-      {o.code && <div className="rounded-3xl border-2 border-black px-8 py-5 flex flex-col gap-1"><span className="text-sm text-muted">Your collection code</span><strong className="text-[40px] tracking-[0.3em] font-mono">{o.code}</strong><span className="text-xs text-muted">Show this code at the {b.short} {o.fulfil === 'P' ? 'counter' : 'till'}. We also sent it by SMS.</span></div>}
+      {o.code && <div className="rounded-3xl border-2 border-black px-8 py-5 flex flex-col gap-1"><span className="text-sm text-muted">Your collection code</span><strong className="text-[2.5rem] tracking-[0.3em] font-mono">{o.code}</strong><span className="text-xs text-muted">Show this code at the {b.short} {o.fulfil === 'P' ? 'counter' : 'till'}. We also sent it by SMS.</span></div>}
       <p className="m-0 text-sm">Order <strong>{o.no}</strong> · the branch updates the status here as it prepares your order · also by SMS and WhatsApp</p>
       {/* Order Confirmation: PDF download + automatic email status. */}
       <section aria-labelledby="oc-h" className="w-full rounded-3xl border border-line p-5 flex flex-col items-center gap-3">

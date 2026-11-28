@@ -1,6 +1,7 @@
 // Inventory: stock levels, movements, transfers and purchase orders (both received by scanning, with batch / expiry),
 // and the blind stock take (large variances go to Approvals before they change the stock).
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useParams } from 'react-router-dom';
 import { BRS, MOVES0, PRODUCTS0, brName, now, total, type BrId, type Move, type Product } from '../../data/catalogue';
 import { LOG0, type StockLine } from '../../data/stockLog';
@@ -11,13 +12,16 @@ import { useSession } from '../../lib/session';
 import { cx, ghs } from '../../lib/format';
 import { Card, Pills, T } from '../finance/shared';
 import CompanyLogo from '../../components/CompanyLogo';
+import PagedSheet from '../../components/PagedSheet';
+import ReportDoc from '../reports/ReportDoc';
+import { inventoryReport } from '../reports/engine';
 import { ReceiveScan, StockInScan, StockTake, type BatchIn, type CountReport, type RecvDoc, type StockInTo } from './ScanStock';
 import { BIG_VARIANCE, saveBatches, type CountReq } from '../../lib/stockOps';
 import { REQS0 } from '../admin/Approvals';
 import { cartonOf, perCarton } from '../../lib/barcode';
 import { readKey, writeKey } from '../../lib/persist';
 
-type Tab = 'stock' | 'moves' | 'transfers' | 'po' | 'count';
+type Tab = 'stock' | 'moves' | 'transfers' | 'po' | 'count' | 'report';
 /** A purchase order: supplier, where it is received, lines in cartons (with the carton size) and how many singles came in. */
 type PoLine = { name: string; cartons: number; per: number; got: number; landed?: number };
 type PO = { id: string; sup: string; to: string; status: 'open' | 'partial' | 'received'; lines: PoLine[]; at: string; log: string[] };
@@ -28,6 +32,11 @@ const POS0: PO[] = [
 type Ret = { id: string; no: string; who: string; reason: string; br: BrId; lines: { name: string; qty: number; dmg: number }[]; done?: string };
 const RETS0: Ret[] = [{ id: 'RR-0021', no: '34410055', who: 'Abena Ofori', reason: 'Wrong item delivered', br: 'osu', lines: [{ name: 'Binatone 16" Standing Fan', qty: 2, dmg: 0 }, { name: 'GOtv Supa+ Decoder', qty: 1, dmg: 1 }] }];
 const REASONS = ['Recount', 'Damaged', 'Expired', 'Theft or loss', 'Found stock', 'Supplier return'];
+
+/** Print sheet names, shown in each page header and footer. */
+const PRT_TITLE = { count: 'STOCK COUNT SHEET', list: 'STOCK LIST', low: 'REORDER LIST' } as const;
+/** Signature lines at the end of the stock count sheet (kept whole on its last page). */
+const COUNT_SIGNS = <div className="grid grid-cols-2 gap-8 mt-8">{['Counted by · Date & time', 'Checked by (Supervisor) · Signature'].map((l) => <div key={l}><span className="block h-10 border-b border-black" />{l}</div>)}</div>;
 
 export default function Inventory() {
   const { session, viewBranch } = useSession();
@@ -40,9 +49,12 @@ export default function Inventory() {
   const [log, setLog] = usePersist<StockLine[]>('ecompos.stockLog2', LOG0);
   const [moves, setMoves] = usePersist<Move[]>('ecompos.moves2', MOVES0);
   const [rets, setRets] = usePersist<Ret[]>('ecompos.invReturns2', RETS0);
-  const tabs: [Tab, string][] = [['stock', 'Stock levels'], ['moves', 'Stock movements'], ['transfers', 'Transfers'], ...(role !== 'staff' ? ([['po', 'Purchase orders']] as [Tab, string][]) : []), ...(role !== 'staff' ? ([['count', 'Stock take']] as [Tab, string][]) : [])];
+  const tabs: [Tab, string][] = [['stock', 'Stock levels'], ['moves', 'Stock movements'], ['transfers', 'Transfers'], ...(role !== 'staff' ? ([['po', 'Purchase orders']] as [Tab, string][]) : []), ...(role !== 'staff' ? ([['count', 'Stock take']] as [Tab, string][]) : []), ['report', 'Inventory report']];
   const { tab: tabP } = useParams();
   const [tab, setTab] = useState<Tab>((tabP as never) || 'stock');
+  // Keep the tab in step with the address (e.g. /inventory/report opens the Inventory report tab).
+  useEffect(() => { if (tabP) setTab(tabP as Tab); }, [tabP]);
+  const [repBr, setRepBr] = useState('all');
   const [q, setQ] = useState('');
   const [view, setView] = useState('all');
   const [prt, setPrt] = useState<'' | 'count' | 'list' | 'low'>('');
@@ -63,6 +75,13 @@ export default function Inventory() {
   const [sold2] = usePersist<Record<string, Record<string, number>>>('ecompos.stockMoves', {});
   // What the tills and the online store sold comes off each branch's count.
   const live = useMemo(() => P.filter((p) => p.status === 'live' && p.track !== 'digital').map((p) => ({ ...p, stock: Object.fromEntries(BRS.map((b) => [b.id, Math.max(0, p.stock[b.id] - Number(sold2[p.name]?.[b.id] || 0))])) as Product['stock'] })), [P, sold2]);
+  // Rows for the chosen print sheet: one per live product (Reorder list: only products at or under their reorder
+  // level in some branch). The count sheet leaves Counted and Difference blank to fill in by hand. Memoised so the
+  // paged sheet only re-measures when the sheet, branch or stock actually changes.
+  const prtRows = useMemo(() => (!prt ? [] : live.filter((p) => prt !== 'low' || BRS.some((b) => p.stock[b.id] <= p.reorder)).map((p) => {
+    const sys = prtBr === 'all' ? total(p) : p.stock[prtBr as BrId];
+    return [p.name, p.cat, sys, prt === 'count' ? '' : p.reorder, prt === 'count' ? '' : sys <= p.reorder ? 'Reorder' : 'OK'];
+  })), [prt, prtBr, live]);
   const sold = (p: Product) => p.sold30;
   const matches = (v: string, p: Product) => v === 'all' || (v === 'low' && BRS.some((b) => p.stock[b.id] <= p.reorder)) || (v === 'fast' && sold(p) >= 100) || (v === 'slow' && sold(p) > 0 && sold(p) < 20) || (v === 'none' && sold(p) === 0);
   const inView = (p: Product) => matches(view, p);
@@ -79,7 +98,8 @@ export default function Inventory() {
     if (a.stock[adjBr] + n < 0) return setAdjErr(`${brName(adjBr)} only has ${a.stock[adjBr]}.`);
     setP((x) => x.map((p) => (p.id === a.id ? { ...p, stock: { ...p.stock, [adjBr]: p.stock[adjBr] + n } } : p)));
     addLog([{ name: a.name, br: adjBr, qty: n, kind: `Adjustment · ${adjR}`, ref: 'Manual' }]);
-    setAdjQ(''); setAdjErr(''); setMsg(`${a.name} at ${brName(adjBr)} ${n > 0 ? '+' : ''}${n} · ${adjR}`);
+    // Close the window after saving so the updated figure is visible in the table, with a confirmation message.
+    setAdjQ(''); setAdjErr(''); setAdj(''); setMsg(`${a.name} at ${brName(adjBr)} ${n > 0 ? '+' : ''}${n} · ${adjR} · now ${a.stock[adjBr] + n}`);
   };
   /** Post a scanned stock-in: add the counts to the branch (or warehouse) and log each line. */
   const postStockIn = (to: StockInTo, counts: Record<string, number>, ref: string) => {
@@ -166,8 +186,16 @@ export default function Inventory() {
 
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Inventory</h1><p className="m-0 text-sm text-muted">Live stock at every branch{SU ? ` · stock value ${ghs(value)} at cost` : ''}</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Inventory</h1><p className="m-0 text-sm text-muted">Live stock at every branch{SU ? ` · stock value ${ghs(value)} at cost` : ''}</p></header>
       <Pills opts={tabs} value={tab} onChange={setTab} />
+      {/* Inventory report tab, next to Stock take (also at /inventory/report): the Inventory report from the
+          live stock, as in Reports → Inventory. Cost values show for the Admin only. */}
+      {tab === 'report' && (
+        <div className="flex flex-col gap-4">
+          {SU && <Pills small opts={[['all', 'All branches'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={repBr} onChange={setRepBr} />}
+          <ReportDoc r={inventoryReport({ period: '30d', br: SU ? repBr : myBr }, P, SU)} by={me} />
+        </div>
+      )}
       {msg && <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#e6f4e8] border border-ok text-sm"><span className="flex-1">✓ {msg}</span><button onClick={() => setMsg('')} aria-label="Close">×</button></div>}
 
       {tab === 'stock' && (
@@ -185,8 +213,8 @@ export default function Inventory() {
           </Card>
           <section className="card p-5 flex flex-col gap-3">
             <div className="flex gap-3 flex-wrap items-end">
-              <label className="flex flex-col gap-1 text-[13px] font-semibold flex-1 min-w-[220px]">Search inventory<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search inventory by product, category or barcode" className="field font-normal py-2.5" /></label>
-              <label className="flex flex-col gap-1 text-[13px] font-semibold">Show<select value={view} onChange={(e) => setView(e.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal">{[['all', 'All products'], ['low', 'Low stock'], ['fast', 'Fast selling'], ['slow', 'Slow selling'], ['none', 'Not selling']].map(([v, l]) => <option key={v} value={v}>{l} ({live.filter((p) => matches(v, p)).length})</option>)}</select></label>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1 min-w-[220px]">Search inventory<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search inventory by product, category or barcode" className="field font-normal py-2.5" /></label>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Show<select value={view} onChange={(e) => setView(e.target.value)} className="px-4 py-2.5 rounded-full border border-line font-normal">{[['all', 'All products'], ['low', 'Low stock'], ['fast', 'Fast selling'], ['slow', 'Slow selling'], ['none', 'Not selling']].map(([v, l]) => <option key={v} value={v}>{l} ({live.filter((p) => matches(v, p)).length})</option>)}</select></label>
               <span className="text-sm text-muted pb-2.5">{rows.length} products</span>
               {/* Stocking option: scan stock in with the tablet / phone camera or the barcode scanner on a computer. */}
               <button onClick={() => setStockIn(true)} className="btn-dark">▦ Stock in by scanning</button>
@@ -222,24 +250,34 @@ export default function Inventory() {
             {!rows.length && <span className="text-sm text-muted">No product matches this search or view.</span>}
             <span className="text-xs text-muted">Dark chips are below their reorder level. Stock updates within seconds of a till sale, online order, return or adjustment.</span>
           </section>
+          {/* Adjust stock: a pop-up window over the page. (It used to open as a card under the long stock table, off
+              screen, so tapping Adjust looked like it did nothing.) Esc or the backdrop closes it. */}
           {a && (
-            <Card title={`Adjust stock · ${a.name}`}>
-              <Pills small opts={REASONS.map((r) => [r, r] as [string, string])} value={adjR} onChange={setAdjR} />
-              <div className="flex gap-3 flex-wrap items-end">
-                <label className="flex flex-col gap-1 text-[13px] font-semibold">Branch<select value={adjBr} onChange={(e) => setAdjBr(e.target.value as BrId)} className="px-4 py-2.5 rounded-full border border-line font-normal">{BRS.filter((b) => SU || b.id === myBr).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-                <label className="flex flex-col gap-1 text-[13px] font-semibold">Quantity (−/+)<input value={adjQ} onChange={(e) => { setAdjQ(e.target.value.replace(/[^\d-]/g, '')); setAdjErr(''); }} placeholder="−2" className="px-4 py-2.5 rounded-full border border-line font-normal w-32" /></label>
-                <span className="text-sm text-muted pb-2.5">Now {a.stock[adjBr]} at {brName(adjBr)}{parseInt(adjQ, 10) ? ` → ${a.stock[adjBr] + parseInt(adjQ, 10)}` : ''}</span>
-                <button onClick={applyAdj} className="btn-primary">Save adjustment</button>
-                <button onClick={() => setAdj('')} className="btn-ghost">Close</button>
-              </div>
-              {adjErr && <span role="alert" className="text-sm text-danger">{adjErr}</span>}
-            </Card>
+            <div className="fixed inset-0 z-[500] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setAdj('')} onKeyDown={(e) => { if (e.key === 'Escape') setAdj(''); }}>
+              <section role="dialog" aria-modal="true" aria-labelledby="adj-h" onClick={(e) => e.stopPropagation()} className="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
+                <div className="flex justify-between gap-3 items-start"><div><h2 id="adj-h" className="m-0 text-lg font-semibold">Adjust stock</h2><span className="text-sm text-muted">{a.name}</span></div><button onClick={() => setAdj('')} aria-label="Close" className="w-9 h-9 rounded-full bg-canvas flex-none">×</button></div>
+                <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Reason</span><Pills small opts={REASONS.map((r) => [r, r] as [string, string])} value={adjR} onChange={setAdjR} /></div>
+                <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Branch<select value={adjBr} onChange={(e) => { setAdjBr(e.target.value as BrId); setAdjErr(''); }} className="px-4 py-2.5 rounded-full border border-line font-normal">{BRS.filter((b) => SU || b.id === myBr).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+                {/* Quantity: type it (− takes away, a plain number adds) or use the − / + buttons. Both "-" and the
+                    typographic "−" count as minus. */}
+                <div className="flex flex-col gap-1"><label htmlFor="adj-q" className="text-[0.8125rem] font-semibold">Quantity to add (+) or take away (−)</label>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => { setAdjQ(String((parseInt(adjQ, 10) || 0) - 1)); setAdjErr(''); }} aria-label="Take away one" className="w-11 h-11 rounded-full border border-line text-xl flex-none">−</button>
+                    <input id="adj-q" autoFocus inputMode="numeric" value={adjQ} onChange={(e) => { setAdjQ(e.target.value.replace(/[−–]/g, '-').replace(/[^\d-]/g, '').replace(/(?!^)-/g, '')); setAdjErr(''); }} onKeyDown={(e) => { if (e.key === 'Enter') applyAdj(); }} placeholder="e.g. -2 or 5" className="px-4 py-2.5 rounded-full border border-line font-normal w-full min-w-0 text-center text-lg" />
+                    <button onClick={() => { setAdjQ(String((parseInt(adjQ, 10) || 0) + 1)); setAdjErr(''); }} aria-label="Add one" className="w-11 h-11 rounded-full border border-line text-xl flex-none">+</button>
+                  </div>
+                </div>
+                <span className="text-sm p-3 rounded-2xl bg-canvas">Now <b>{a.stock[adjBr]}</b> at {brName(adjBr)}{parseInt(adjQ, 10) ? <> → after saving <b>{a.stock[adjBr] + parseInt(adjQ, 10)}</b></> : ''}</span>
+                {adjErr && <span role="alert" className="text-sm text-danger">{adjErr}</span>}
+                <div className="flex gap-2 flex-wrap"><button onClick={applyAdj} className="btn-primary">Save adjustment</button><button onClick={() => setAdj('')} className="btn-ghost">Close</button></div>
+              </section>
+            </div>
           )}
           <div className="grid gap-6 lg:grid-cols-2">
             <Card title="Stock rules">
-              <label className="flex flex-col gap-1 text-[13px] font-semibold">When sold out online<select className="field py-2.5 font-normal"><option>Show as sold out</option><option>Hide the product</option><option>Allow pre-order</option></select></label>
-              <label className="flex flex-col gap-1 text-[13px] font-semibold">Fulfil online orders from<select className="field py-2.5 font-normal"><option>Nearest branch with stock</option><option>Branch with most stock</option>{BRS.map((b) => <option key={b.id}>{b.name} first</option>)}</select></label>
-              <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Valuation method</span><Pills small opts={[['Average cost', 'Average cost'], ['FIFO', 'FIFO'], ['Last cost', 'Last cost']]} value={val} onChange={setVal} /></div>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">When sold out online<select className="field py-2.5 font-normal"><option>Show as sold out</option><option>Hide the product</option><option>Allow pre-order</option></select></label>
+              <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Fulfil online orders from<select className="field py-2.5 font-normal"><option>Nearest branch with stock</option><option>Branch with most stock</option>{BRS.map((b) => <option key={b.id}>{b.name} first</option>)}</select></label>
+              <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Valuation method</span><Pills small opts={[['Average cost', 'Average cost'], ['FIFO', 'FIFO'], ['Last cost', 'Last cost']]} value={val} onChange={setVal} /></div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" defaultChecked className="w-4 h-4 accent-[#0b5c5c]" />Low-stock alerts to managers on WhatsApp</label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="w-4 h-4 accent-[#0b5c5c]" />Track consignment stock separately</label>
             </Card>
@@ -292,16 +330,28 @@ export default function Inventory() {
 
       {role === 'staff' && <div className="card p-4 text-sm flex items-center gap-2"><span className="flex-1">Stock you can see · {brName(myBr)} only</span><Link to="/warehouse" className="text-brand font-semibold">Ask for a transfer</Link></div>}
 
-      {prt && (
-        <div className="fixed inset-0 z-[600] bg-black/60 overflow-y-auto p-4 sm:p-8">
-          <div className="no-print max-w-[820px] mx-auto mb-3 flex gap-2 justify-end"><span className="flex gap-1 p-1 rounded-full bg-white/15">{(['A4', 'Letter'] as const).map((k) => <button key={k} onClick={() => setPaper(k)} aria-pressed={paper === k} className={cx('text-xs px-3 py-1.5 rounded-full', paper === k ? 'bg-white text-black font-semibold' : 'text-white')}>{k}</button>)}</span><button onClick={() => window.print()} className="btn bg-white text-black">Print or save as PDF</button><button onClick={() => setPrt('')} className="btn bg-white/15 text-white">Close</button></div>
+      {/* Print preview, rendered straight into <body> (a portal) next to the app rather than inside it. While it is
+          open, print CSS (.print-portal in index.css) hides the whole app, so the long page behind the preview no
+          longer adds blank pages after the sheet. */}
+      {prt && createPortal(
+        <div className="print-portal print-static fixed inset-0 z-[600] bg-black/60 overflow-y-auto p-4 sm:p-8">
+          <div className="no-print max-w-[820px] mx-auto mb-3 flex gap-2 justify-end"><span className="flex gap-1 p-1 rounded-full bg-white/15">{(['A4', 'Letter'] as const).map((k) => <button key={k} onClick={() => setPaper(k)} aria-pressed={paper === k} className={cx('text-xs px-3 py-1.5 rounded-full', paper === k ? 'bg-white text-black font-semibold' : 'text-white')}>{k}</button>)}</span><button onClick={() => window.print()} className="btn bg-white text-black">Print or save as PDF</button><button onClick={() => setPrt('')} className="btn bg-white text-black"><span className="x-red text-lg leading-none" aria-hidden>×</span>Close</button></div>
           <style>{`@media print{@page{size:${paper === 'A4' ? 'A4' : 'letter'};margin:12mm}}`}</style>
-          <article className="print-doc max-w-[820px] mx-auto bg-white rounded-2xl p-8 text-[12px]">
-            <div className="flex justify-between gap-4 pb-4 mb-4 border-b-2 border-brand"><div className="flex gap-3"><CompanyLogo className="w-12 h-12" /><div className="flex flex-col text-xs text-sub"><strong className="text-sm text-black">{COMPANY.name}</strong><span>{COMPANY.addr}</span><span>Tel: {COMPANY.tel}</span></div></div><div className="text-right text-xs"><strong className="text-brand text-sm">{{ count: 'STOCK COUNT SHEET', list: 'STOCK LIST', low: 'REORDER LIST' }[prt]}</strong><br />{prtBr === 'all' ? 'All branches' : brName(prtBr)}<br />{now()} · by {me}</div></div>
-            <table className="w-full border-collapse"><thead><tr className="bg-canvas">{['Product', 'Category', 'System', prt === 'count' ? 'Counted' : 'Reorder at', prt === 'count' ? 'Difference' : 'Status'].map((h) => <th key={h} className="text-left p-1.5 border border-line">{h}</th>)}</tr></thead><tbody>{live.filter((p) => prt !== 'low' || BRS.some((b) => p.stock[b.id] <= p.reorder)).map((p) => { const sys = prtBr === 'all' ? total(p) : p.stock[prtBr as BrId]; return <tr key={p.id}><td className="p-1.5 border border-line">{p.name}</td><td className="p-1.5 border border-line">{p.cat}</td><td className="p-1.5 border border-line">{sys}</td><td className="p-1.5 border border-line">{prt === 'count' ? '' : p.reorder}</td><td className="p-1.5 border border-line">{prt === 'count' ? '' : sys <= p.reorder ? 'Reorder' : 'OK'}</td></tr>; })}</tbody></table>
-            {prt === 'count' && <div className="grid grid-cols-2 gap-8 mt-8">{['Counted by · Date & time', 'Checked by (Supervisor) · Signature'].map((l) => <div key={l}><span className="block h-10 border-b border-black" />{l}</div>)}</div>}
-          </article>
-        </div>
+          {/* The sheet is split into numbered pages (components/PagedSheet): every page repeats the header and the
+              column headings and ends with "Page X of Y"; the count sheet's signature lines sit on the last page. */}
+          <div className="print-doc">
+            <PagedSheet
+              paper={paper}
+              title={`${PRT_TITLE[prt]} · ${prtBr === 'all' ? 'All branches' : brName(prtBr)}`}
+              header={<div className="flex justify-between gap-4 pb-[14px] mb-[14px] border-b-2 border-brand"><div className="flex gap-3"><CompanyLogo className="w-12 h-12" /><div className="flex flex-col text-[12px] text-sub"><strong className="text-[14px] text-black">{COMPANY.name}</strong><span>{COMPANY.addr}</span><span>Tel: {COMPANY.tel}</span></div></div><div className="text-right text-[12px]"><strong className="text-brand text-[14px]">{PRT_TITLE[prt]}</strong><br />{prtBr === 'all' ? 'All branches' : brName(prtBr)}<br />{now()} · by {me}</div></div>}
+              cols={['Product', 'Category', 'System', prt === 'count' ? 'Counted' : 'Reorder at', prt === 'count' ? 'Difference' : 'Status']}
+              rows={prtRows}
+              tail={prt === 'count' ? COUNT_SIGNS : undefined}
+              empty={prt === 'low' ? 'Nothing needs reordering: every product is above its reorder level.' : 'No products to list.'}
+            />
+          </div>
+        </div>,
+        document.body,
       )}
     </>
   );

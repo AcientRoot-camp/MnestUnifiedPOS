@@ -42,7 +42,7 @@ export default function MyHR({ d, e, code, gate, biz, onPunch }: { d: HrData; e:
   const inp = 'h-10 px-3.5 rounded-full border border-line text-sm font-normal w-full';
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">My HR · {e.name.split(' ')[0]}</h1><p className="m-0 text-sm text-muted">Your own payslip, sign-in records and leave · the rest of HR is kept by the Admin</p><span className="text-xs text-muted">{e.title} · {brTxt(e.br)} · {staffNoOf(e, d.hr)}</span></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">My HR · {e.name.split(' ')[0]}</h1><p className="m-0 text-sm text-muted">Your own payslip, sign-in records and leave · the rest of HR is kept by the Admin</p><span className="text-xs text-muted">{e.title} · {brTxt(e.br)} · {staffNoOf(e, d.hr)}</span></header>
       {msg && (bad ? <div role="alert" className="rounded-2xl bg-red-50 text-danger px-4 py-3 text-sm flex justify-between gap-2"><span>{msg}</span><button onClick={() => setMsg('')} aria-label="Dismiss">×</button></div> : <Msg text={msg} onClose={() => setMsg('')} />)}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4"><Stat k="Hours (30 days)" v={`${hours} h`} /><Stat k="Shifts" v={mine.length} /><Stat k="Leave left" v={`${left} of ${ENT}`} /><Stat k="Late arrivals" v={late} s="After 08:15" /></div>
       <div className="grid gap-6 lg:grid-cols-2 items-start">
@@ -54,9 +54,9 @@ export default function MyHR({ d, e, code, gate, biz, onPunch }: { d: HrData; e:
             <Card title="Getting started" sub={`${done.size} of ${steps.length} done`}>
               {steps.map((s) => { const ok = done.has(s.k); const mineStep = s.owner !== 'HR'; return (
                 <div key={s.k} className="flex items-start gap-2.5 py-1.5">
-                  <button onClick={() => mineStep && tick(s.k)} disabled={!mineStep} role="checkbox" aria-checked={ok} aria-label={s.t} className={cx('w-5 h-5 rounded-md border-2 flex-none flex items-center justify-center text-[10px] mt-0.5', ok ? 'bg-brand border-brand text-white' : 'border-[#ccc]', !mineStep && 'opacity-60')}>{ok ? '✓' : ''}</button>
+                  <button onClick={() => mineStep && tick(s.k)} disabled={!mineStep} role="checkbox" aria-checked={ok} aria-label={s.t} className={cx('w-5 h-5 rounded-md border-2 flex-none flex items-center justify-center text-[0.625rem] mt-0.5', ok ? 'bg-brand border-brand text-white' : 'border-[#ccc]', !mineStep && 'opacity-60')}>{ok ? '✓' : ''}</button>
                   <span className="flex-1 text-sm"><span className={ok ? 'line-through text-muted' : ''}>{s.t}</span><span className="block text-xs text-muted">{s.note}</span></span>
-                  <span className="pill text-white text-[10px]" style={{ background: OWNER_COLOR[s.owner] }}>{s.owner}</span>
+                  <span className="pill text-white text-[0.625rem]" style={{ background: OWNER_COLOR[s.owner] }}>{s.owner}</span>
                 </div>
               ); })}
               <span className="text-xs text-muted">{done.size === steps.length ? 'All done. Welcome aboard.' : 'Tick these off as you bring them in. HR sees the same list.'}</span>

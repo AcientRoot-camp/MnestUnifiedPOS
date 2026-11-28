@@ -67,8 +67,8 @@ export default function HirePurchase() {
       <header className="flex items-start justify-between gap-4 flex-wrap">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="m-0 text-[30px] font-medium tracking-tightest">Hire purchase</h1>
-            <button onClick={() => setIntro(true)} className="text-[13px] px-3 py-1.5 rounded-full border border-brand text-brand inline-flex items-center gap-1.5">ⓘ What is hire purchase?</button>
+            <h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Hire purchase</h1>
+            <button onClick={() => setIntro(true)} className="text-[0.8125rem] px-3 py-1.5 rounded-full border border-brand text-brand inline-flex items-center gap-1.5">ⓘ What is hire purchase?</button>
           </div>
           <p className="m-0 text-sm text-muted">Buy now on credit, pay in instalments · the item belongs to the shop until the last instalment · {scopeLine}</p>
         </div>
@@ -78,8 +78,8 @@ export default function HirePurchase() {
       <section aria-label="Key figures" className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         {kpis.map((k) => (
           <div key={k.l} className={cx('rounded-3xl p-[22px] flex flex-col gap-2 shadow-card', k.red ? 'bg-danger text-white' : 'bg-white')}>
-            <span className={cx('text-[13px]', k.red ? 'text-white' : 'text-muted')}>{k.l}</span>
-            <span className="text-[26px] leading-tight font-medium tracking-tightest">{k.v}</span>
+            <span className={cx('text-[0.8125rem]', k.red ? 'text-white' : 'text-muted')}>{k.l}</span>
+            <span className="text-[1.625rem] leading-tight font-medium tracking-tightest">{k.v}</span>
             <span className={cx('text-xs', k.red ? 'text-white' : 'text-sub')}>{k.n}</span>
           </div>
         ))}
@@ -91,7 +91,7 @@ export default function HirePurchase() {
             <h2 id="ag-h" className="m-0 text-lg font-semibold">Agreements</h2>
             <div className="flex gap-1.5 flex-wrap">
               {FILTERS.map(([k, l]) => (
-                <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)} className={cx('text-[13px] px-3 py-1.5 rounded-full border', filter === k ? 'bg-black text-white border-black' : 'border-line')}>{l}</button>
+                <button key={k} aria-pressed={filter === k} onClick={() => setFilter(k)} className={cx('text-[0.8125rem] px-3 py-1.5 rounded-full border', filter === k ? 'bg-black text-white border-black' : 'border-line')}>{l}</button>
               ))}
             </div>
             {shown.length === 0 && <span className="text-sm text-muted">No agreements here.</span>}
@@ -130,8 +130,8 @@ export default function HirePurchase() {
       {modal === 'pay' && cur && (
         <Modal title={`Record instalment ${cur.paid + 1} · due ${dueOf(cur.a.startY, cur.a.startM, cur.paid + 1)}`} onClose={() => setModal('')}>
           <div className="grid sm:grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1 text-[13px] font-semibold">Amount (GHS)<input readOnly value={(cur.inst + (cur.overdue ? cur.fee / Math.max(1, cur.missed) : 0)).toFixed(2)} className="field bg-canvas" /></label>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold">Reference<input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="MoMo or bank reference" className="field" /></label>
+            <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Amount (GHS)<input readOnly value={(cur.inst + (cur.overdue ? cur.fee / Math.max(1, cur.missed) : 0)).toFixed(2)} className="field bg-canvas" /></label>
+            <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Reference<input value={payRef} onChange={(e) => setPayRef(e.target.value)} placeholder="MoMo or bank reference" className="field" /></label>
           </div>
           <div className="flex gap-2 flex-wrap">{['Cash', 'MoMo', 'Bank transfer', 'Card'].map((m) => <button key={m} aria-pressed={method === m} onClick={() => setMethod(m)} className={cx('text-sm px-4 py-2 rounded-full border', method === m ? 'bg-black text-white border-black' : 'border-line')}>{m}</button>)}</div>
           {cur.overdue && cur.fee > 0 && <span className="text-xs text-danger">Includes late fee of {ghs(cur.fee / Math.max(1, cur.missed))} (charged after the 7-day grace period).</span>}
@@ -208,13 +208,13 @@ function Detail({ c, S, up, openModal, setDoc, setToast }: { c: HPAg; S: HPState
       <div className="flex justify-between gap-3 flex-wrap">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs text-muted">{c.a.id} · {c.branch} branch · started {dueOf(c.a.startY, c.a.startM, 0)}</span>
-          <h2 id="hp-cur" className="m-0 text-[22px] font-semibold">{c.a.customer}</h2>
-          <span className="text-[13px] text-sub">{c.a.item} · {c.a.phone} · guarantor {c.a.guarantor}</span>
+          <h2 id="hp-cur" className="m-0 text-[1.375rem] font-semibold">{c.a.customer}</h2>
+          <span className="text-[0.8125rem] text-sub">{c.a.item} · {c.a.phone} · guarantor {c.a.guarantor}</span>
         </div>
         <span className={cx('pill h-fit text-sm px-3', STATUS_CLS[c.status])}>{c.status}</span>
       </div>
       <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
-        {figures.map(([l, v, red]) => <div key={l} className="rounded-2xl bg-canvas p-3 flex flex-col gap-0.5"><span className="text-xs text-muted">{l}</span><b className={cx('text-[15px]', red && 'text-danger')}>{v}</b></div>)}
+        {figures.map(([l, v, red]) => <div key={l} className="rounded-2xl bg-canvas p-3 flex flex-col gap-0.5"><span className="text-xs text-muted">{l}</span><b className={cx('text-[0.9375rem]', red && 'text-danger')}>{v}</b></div>)}
       </div>
       {c.overdue && <div className="text-sm rounded-2xl bg-red-50 border border-red-200 text-red-900 px-4 py-3">{c.missed} {c.missed === 1 ? 'instalment' : 'instalments'} overdue by {c.a.overdueDays} days · {ghs(c.inst * c.missed)} plus late fees {ghs(c.fee)}. Guarantor {c.a.guarantor} has been notified.{isDefault ? ' The agreement is in default.' : ''}</div>}
       {c.done && <div className="text-sm rounded-2xl bg-green-50 border border-green-200 text-green-900 px-4 py-3">All instalments paid. Ownership passed to {c.a.customer}. Certificate of completion issued.</div>}
@@ -239,7 +239,7 @@ function Detail({ c, S, up, openModal, setDoc, setToast }: { c: HPAg; S: HPState
       )}
 
       <section className={cx('rounded-2xl border p-4 flex flex-col gap-2', hand.handed ? 'border-ok bg-[#f3fbf4]' : 'border-[#d9d9d9] bg-[#f6f7f8]')}>
-        <div className="flex justify-between flex-wrap gap-2"><h3 className="m-0 text-[15px] font-semibold">Signing & handover checklist · {doneN} of {steps.length} done</h3><span className="text-xs text-muted">{hand.handed ? 'Complete · the customer has the goods' : !hand.printed ? 'Next: print the agreement' : !hand.signed ? 'Next: signatures on the printed copy' : 'Next: hand over the item'}</span></div>
+        <div className="flex justify-between flex-wrap gap-2"><h3 className="m-0 text-[0.9375rem] font-semibold">Signing & handover checklist · {doneN} of {steps.length} done</h3><span className="text-xs text-muted">{hand.handed ? 'Complete · the customer has the goods' : !hand.printed ? 'Next: print the agreement' : !hand.signed ? 'Next: signatures on the printed copy' : 'Next: hand over the item'}</span></div>
         {steps.map((s, i) => (
           <div key={s.k} className="flex items-center gap-3">
             <span className={cx('w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center flex-none', s.done ? 'bg-ok' : 'bg-[#9e9e9e]')}>{s.done ? '✓' : i + 1}</span>
@@ -257,7 +257,7 @@ function Detail({ c, S, up, openModal, setDoc, setToast }: { c: HPAg; S: HPState
       </section>
 
       <div className="flex flex-col gap-2">
-        <div className="flex flex-col"><strong className="text-[15px]">Payments & receipts</strong><span className="text-xs text-muted">A receipt for every payment, including the deposit</span></div>
+        <div className="flex flex-col"><strong className="text-[0.9375rem]">Payments & receipts</strong><span className="text-xs text-muted">A receipt for every payment, including the deposit</span></div>
         {pays.map((p) => (
           <div key={p.no} className="flex items-center gap-3 p-3 rounded-2xl border border-line flex-wrap">
             <span className="flex-1 flex flex-col min-w-[180px]"><strong className="text-sm">{p.label}</strong><span className="text-xs text-muted">HPR-{c.a.id.replace('HP-', '')}-{String(p.no).padStart(2, '0')} · {p.sub}</span></span>
@@ -269,7 +269,7 @@ function Detail({ c, S, up, openModal, setDoc, setToast }: { c: HPAg; S: HPState
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm border-collapse min-w-[560px]">
-          <caption className="text-left font-semibold text-[15px] pb-2">Instalment schedule</caption>
+          <caption className="text-left font-semibold text-[0.9375rem] pb-2">Instalment schedule</caption>
           <thead><tr>{['No.', 'Due date', 'Amount', 'Paid on', 'Balance after', 'Status'].map((h) => <th key={h} scope="col" className="text-left text-xs font-semibold text-muted uppercase tracking-wide px-3 py-2 border-b border-line">{h}</th>)}</tr></thead>
           <tbody>
             {rows.map((r) => (

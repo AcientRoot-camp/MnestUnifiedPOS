@@ -7,6 +7,9 @@ import { cx } from '../lib/format';
 /** Brand colours, matched to the MNest "m" mark used as the favicon (public/favicon.svg). */
 export const BRAND_NAVY = '#012149';
 export const BRAND_TEAL = '#01807B';
+/** The teal for the word "UnifiedPOS" when set as text: a touch deeper than the logo teal so even the small 11 px
+ *  wordmark reaches 4.5:1 on the light grey page (5.5:1; the logo teal is 4.35:1). */
+export const BRAND_TEAL_TEXT = '#006E69';
 
 /**
  * The "MNest UnifiedPOS" product name as text: "MNest" in navy, "UnifiedPOS" in teal, on every screen.
@@ -24,7 +27,7 @@ export function Wordmark({ dark, className, logo }: { dark?: boolean; className?
       {logo
         ? <img src="/assets/mnest-wordmark.png?v=2" alt="MNest" className="inline-block w-auto" style={{ height: '0.82em' }} />
         : <span style={{ color: BRAND_NAVY }}>MNest</span>}{logo ? null : ' '}
-      <span style={{ color: BRAND_TEAL }}>UnifiedPOS</span>
+      <span style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
     </span>
   );
   return dark ? <span className="inline-flex px-3 py-1 rounded-full bg-white">{name}</span> : name;
@@ -49,7 +52,7 @@ export function LogoMark({ size = 36, className, teal }: { size?: number; classN
  *         navy → the sign-in look, which swaps the cart artwork to its teal version; textClass → wordmark font size;
  *         logoWord → the MNEST logo image instead of the word "MNest" (see Wordmark `logo`).
  */
-export default function Logo({ size = 88, dark, navy, textClass = 'text-[20px]', logoWord }: { size?: number; dark?: boolean; navy?: boolean; textClass?: string; logoWord?: boolean }) {
+export default function Logo({ size = 88, dark, navy, textClass = 'text-[1.25rem]', logoWord }: { size?: number; dark?: boolean; navy?: boolean; textClass?: string; logoWord?: boolean }) {
   return (
     <span role="img" aria-label="MNest UnifiedPOS" className="flex flex-col items-center gap-0.5">
       <LogoMark size={size} teal={navy} />

@@ -42,7 +42,7 @@ export default function Payments() {
         <div className="flex items-center gap-3 flex-wrap"><span className="text-sm font-semibold">Send MoMo prompts through</span><Pills opts={[['Hubtel', 'Hubtel'], ['Paystack', 'Paystack']]} value={S.primary} onChange={(v) => setS({ ...S, primary: v })} /></div>
         <div className="flex items-center justify-between gap-3"><span className="text-sm"><b>Automatic fallback</b><br /><span className="text-xs text-muted">{S.fallback ? `If ${S.primary} times out, the prompt is re-sent through ${other} straight away.` : 'Off · a failed prompt must be re-sent by the cashier.'}</span></span><Switch on={S.fallback} onChange={() => setS({ ...S, fallback: !S.fallback })} label="Automatic fallback" /></div>
         <div className="flex items-center justify-between gap-3"><span className="text-sm"><b>Pass gateway fees to customers</b><br /><span className="text-xs text-muted">Shown as a separate line at checkout where allowed</span></span><Switch on={S.passFees} onChange={() => setS({ ...S, passFees: !S.passFees })} label="Pass gateway fees to customers" /></div>
-        <span className="text-[13px] font-semibold">Prompt success today, by network</span>
+        <span className="text-[0.8125rem] font-semibold">Prompt success today, by network</span>
         <T head={['Network', 'Approved', 'Timed out', 'Avg confirm']} rows={[['MTN', '142', '2', '14 s'], ['Telecel', '31', '0', '18 s'], ['AirtelTigo', '12', '0', '21 s']]} />
       </Card>
       <Card title="Payment methods">
@@ -52,7 +52,7 @@ export default function Payments() {
         <T head={['Paid out', 'Gateway', 'Gross', 'Fees', 'Net to bank', 'Orders', 'Status']} rows={ST.map((t) => [t[0], t[1], ghs(t[2]), ghs(t[2] * 0.0195), ghs(t[2] * 0.9805), String(t[3]), t[4] === 'Matched' || S.reviewed ? <span key="s" className="pill bg-canvas">Matched</span> : <button key="s" onClick={() => { setS({ ...S, reviewed: true }); setMsg('Paystack order W-2298 matched to its refund · settlement reconciled'); }} className="pill bg-black text-white">{t[4]} →</button>])} />
       </Card>
       <div className="grid gap-3 md:grid-cols-2">
-        {[['Card data never stored', 'Hosted payment fields and tokens keep MNest UnifiedPOS outside most PCI DSS scope.'], ['Signed webhooks', 'Every callback is signature-checked and de-duplicated, so no order is paid twice.'], ['Refunds to source', 'Refunds go back to the card or MoMo wallet through the same gateway.'], ['Fraud checks', 'Velocity limits and 3-D Secure on cards; repeated failed MoMo prompts are flagged.']].map(([t, b]) => <div key={t} className="card p-4"><b className="text-sm">{t}</b><p className="m-0 text-[13px] text-muted">{b}</p></div>)}
+        {[['Card data never stored', 'Hosted payment fields and tokens keep MNest UnifiedPOS outside most PCI DSS scope.'], ['Signed webhooks', 'Every callback is signature-checked and de-duplicated, so no order is paid twice.'], ['Refunds to source', 'Refunds go back to the card or MoMo wallet through the same gateway.'], ['Fraud checks', 'Velocity limits and 3-D Secure on cards; repeated failed MoMo prompts are flagged.']].map(([t, b]) => <div key={t} className="card p-4"><b className="text-sm">{t}</b><p className="m-0 text-[0.8125rem] text-muted">{b}</p></div>)}
       </div>
     </>
   );

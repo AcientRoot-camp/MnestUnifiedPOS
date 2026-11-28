@@ -14,7 +14,7 @@ export function PageHeader({ title, sub, icon, actions }: { title: string; sub?:
           </span>
         )}
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-[30px] font-medium tracking-tightest leading-tight">{title}</h1>
+          <h1 className="m-0 text-[1.875rem] font-medium tracking-tightest leading-tight">{title}</h1>
           {sub && <p className="m-0 text-sm text-muted">{sub}</p>}
         </div>
       </div>
@@ -26,8 +26,8 @@ export function PageHeader({ title, sub, icon, actions }: { title: string; sub?:
 export function Kpi({ label, value, note, to, tone }: { label: string; value: string; note?: string; to?: string; tone?: 'up' | 'down' }) {
   const body = (
     <>
-      <span className="text-[13px] text-muted">{label}</span>
-      <span className="text-[26px] leading-tight font-medium tracking-tightest whitespace-nowrap">{value}</span>
+      <span className="text-[0.8125rem] text-muted">{label}</span>
+      <span className="text-[1.625rem] leading-tight font-medium tracking-tightest whitespace-nowrap">{value}</span>
       {note && <span className={cx('text-xs', tone === 'up' ? 'text-ok' : tone === 'down' ? 'text-danger' : 'text-sub')}>{note}</span>}
       {to && <span className="text-xs font-semibold text-brand mt-auto">Open history →</span>}
     </>

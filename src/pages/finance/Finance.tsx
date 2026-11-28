@@ -47,7 +47,7 @@ export default function Finance() {
   return (
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{title}{T !== 'overview' ? ` · ${TL[T]}` : ''}</h1><p className="m-0 text-sm text-muted max-w-2xl">{note}</p></div>
+        <div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{title}{T !== 'overview' ? ` · ${TL[T]}` : ''}</h1><p className="m-0 text-sm text-muted max-w-2xl">{note}</p></div>
         <span className="flex flex-col items-end text-xs"><span className="font-semibold">{me} · {PEOPLE[role].level}</span><span className="text-muted">As of {new Date().toTimeString().slice(0, 5)} today</span></span>
       </header>
       {/* Phones and tablets: the sections as a dropdown; computers: the pill row below. */}

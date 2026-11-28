@@ -20,10 +20,10 @@ export const B = { primary: cx(btn, 'bg-brand text-white'), dark: cx(btn, 'bg-bl
 export const inp = 'w-full h-10 px-4 rounded-full border border-line text-sm bg-white';
 export const ta = 'w-full p-3 rounded-2xl border border-line text-sm';
 export function F({ l, children, note }: { l: string; children: ReactNode; note?: string }) {
-  return <label className="flex flex-col gap-1 text-[13px] font-semibold min-w-0">{l}{children}{note && <span className="text-xs font-normal text-muted">{note}</span>}</label>;
+  return <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold min-w-0">{l}{children}{note && <span className="text-xs font-normal text-muted">{note}</span>}</label>;
 }
 const TONE: Record<string, string> = { ok: 'bg-green-100 text-ok', warn: 'bg-amber-100 text-[#a8492a]', bad: 'bg-red-100 text-danger', info: 'bg-brand-50 text-brand', mute: 'bg-canvas text-sub', dark: 'bg-black text-white' };
-export const Tag = ({ t, tone = 'mute' }: { t: ReactNode; tone?: keyof typeof TONE }) => <span className={cx('inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap', TONE[tone])}>{t}</span>;
+export const Tag = ({ t, tone = 'mute' }: { t: ReactNode; tone?: keyof typeof TONE }) => <span className={cx('inline-flex items-center text-[0.6875rem] font-bold px-2.5 py-1 rounded-full whitespace-nowrap', TONE[tone])}>{t}</span>;
 export function Sw({ on, onClick, label, sub }: { on: boolean; onClick: () => void; label: string; sub?: string }) {
   return (
     <button role="switch" aria-checked={on} onClick={onClick} className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-canvas text-left w-full">
@@ -33,7 +33,7 @@ export function Sw({ on, onClick, label, sub }: { on: boolean; onClick: () => vo
   );
 }
 export function Kpi({ l, v, n, tone }: { l: string; v: ReactNode; n?: string; tone?: 'ok' | 'warn' | 'bad' }) {
-  return <div className="bg-white rounded-3xl shadow-card p-4 flex flex-col gap-0.5 min-w-0"><span className="text-xs text-muted">{l}</span><strong className={cx('text-2xl font-semibold tracking-tight', tone === 'bad' ? 'text-danger' : tone === 'warn' ? 'text-[#b26a00]' : tone === 'ok' ? 'text-ok' : '')}>{v}</strong>{n && <span className="text-xs text-muted">{n}</span>}</div>;
+  return <div className="bg-white rounded-3xl shadow-card p-4 flex flex-col gap-0.5 min-w-0"><span className="text-xs text-muted">{l}</span><strong className={cx('text-2xl font-semibold tracking-tight', tone === 'bad' ? 'text-danger' : tone === 'warn' ? 'text-[#935700]' : tone === 'ok' ? 'text-ok' : '')}>{v}</strong>{n && <span className="text-xs text-muted">{n}</span>}</div>;
 }
 export function Chips<T extends string>({ opts, value, onChange, label }: { opts: [T, string][]; value: T; onChange: (v: T) => void; label?: string }) {
   return <div role="group" aria-label={label} className="flex gap-1.5 flex-wrap">{opts.map(([k, l]) => <button key={k} aria-pressed={value === k} onClick={() => onChange(k)} className={cx('text-xs px-3 py-1.5 rounded-full border whitespace-nowrap', value === k ? 'bg-black text-white border-black font-semibold' : 'border-line bg-white hover:border-black')}>{l}</button>)}</div>;

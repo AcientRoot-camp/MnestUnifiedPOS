@@ -34,8 +34,8 @@ function Card({ icon, title, text, accent, mode, name, busy, onInstall, onClose,
       <div className="flex gap-3.5 items-start">
         <img src={icon} alt="" className="w-14 h-14 rounded-2xl ring-1 ring-black/10 flex-none" />
         <div className="flex flex-col gap-1 min-w-0">
-          <strong className="text-[16px] leading-snug">{title}</strong>
-          <span className="text-[13.5px] leading-relaxed text-[#55524f]">{mode === 'prompt' ? text : <HowTo mode={mode} name={name} />}</span>
+          <strong className="text-[1rem] leading-snug">{title}</strong>
+          <span className="text-[0.84375rem] leading-relaxed text-[#55524f]">{mode === 'prompt' ? text : <HowTo mode={mode} name={name} />}</span>
         </div>
         <button onClick={onClose} aria-label="Close" className="-mr-1.5 -mt-1.5 w-8 h-8 rounded-full text-[#55524f] hover:bg-black/5 flex-none text-lg leading-none">×</button>
       </div>
@@ -204,8 +204,8 @@ export function LoginInstall() {
       <div className="flex gap-3 items-start">
         <img src="/icons/pos-192.png" alt="" className="w-12 h-12 rounded-2xl ring-1 ring-black/10 flex-none" />
         <div className="flex flex-col gap-1 min-w-0 flex-1">
-          <strong className="text-[15px] leading-snug">Install MNest UnifiedPOS</strong>
-          <span className="text-[13px] leading-relaxed text-[#55524f]">Open the POS straight from your home screen or desktop, full screen.</span>
+          <strong className="text-[0.9375rem] leading-snug">Install MNest UnifiedPOS</strong>
+          <span className="text-[0.8125rem] leading-relaxed text-[#55524f]">Open the POS straight from your home screen or desktop, full screen.</span>
         </div>
         <button type="button" onClick={close} aria-label="Close" className="-mr-1 -mt-1 w-8 h-8 rounded-full text-[#55524f] hover:bg-black/5 flex-none text-lg leading-none">×</button>
       </div>
@@ -217,16 +217,16 @@ export function LoginInstall() {
       )}
       {ask && !ask.ok && (
         <form onSubmit={(e) => { e.preventDefault(); void confirm(); }} className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold">Confirm you are a company user</span>
+          <span className="text-[0.8125rem] font-semibold">Confirm you are a company user</span>
           <input autoFocus value={ask.user} onChange={(e) => setAsk({ ...ask, user: e.target.value, err: '' })} aria-label="Username to install" placeholder="Username" autoCapitalize="none" autoComplete="off" className={field} />
           <input type="password" inputMode="numeric" maxLength={6} value={ask.pin} onChange={(e) => setAsk({ ...ask, pin: e.target.value.replace(/\D/g, ''), err: '' })} aria-label="6-digit passcode to install" placeholder="6-digit passcode" autoComplete="off" className={field} />
-          {ask.err && <span role="alert" className="text-[13px] text-[#c62828]">{ask.err}</span>}
+          {ask.err && <span role="alert" className="text-[0.8125rem] text-[#c62828]">{ask.err}</span>}
           <div className="flex gap-2 justify-end"><button type="button" onClick={() => setAsk(null)} className="h-10 px-4 rounded-full text-sm font-semibold border border-black/15">Back</button><button type="submit" className="h-10 px-5 rounded-full text-sm font-semibold text-white" style={{ background: '#0b5c5c' }}>Confirm and install</button></div>
         </form>
       )}
       {/* After the passcode, on browsers with no install button: what to do by hand. */}
       {ask?.ok && (
-        <span role="status" className="text-[13px] leading-relaxed">{mode === 'ios' || mode === 'mac-safari' ? <HowTo mode={mode} name="MNest UnifiedPOS" />
+        <span role="status" className="text-[0.8125rem] leading-relaxed">{mode === 'ios' || mode === 'mac-safari' ? <HowTo mode={mode} name="MNest UnifiedPOS" />
           : <>In Chrome or Edge, use the <b>Install</b> icon in the address bar, or the <b>⋮</b> menu › <b>Install app</b>. If it is already installed, open it from your apps. Some browsers cannot install apps.</>}</span>
       )}
     </section>

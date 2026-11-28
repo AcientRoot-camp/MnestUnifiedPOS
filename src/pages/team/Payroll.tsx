@@ -74,7 +74,7 @@ export function MyPayslips({ e }: { e: Emp }) {
       <div className="flex gap-1.5 flex-wrap">{years.map((y) => <button key={y} onClick={() => setYr(y)} aria-pressed={yr === y} className={cx('h-9 px-3.5 rounded-full text-sm border', yr === y ? 'bg-black text-white border-black' : 'border-line')}>{y}</button>)}</div>
       <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">{MON.map((x, i) => { const k = monthKey(Number(yr), i); const s = slips[k]?.[e.name]; return (
         <button key={x} disabled={!s} onClick={() => setKey(k)} aria-pressed={key === k} title={s ? `${MONTHS[i]} payslip · take-home ${cedi(s.pay.net)}` : 'Not sent yet · the Admin pushes each payslip after the pay run'}
-          className={cx('py-2 rounded-xl text-sm font-semibold border flex flex-col items-center', key === k ? 'bg-black text-white border-black' : s ? 'bg-green-50 text-green-800 border-green-200 hover:bg-green-100' : 'border-line text-[#c4c4c4] bg-[#f7f7f7] cursor-not-allowed')}>{x}{s ? <span className="text-[10px] font-normal">{cedi(s.pay.net)}</span> : null}</button>
+          className={cx('py-2 rounded-xl text-sm font-semibold border flex flex-col items-center', key === k ? 'bg-black text-white border-black' : s ? 'bg-green-50 text-green-800 border-green-200 hover:bg-green-100' : 'border-line text-[#c4c4c4] bg-[#f7f7f7] cursor-not-allowed')}>{x}{s ? <span className="text-[0.625rem] font-normal">{cedi(s.pay.net)}</span> : null}</button>
       ); })}</div>
       <span className="text-xs text-muted">{sentKeys.length ? 'Green months have a payslip from the Admin. Grey months open once the Admin pushes that payslip.' : 'No payslip sent yet. HR sends it when the pay run is done.'}</span>
       {open && (
@@ -130,7 +130,7 @@ export default function Payroll() {
     const r = rows.find((x) => x.e.name === meE?.name);
     return (
       <>
-        <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">My payslip</h1><p className="m-0 text-sm text-muted">Your own payslip. The full pay run is kept by the Admin, who is HR for this company.</p></header>
+        <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">My payslip</h1><p className="m-0 text-sm text-muted">Your own payslip. The full pay run is kept by the Admin, who is HR for this company.</p></header>
         {!meE || !r ? <div className="card p-5 text-sm">Your record is kept by HR</div> : <>
           <AccountHolder e={meE} no={snapOf(r, key).no} method={defaultMethod(meE)} meta={r.m} left={snapOf(r, key).leaveLeft} />
           <MyPayslips e={meE} />
@@ -172,18 +172,18 @@ export default function Payroll() {
   return (
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Payroll · {label}</h1><p className="m-0 text-sm text-muted">Monthly pay run across every branch · hours come from the QR time clock, commission from till sales, leave from People & HR</p></div>
+        <div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Payroll · {label}</h1><p className="m-0 text-sm text-muted">Monthly pay run across every branch · hours come from the QR time clock, commission from till sales, leave from People & HR</p></div>
       </header>
       <Msg text={msg} onClose={() => setMsg('')} />
       <section className="card p-5 flex flex-col gap-3">
-        <div className="flex gap-1.5 flex-wrap">{STEPS.map((s, i) => <span key={s} className={cx('text-[13px] px-3.5 py-2 rounded-full border', i <= step ? 'bg-black text-white border-black' : 'bg-white border-line text-sub')}>{s}</span>)}</div>
+        <div className="flex gap-1.5 flex-wrap">{STEPS.map((s, i) => <span key={s} className={cx('text-[0.8125rem] px-3.5 py-2 rounded-full border', i <= step ? 'bg-black text-white border-black' : 'bg-white border-line text-sub')}>{s}</span>)}</div>
         <div className="flex gap-3 items-center flex-wrap"><button onClick={advance} disabled={step >= 3} className="btn-primary disabled:opacity-60">{BTN[step]}</button><span className="text-sm text-muted">{NOTE[step]}</span></div>
       </section>
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">{([['Gross pay', cedi(tot.gross), `${staff.length} employees · ${brs} branches`], ['Net pay to staff', cedi(tot.net), `${momo} by MoMo · ${staff.length - momo} by bank`], ['PAYE to GRA', cedi(tot.tax), 'Due by the 15th of next month'], ['SSNIT (employee + employer)', cedi(tot.ssnit), `18.5% of ${cedi(basic)} basic`]] as [string, string, string][]).map(([k, v, s]) => <div key={k} className="card p-4 flex flex-col gap-0.5"><span className="text-xs text-muted">{k}</span><b className="text-lg">{v}</b><span className="text-xs text-muted">{s}</span></div>)}</div>
       <section className="card p-5 flex flex-col gap-3">
         <h2 className="m-0 text-lg font-semibold">Pay period</h2>
         <div className="flex gap-1.5">{years.map((y) => <button key={y} onClick={() => setYr(y)} aria-pressed={yr === y} className={cx('h-9 px-3.5 rounded-full text-sm border', yr === y ? 'bg-black text-white border-black' : 'border-line')}>{y}</button>)}</div>
-        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">{MON.map((x, i) => { const k = monthKey(yr, i); const n = Object.keys(slips[k] || {}).length; const fut = yr > now.getFullYear() || (yr === now.getFullYear() && i > now.getMonth()); return <button key={x} onClick={() => setM(i)} aria-pressed={m === i} className={cx('py-2 rounded-xl text-sm font-semibold border flex flex-col items-center', m === i ? 'bg-black text-white border-black' : n ? 'bg-green-100 text-green-800 border-green-200' : fut ? 'border-line text-[#bbb]' : 'border-line hover:bg-canvas')}>{x}{n ? <span className="text-[10px] font-normal">{n} sent</span> : null}</button>; })}</div>
+        <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-2">{MON.map((x, i) => { const k = monthKey(yr, i); const n = Object.keys(slips[k] || {}).length; const fut = yr > now.getFullYear() || (yr === now.getFullYear() && i > now.getMonth()); return <button key={x} onClick={() => setM(i)} aria-pressed={m === i} className={cx('py-2 rounded-xl text-sm font-semibold border flex flex-col items-center', m === i ? 'bg-black text-white border-black' : n ? 'bg-green-100 text-green-800 border-green-200' : fut ? 'border-line text-[#bbb]' : 'border-line hover:bg-canvas')}>{x}{n ? <span className="text-[0.625rem] font-normal">{n} sent</span> : null}</button>; })}</div>
         <span className="text-xs text-muted">{future ? `${label} has not happened yet — sending now records it in advance.` : `Pay run for ${label}. Pick another month to send or re-send its payslips.`}</span>
       </section>
       <div className="grid gap-6 2xl:grid-cols-[1fr_460px] items-start">

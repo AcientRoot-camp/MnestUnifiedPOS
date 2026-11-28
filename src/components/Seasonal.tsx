@@ -77,10 +77,10 @@ export function SeasonCelebration({ where, biz }: { where: 'store' | 'pos'; biz:
         <img src={t.img} alt={t.alt} className="block w-full aspect-[16/9] object-cover" />
         <button onClick={close} aria-label="Close" className="absolute right-3 top-3 w-9 h-9 rounded-full bg-black/40 text-white text-xl leading-none hover:bg-black/60">×</button>
         <div className="p-6 flex flex-col gap-3 text-center">
-          <h2 id="season-h" className="m-0 text-[26px] font-semibold tracking-tight text-[#1a1240]">{t.title}</h2>
-          <p className="m-0 text-[15px] leading-relaxed text-sub">{where === 'store' ? t.store(biz) : t.pos(biz)}</p>
+          <h2 id="season-h" className="m-0 text-[1.625rem] font-semibold tracking-tight text-[#1a1240]">{t.title}</h2>
+          <p className="m-0 text-[0.9375rem] leading-relaxed text-sub">{where === 'store' ? t.store(biz) : t.pos(biz)}</p>
           <button onClick={close} className="self-center h-12 px-7 rounded-full text-white font-semibold" style={{ background: s.day === 'christmas' ? '#c8102e' : '#1a1240' }}>{where === 'store' ? t.store_btn : t.pos_btn}</button>
-          {seasonPreviewing() && <span className="text-[11px] text-muted">Preview of {s.key} · add ?season=off to the address to end the preview</span>}
+          {seasonPreviewing() && <span className="text-[0.6875rem] text-muted">Preview of {s.key} · add ?season=off to the address to end the preview</span>}
         </div>
       </section>
     </div>

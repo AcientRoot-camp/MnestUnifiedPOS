@@ -58,7 +58,7 @@ export default function People({ d, staff, codes, sel, setSel, onBadge, say }: {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{list.map((e) => { const od = onDuty(e.name); return (
         <button key={e.id} onClick={() => setSel(e.id)} className="rounded-2xl border border-line p-3.5 flex items-center gap-3 text-left hover:bg-canvas">
           <Avatar e={e} hr={d.hr} s={44} />
-          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{e.name}</b><span className="text-xs text-muted block truncate">{e.title} · {brTxt(e.br)}</span>{od && <span className="text-[11px] text-ok">On duty since {od.inAt}</span>}</span>
+          <span className="flex-1 min-w-0"><b className="text-sm block truncate">{e.name}</b><span className="text-xs text-muted block truncate">{e.title} · {brTxt(e.br)}</span>{od && <span className="text-[0.6875rem] text-ok">On duty since {od.inAt}</span>}</span>
           <StateChip st={e.status} />
         </button>
       ); })}</div>
@@ -105,7 +105,7 @@ function Profile({ d, e, code, close, onBadge, say }: { d: HrData; e: Emp; code:
         <Stat k="Late arrivals" v={late} s="After 08:15" />
       </div>
       <dl className="m-0 grid gap-3 grid-cols-2 lg:grid-cols-4">{facts.map(([k, v]) => <div key={k} className="min-w-0"><dt className="text-xs text-muted">{k}</dt><dd className="m-0 text-sm font-semibold break-words">{v}</dd></div>)}</dl>
-      <div className="flex flex-col gap-2"><b className="text-sm">This week at work</b><div className="grid grid-cols-7 gap-1.5">{week.map((w) => <div key={w.dn} className={cx('rounded-xl p-2 text-center', w.h || w.on ? 'bg-brand-50' : 'bg-canvas')}><span className="text-[11px] text-muted block">{w.dn}</span><b className="text-xs">{w.on ? 'in' : w.h ? `${w.h} h` : '—'}</b></div>)}</div></div>
+      <div className="flex flex-col gap-2"><b className="text-sm">This week at work</b><div className="grid grid-cols-7 gap-1.5">{week.map((w) => <div key={w.dn} className={cx('rounded-xl p-2 text-center', w.h || w.on ? 'bg-brand-50' : 'bg-canvas')}><span className="text-[0.6875rem] text-muted block">{w.dn}</span><b className="text-xs">{w.on ? 'in' : w.h ? `${w.h} h` : '—'}</b></div>)}</div></div>
       <div className="flex flex-col gap-1.5"><b className="text-sm">Documents</b>{d.types.map((t) => { const [lbl, col] = docState(d.docs[e.name]?.[t.id], t.required); return <div key={t.id} className="flex justify-between gap-2 text-sm"><span>{t.name}</span><span style={{ color: col }} className="font-semibold text-xs">{lbl}</span></div>; })}</div>
       <div className="flex gap-2 flex-wrap">
         <button onClick={() => onBadge(e.name)} className="btn-dark">Work badge &amp; QR</button>

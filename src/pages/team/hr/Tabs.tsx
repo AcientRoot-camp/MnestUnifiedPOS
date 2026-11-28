@@ -44,7 +44,7 @@ export function Onboarding({ d, staff }: { d: HrData; staff: Emp[] }) {
             <li key={s.k} className="flex items-start gap-3 py-2.5 border-b border-line last:border-0">
               <button onClick={() => tick(s.k)} role="checkbox" aria-checked={ok} aria-label={s.t} className={cx('w-6 h-6 rounded-lg border-2 flex-none flex items-center justify-center text-xs mt-0.5', ok ? 'bg-brand border-brand text-white' : 'border-[#ccc]')}>{ok ? '✓' : ''}</button>
               <span className="flex-1 min-w-0"><span className={cx('text-sm font-semibold', ok && 'line-through text-muted')}>{i + 1}. {s.t}</span><span className="block text-xs text-muted">{s.note}{ok && when ? ` · done ${when}` : ok && s.doc ? ' · document on file' : ''}</span></span>
-              <span className="pill text-white text-[11px]" style={{ background: OWNER_COLOR[s.owner] }}>{s.owner}</span>
+              <span className="pill text-white text-[0.6875rem]" style={{ background: OWNER_COLOR[s.owner] }}>{s.owner}</span>
             </li>
           ); })}</ol>
         </section>
@@ -81,7 +81,7 @@ export function Leave({ d, staff, me, say }: { d: HrData; staff: Emp[]; me: stri
           <div key={l.id} className="rounded-2xl border border-line p-3.5 flex flex-col gap-1.5">
             <div className="flex justify-between gap-2"><b className="text-sm">{l.who} · {l.kind}</b><span className={cx('pill', cls)}>{lbl}</span></div>
             <span className="text-xs text-muted">{l.from} to {l.to} · {l.days} day{l.days === 1 ? '' : 's'} · {l.note || '—'}</span>
-            {c && <span className="text-xs text-[#b26a00]">⚠ {c} at the same branch is off then too</span>}
+            {c && <span className="text-xs text-[#935700]">⚠ {c} at the same branch is off then too</span>}
             {l.hrNote && <span className="text-xs">HR: {l.hrNote}{l.decided ? ` · ${l.decided}` : ''}</span>}
             {l.status === 'pending' && <button onClick={() => setDec({ id: l.id, mode: 'approve', note: '' })} className="btn-dark w-fit min-h-9 text-xs">Decide</button>}
           </div>
@@ -91,7 +91,7 @@ export function Leave({ d, staff, me, say }: { d: HrData; staff: Emp[]; me: stri
         {r && dec && (
           <section className="card p-5 flex flex-col gap-3">
             <b>{r.who} · {r.kind} · {r.days} days</b><span className="text-xs text-muted">{r.from} to {r.to} · {r.note}</span>
-            {clash && <span className="text-xs text-[#b26a00]">⚠ {clash} at the same branch is off then too</span>}
+            {clash && <span className="text-xs text-[#935700]">⚠ {clash} at the same branch is off then too</span>}
             <div className="flex gap-1 p-1 rounded-full bg-canvas w-fit">{(['approve', 'decline'] as const).map((m) => <button key={m} onClick={() => setDec({ ...dec, mode: m, note: '' })} aria-pressed={dec.mode === m} className={cx('h-9 px-4 rounded-full text-sm font-semibold', dec.mode === m ? (m === 'approve' ? 'bg-green-700 text-white' : 'bg-danger text-white') : '')}>{m === 'approve' ? 'Approve' : 'Decline'}</button>)}</div>
             <div className="flex flex-wrap gap-1.5">{(dec.mode === 'approve' ? ['Approved. Enjoy the break.', 'Approved. Hand over to your supervisor before you go.', 'Approved, cover arranged at the branch.'] : [clash ? `${clash} is already off then, so the branch would be short` : 'The branch would be short of cover on those days', 'Too close to the date — give two weeks’ notice', 'Stocktake week, please pick other dates', 'Not enough leave days left this year']).map((t) => <button key={t} onClick={() => setDec({ ...dec, note: t })} className="text-xs px-3 py-1.5 rounded-full border border-line hover:bg-canvas text-left">{t}</button>)}</div>
             <textarea rows={2} value={dec.note} onChange={(e) => setDec({ ...dec, note: e.target.value })} placeholder={dec.mode === 'approve' ? 'Note (optional)' : 'Reason'} className="p-3 rounded-2xl border border-line text-sm" />
@@ -120,7 +120,7 @@ export function Performance({ d, staff }: { d: HrData; staff: Emp[] }) {
       <Card title="Performance" sub="Ratings are worked out from till sales, attendance and reviews, so the numbers come from the system rather than memory.">
         <div className="overflow-x-auto"><table className="w-full text-sm min-w-[720px]"><thead><tr>{['Employee', 'Role', 'Sales', 'Attendance', 'Punctuality', 'Score', 'Last review'].map((h) => <th key={h} className="text-left text-xs text-muted font-semibold px-2 py-2 border-b border-line">{h}</th>)}</tr></thead>
           <tbody>{rows.map((r) => <tr key={r.e.id} className="border-b border-line"><td className="px-2 py-2 font-semibold">{r.e.name}</td><td className="px-2 py-2">{r.e.level}</td><td className="px-2 py-2 whitespace-nowrap">GHS {r.sold.toLocaleString('en-GB', { maximumFractionDigits: 0 })}</td><td className="px-2 py-2">{r.days} days in 30</td><td className="px-2 py-2">{r.late ? `${r.late} late` : 'On time'}</td>
-            <td className="px-2 py-2"><span className="flex items-center gap-2"><span className="w-24 h-2 rounded-full bg-canvas overflow-hidden"><span className="block h-full" style={{ width: `${r.score}%`, background: r.score >= 70 ? '#1f7a2a' : r.score >= 45 ? '#b26a00' : '#c62828' }} /></span><b>{r.score}</b></span></td>
+            <td className="px-2 py-2"><span className="flex items-center gap-2"><span className="w-24 h-2 rounded-full bg-canvas overflow-hidden"><span className="block h-full" style={{ width: `${r.score}%`, background: r.score >= 70 ? '#1f7a2a' : r.score >= 45 ? '#935700' : '#c62828' }} /></span><b>{r.score}</b></span></td>
             <td className="px-2 py-2 text-xs">{r.last ? `${'★'.repeat(r.last.stars)} · ${r.last.at}` : '—'}</td></tr>)}</tbody></table></div>
       </Card>
       <Card title="Recent reviews">{d.reviews.length ? d.reviews.slice(0, 8).map((r) => <div key={r.id} className="rounded-2xl bg-canvas p-3 flex flex-col gap-0.5"><b className="text-sm">{r.name} <span className="text-[#f2b705]">{'★'.repeat(r.stars)}</span></b><span className="text-sm">{r.note}</span><span className="text-xs text-muted">{r.by} · {r.at}</span></div>) : <span className="text-sm text-muted">No reviews written yet. Open someone in People and tap "Add a review".</span>}</Card>
@@ -169,9 +169,9 @@ export function Documents({ d, staff, say }: { d: HrData; staff: Emp[]; say: (m:
         {byBr.map((b) => <div key={b} className="flex flex-col gap-2"><b className="text-xs text-muted uppercase tracking-wider">{brTxt(b)}</b>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{staff.filter((x) => x.br === b && x.status !== 'Left').map((x) => { const req = d.types.filter((t) => t.required); const onFile = req.filter((t) => d.docs[x.name]?.[t.id]?.state === 'filed').length; const pct = Math.round((onFile / Math.max(1, req.length)) * 100); const iss = issues(x); return (
             <div key={x.id} className="rounded-2xl border border-line p-3.5 flex flex-col gap-2">
-              <div className="flex items-center gap-3"><div className="w-12 h-12 rounded-full flex items-center justify-center flex-none" style={{ background: `conic-gradient(${pct === 100 ? '#1f7a2a' : '#0b5c5c'} ${pct * 3.6}deg, #eee 0)` }}><span className="w-9 h-9 rounded-full bg-white text-[11px] font-bold flex items-center justify-center">{pct}%</span></div><div className="min-w-0"><b className="text-sm block truncate">{x.name}</b><span className="text-xs text-muted">{onFile} of {req.length} required on file</span></div></div>
-              <span className={cx('text-xs font-semibold', iss.length ? 'text-[#b26a00]' : 'text-ok')}>{iss.length ? `${iss.length} documents need attention` : 'File complete'}</span>
-              <div className="flex flex-wrap gap-1">{iss.slice(0, 3).map((t) => { const [lbl, col] = docState(d.docs[x.name]?.[t.id], t.required); return <span key={t.id} className="text-[11px] px-2 py-0.5 rounded-full border" style={{ color: col, borderColor: col }}>{t.name}: {lbl}</span>; })}</div>
+              <div className="flex items-center gap-3"><div className="w-12 h-12 rounded-full flex items-center justify-center flex-none" style={{ background: `conic-gradient(${pct === 100 ? '#1f7a2a' : '#0b5c5c'} ${pct * 3.6}deg, #eee 0)` }}><span className="w-9 h-9 rounded-full bg-white text-[0.6875rem] font-bold flex items-center justify-center">{pct}%</span></div><div className="min-w-0"><b className="text-sm block truncate">{x.name}</b><span className="text-xs text-muted">{onFile} of {req.length} required on file</span></div></div>
+              <span className={cx('text-xs font-semibold', iss.length ? 'text-[#935700]' : 'text-ok')}>{iss.length ? `${iss.length} documents need attention` : 'File complete'}</span>
+              <div className="flex flex-wrap gap-1">{iss.slice(0, 3).map((t) => { const [lbl, col] = docState(d.docs[x.name]?.[t.id], t.required); return <span key={t.id} className="text-[0.6875rem] px-2 py-0.5 rounded-full border" style={{ color: col, borderColor: col }}>{t.name}: {lbl}</span>; })}</div>
               <button onClick={() => setOpen(x.name)} className="btn-ghost min-h-9 text-xs w-fit">Open document account</button>
             </div>
           ); })}</div></div>)}

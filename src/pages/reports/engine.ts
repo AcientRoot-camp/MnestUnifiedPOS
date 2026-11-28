@@ -1,6 +1,7 @@
 // Report engine: every report is computed from the app's own records.
 import { SALES, CUSTOMERS, WEB_ORDERS, type Sale } from '../../data/sell';
-import { PRODUCTS0, DAMAGES0, MOVES0, total as stockTotal, BRS, brName } from '../../data/catalogue';
+import { PRODUCTS0, DAMAGES0, MOVES0, CLAIMS0, total as stockTotal, BRS, brName, type Claim, type Damage, type Move, type Product } from '../../data/catalogue';
+import { readKey } from '../../lib/persist';
 import { SEED as HP_SEED, build as hpBuild, EMPTY_HP } from '../../data/hirePurchase';
 import { seedFinance, takings, FBR, dAgo, outstanding } from '../../data/finance';
 import { ghs } from '../../lib/format';
@@ -50,10 +51,12 @@ export const DEFS: Def[] = [
   { id: 'proforma', mod: 'Pro-forma invoices', name: 'Open quotations', desc: 'Pro-formas sent and waiting for the customer', perm: 'invoices.use', run: (o) => ({ title: 'Open quotations', scope: scopeTxt(o), kpis: [{ label: 'Open', value: '2' }, { label: 'Value', value: ghs(14450) }], table: { cols: ['Pro-forma', 'Customer', 'Valid until', 'Total', 'Status'], rows: [['PF-OSU-0231', 'Accra Royal School', '2 Dec 2026', ghs(13258.8), 'Sent'], ['PF-OSU-0230', 'Kwesi Owusu', '1 Dec 2026', ghs(3650), 'Accepted']] } }) },
   { id: 'orders', mod: 'Online orders', name: 'Online orders', desc: 'Website, WhatsApp and phone orders with their status', perm: 'sales.make', run: (o) => ({ title: 'Online orders', scope: scopeTxt(o), kpis: [{ label: 'Orders', value: String(WEB_ORDERS.length) }, { label: 'Cancelled', value: String(WEB_ORDERS.filter((w) => w.status === 'Cancelled').length) }], table: { cols: ['Order', 'Channel', 'Customer', 'Branch', 'Total', 'Status'], rows: WEB_ORDERS.map((w) => [w.id, w.ch, w.who, brName(w.brId), ghs(w.items.reduce((a, i) => a + i[0] * i[2], 0) + w.fee), w.status]) } }) },
   { id: 'returns', mod: 'Sales & returns', name: 'Returns & voids', desc: 'Returned, exchanged and voided sales', perm: 'reports.returns', run: (o) => { const V = SALES.filter((s) => s.status === 'voided' && (o.br === 'all' || s.br === o.br)).slice(0, 30); return { title: 'Returns & voids', scope: scopeTxt(o), kpis: [{ label: 'Voided sales', value: String(V.length) }, { label: 'Value', value: ghs(sum(V)) }], table: { cols: ['Sale', 'When', 'Staff', 'Branch', 'Total'], rows: V.map((s) => ['#' + s.no, new Date(s.ts).toLocaleDateString('en-GB'), s.staff, brName(s.br), ghs(s.total)]) } }; } },
+  { id: 'inventory', mod: 'Inventory', name: 'Inventory report', desc: 'Stock in every branch and the warehouse, what needs reordering and its value', perm: 'stock.view', run: (o) => inventoryReport(o, undefined, isAdmin()) },
+  { id: 'products', mod: 'Products', name: 'Products report', desc: 'The catalogue: prices, margins, where each product sells and what is missing (barcode, photo, approval)', perm: 'stock.view', run: (o) => productsReport(o, undefined, isAdmin()) },
   { id: 'stock', mod: 'Inventory', name: 'Stock valuation', desc: 'Units and value at cost in every branch', perm: 'reports.inventory', admin: true, run: (o) => { const P = PRODUCTS0.filter((p) => p.status === 'live' && p.track !== 'digital'); const units = (p: (typeof P)[number]) => (o.br === 'all' ? stockTotal(p) : p.stock[o.br as 'osu']); return { title: 'Stock valuation', scope: o.br === 'all' ? 'All branches · today' : `${brName(o.br)} · today`, kpis: [{ label: 'Units', value: String(P.reduce((a, p) => a + units(p), 0)) }, { label: 'Value at cost', value: ghs(P.reduce((a, p) => a + units(p) * p.cost, 0)) }], table: { cols: ['Product', 'Units', 'Cost each', 'Value'], rows: P.map((p) => [p.name, units(p), ghs(p.cost), ghs(units(p) * p.cost)]) } }; } },
   { id: 'lowstock', mod: 'Inventory', name: 'Reorder list', desc: 'Products at or below their reorder level', perm: 'stock.view', run: (o) => { const P = PRODUCTS0.filter((p) => p.status === 'live' && p.track !== 'digital' && BRS.some((b) => p.stock[b.id] <= p.reorder)); return { title: 'Reorder list', scope: 'Today', kpis: [{ label: 'Products to reorder', value: String(P.length) }], table: { cols: ['Product', ...BRS.map((b) => b.name), 'Reorder at', 'Supplier'], rows: P.map((p) => [p.name, ...BRS.map((b) => p.stock[b.id]), p.reorder, p.supplier]) } }; void o; } },
-  { id: 'transfers', mod: 'Warehouse', name: 'Transfers & deliveries', desc: 'Stock moved between the warehouse, branches and suppliers', perm: 'stock.view', run: (o) => ({ title: 'Transfers & deliveries', scope: scopeTxt(o), kpis: [{ label: 'Movements', value: String(MOVES0.length) }], table: { cols: ['Ref', 'Route', 'Items', 'Status'], rows: MOVES0.map((m) => [m.id, `${brName(m.from)} → ${brName(m.to)}`, m.lines.map((l) => `${l.qty} × ${l.name}`).join(', '), m.status]) } }) },
-  { id: 'damages', mod: 'Damages', name: 'Damage & shrinkage', desc: 'Damaged stock by cause and supplier', perm: 'stock.view', run: (o) => ({ title: 'Damage & shrinkage', scope: scopeTxt(o), kpis: [{ label: 'Value', value: ghs(DAMAGES0.reduce((a, d) => a + d.value, 0)) }, { label: 'Records', value: String(DAMAGES0.length) }], table: { cols: ['Ref', 'Item', 'Cause', 'Supplier', 'Value', 'Status'], rows: DAMAGES0.map((d) => [d.id, `${d.qty} × ${d.name}`, d.cause, d.supplier, ghs(d.value), d.status]) } }) },
+  { id: 'transfers', mod: 'Warehouse & transfers', name: 'Warehouse & transfers report', desc: 'Every stock movement (supplier deliveries, warehouse ↔ store, branch to branch) with its status, plus warehouse stock', perm: 'stock.view', run: (o) => warehouseReport(o) },
+  { id: 'damages', mod: 'Damages & suppliers', name: 'Damages & supplier claims report', desc: 'Every damage record by cause, branch and supplier, what was claimed back, recovered or written off', perm: 'stock.view', run: (o) => damagesReport(o) },
   { id: 'banking', mod: 'Finance', name: 'Banking & cash-up', desc: 'Takings, what was banked and what is overdue', perm: 'reports.sales', run: (o) => { const F = seedFinance(); const OUT = outstanding(F); return { title: 'Banking & cash-up', scope: 'Last 7 days', kpis: [{ label: 'Not yet banked', value: ghs(OUT.reduce((a, x) => a + x.amount, 0)) }, { label: 'Overdue', value: ghs(OUT.filter((x) => x.late).reduce((a, x) => a + x.amount, 0)) }], table: { cols: ['Day', ...FBR.map((b) => b.name)], rows: Array.from({ length: 7 }, (_, i) => dAgo(i)).map((d) => [d, ...FBR.map((b) => ghs(takings(b.id, d).total))]) } }; void o; } },
   { id: 'vat', mod: 'Tax', name: 'VAT return summary', desc: 'VAT, NHIL and GETFund collected', perm: 'reports.sales', admin: true, run: (o) => { const g = sum(salesIn(o)); return { title: 'VAT return summary', scope: scopeTxt(o), kpis: [{ label: 'VAT 15%', value: ghs((g / 1.2) * 0.15) }, { label: 'NHIL 2.5%', value: ghs((g / 1.2) * 0.025) }, { label: 'GETFund 2.5%', value: ghs((g / 1.2) * 0.025) }], table: { cols: ['Item', 'Amount'], rows: [['Sales incl. tax', ghs(g)], ['Taxable value', ghs(g / 1.2)], ['VAT', ghs((g / 1.2) * 0.15)], ['NHIL', ghs((g / 1.2) * 0.025)], ['GETFund', ghs((g / 1.2) * 0.025)]] } }; } },
   { id: 'customers', mod: 'Customers', name: 'Top customers', desc: 'Best customers by spend', perm: 'reports.customers', run: (o) => { const L = salesIn(o).filter((s) => s.cust !== 'Walk-in'); return { title: 'Top customers', scope: scopeTxt(o), kpis: [{ label: 'Named customers', value: String(new Set(L.map((s) => s.cust)).size) }], table: { cols: ['Customer', 'Purchases', 'Spent'], rows: group(L, (s) => s.cust, (s) => s.total).map(([k, v]) => [k, v.n, ghs(v.v)]) } }; } },
@@ -63,6 +66,168 @@ export const DEFS: Def[] = [
   { id: 'marketing', mod: 'Marketing', name: 'Campaign results', desc: 'Sales from each campaign and promotion', perm: 'reports.sales', run: (o) => ({ title: 'Campaign results', scope: scopeTxt(o), kpis: [{ label: 'Campaign sales', value: ghs(38200) }], table: { cols: ['Campaign', 'Channel', 'Reached', 'Sales'], rows: [['Black Friday', 'SMS + Web', 3102, ghs(21400)], ['Back to school', 'WhatsApp', 840, ghs(9800)], ['TV wall-mounting promo', 'Till', 1200, ghs(27000)]] } }) },
   { id: 'hourly', mod: 'Sales', name: 'Busiest hours', desc: 'When customers buy, to plan staff shifts', perm: 'reports.team', run: (o) => { const L = salesIn(o); const bars = Array.from({ length: 14 }, (_, i) => ({ lb: `${8 + i}h`, v: L.filter((s) => new Date(s.ts).getHours() === 8 + i).reduce((a, s) => a + s.total, 0) })); return { title: 'Busiest hours', scope: scopeTxt(o), kpis: [{ label: 'Busiest hour', value: bars.slice().sort((a, b) => b.v - a.v)[0].lb }], chart: { title: 'Sales by hour', bars }, table: { cols: ['Hour', 'Sales', 'Amount'], rows: bars.map((b) => [b.lb, L.filter((s) => `${new Date(s.ts).getHours()}h` === b.lb).length, ghs(b.v)]) } }; } },
 ];
+const MOVE_KIND: Record<Move['kind'], string> = { sup: 'Supplier delivery', wh2br: 'Warehouse → store', br2wh: 'Store → warehouse', br2br: 'Branch → branch' };
+const MOVE_STATUS: Record<Move['status'], string> = { requested: 'Requested', in_transit: 'In transit', received: 'Received', cancelled: 'Cancelled' };
+
+/**
+ * Warehouse & transfers report: every stock movement and the warehouse's own stock.
+ * Inputs: o → report options (branch: a branch shows only movements into or out of it); M / P → the movements and
+ *         products to report on. When left out they are read from this browser's live records (the same ones the
+ *         Warehouse & transfers page keeps), falling back to the sample data.
+ * Output: KPIs (movements, units moved, in transit, waiting, received, damaged on arrival, warehouse stock), a chart of
+ *         units moved by route, and a table with one row per movement. Movements carry a text date ("Today 08:10"),
+ *         not a timestamp, so the report lists all recorded movements rather than filtering by period.
+ */
+export function warehouseReport(o: Opts, M: Move[] = readKey<Move[]>('ecompos.moves2', MOVES0), P: Product[] = readKey<Product[]>('ecompos.products2', PRODUCTS0)): Report {
+  const L = M.filter((m) => o.br === 'all' || m.from === o.br || m.to === o.br);
+  const live = L.filter((m) => m.status !== 'cancelled');
+  const units = (m: Move) => m.lines.reduce((a, l) => a + l.qty, 0);
+  const dmg = (m: Move) => m.lines.reduce((a, l) => a + (l.dmg || 0), 0);
+  const of = (st: Move['status']) => L.filter((m) => m.status === st);
+  const sumU = (X: Move[]) => X.reduce((a, m) => a + units(m), 0);
+  const whP = P.filter((p) => p.status === 'live' && p.track !== 'digital');
+  const whUnits = whP.reduce((a, p) => a + p.wh, 0);
+  const whValue = whP.reduce((a, p) => a + p.wh * p.cost, 0);
+  const where = o.br === 'all' ? 'All branches' : brName(o.br);
+  return {
+    title: 'Warehouse & transfers',
+    kicker: 'Stock movement report',
+    scope: `All recorded movements · ${where}`,
+    text: `${L.length} movement${L.length === 1 ? '' : 's'} recorded, moving ${sumU(live)} units. ${of('in_transit').length} on the road (${sumU(of('in_transit'))} units), ${of('requested').length} waiting to be sent and ${of('received').length} received.${o.br === 'all' ? ` The warehouse holds ${whUnits} units worth ${ghs(whValue)} at cost.` : ''}`,
+    kpis: [
+      { label: 'Movements', value: String(L.length), sub: `${of('cancelled').length} cancelled` },
+      { label: 'Units moved', value: String(sumU(live)) },
+      { label: 'In transit', value: String(of('in_transit').length), sub: `${sumU(of('in_transit'))} units` },
+      { label: 'Waiting to send', value: String(of('requested').length), sub: `${sumU(of('requested'))} units` },
+      { label: 'Received', value: String(of('received').length), sub: `${sumU(of('received'))} units` },
+      { label: 'Damaged on arrival', value: String(live.reduce((a, m) => a + dmg(m), 0)), sub: 'units' },
+      ...(o.br === 'all' ? [{ label: 'Warehouse stock', value: `${whUnits} units`, sub: `${ghs(whValue)} at cost` }] : []),
+    ],
+    chart: { title: 'Units moved by route', bars: (Object.keys(MOVE_KIND) as Move['kind'][]).map((k) => ({ lb: MOVE_KIND[k], v: sumU(live.filter((m) => m.kind === k)) })) },
+    table: {
+      cols: ['Ref', 'When', 'Type', 'From', 'To', 'Items', 'Units', 'Damaged', 'Status', 'By'],
+      rows: L.map((m) => [m.id, m.at, MOVE_KIND[m.kind], m.kind === 'sup' ? m.supplier || brName(m.from) : brName(m.from), brName(m.to), m.lines.map((l) => `${l.qty} × ${l.name}`).join('; '), units(m), dmg(m), MOVE_STATUS[m.status], m.by]),
+    },
+  };
+}
+
+const DMG_STATUS: Record<Damage['status'], string> = { reported: 'Reported', at_supplier: 'With the supplier', returned: 'Back from supplier', written_off: 'Written off', closed: 'Closed' };
+const DMG_SRC: Record<Damage['src'], string> = { storage: 'In storage', customer: 'Customer return', transit: 'In transit' };
+const LIABLE: Record<Damage['liable'], string> = { supplier: 'Supplier', transport: 'Transport / handling', us: 'Our loss' };
+
+/**
+ * Damages & supplier claims report.
+ * Inputs: o → report options (a branch shows only damage recorded there); D / C → damage records and supplier claims.
+ *         Left out, they are read from this browser's live records (the Damages & suppliers page), falling back to
+ *         the sample data. Damage records carry a text date, so the report lists all records rather than a period.
+ * Output: KPIs (value damaged, units, open, with suppliers, recovered, written off, claims), a chart of value by
+ *         cause, and one table row per damage record with its cause, who is liable, supplier, status and claim.
+ */
+export function damagesReport(o: Opts, D: Damage[] = readKey<Damage[]>('ecompos.damages2', DAMAGES0), C: Claim[] = readKey<Claim[]>('ecompos.claims2', CLAIMS0)): Report {
+  const L = D.filter((d) => o.br === 'all' || d.loc === o.br);
+  const val = (f: (d: Damage) => boolean) => L.filter(f).reduce((a, d) => a + d.value, 0);
+  const cnt = (f: (d: Damage) => boolean) => L.filter(f).length;
+  const units = L.reduce((a, d) => a + d.qty, 0);
+  const claims = C.filter((c) => c.items.some((id) => L.some((d) => d.id === id)));
+  const bySup = Object.entries(L.reduce<Record<string, number>>((a, d) => ((a[d.supplier] = (a[d.supplier] || 0) + d.qty), a), {})).sort((x, y) => y[1] - x[1]);
+  const causes = Object.entries(L.reduce<Record<string, number>>((a, d) => ((a[d.cause] = (a[d.cause] || 0) + d.value), a), {})).sort((x, y) => y[1] - x[1]);
+  const where = o.br === 'all' ? 'All branches' : brName(o.br);
+  return {
+    title: 'Damages & supplier claims',
+    kicker: 'Damage report',
+    scope: `All damage records · ${where}`,
+    text: `${L.length} damage record${L.length === 1 ? '' : 's'} (${units} units) worth ${ghs(val(() => true))}. ${ghs(val((d) => d.liable === 'supplier' && d.status === 'reported'))} is supplier-liable and not yet claimed; ${ghs(val((d) => d.status === 'at_supplier'))} is with suppliers; ${ghs(val((d) => d.status === 'closed' && d.liable === 'supplier'))} has been recovered and ${ghs(val((d) => d.status === 'written_off'))} written off.${bySup[0] ? ` ${bySup[0][0]} has the most damaged units (${bySup[0][1]}).` : ''}`,
+    kpis: [
+      { label: 'Value damaged', value: ghs(val(() => true)), sub: `${L.length} records · ${units} units` },
+      { label: 'Needs action', value: String(cnt((d) => d.status === 'reported' || d.status === 'returned')), sub: ghs(val((d) => d.status === 'reported' || d.status === 'returned')) },
+      { label: 'Can still be claimed', value: ghs(val((d) => d.liable === 'supplier' && d.status === 'reported')), sub: 'supplier-liable, not sent' },
+      { label: 'With suppliers', value: ghs(val((d) => d.status === 'at_supplier')), sub: `${cnt((d) => d.status === 'at_supplier')} records` },
+      { label: 'Recovered', value: ghs(val((d) => d.status === 'closed' && d.liable === 'supplier')), sub: 'replaced or credited' },
+      { label: 'Written off', value: ghs(val((d) => d.status === 'written_off')), sub: 'our loss' },
+      { label: 'Supplier claims', value: String(claims.length), sub: `${claims.filter((c) => c.status !== 'closed').length} open` },
+    ],
+    chart: { title: 'Value damaged by cause (GHS)', bars: causes.map(([lb, v]) => ({ lb, v })) },
+    table: {
+      cols: ['Record', 'When', 'Product', 'Qty', 'Branch', 'Found', 'Cause', 'Liable', 'Supplier', 'Value', 'Status', 'Claim'],
+      rows: L.map((d) => [d.id, d.at, d.name, d.qty, brName(d.loc), DMG_SRC[d.src], d.cause, LIABLE[d.liable], d.supplier, ghs(d.value), DMG_STATUS[d.status], d.claimId || '—']),
+    },
+  };
+}
+
+/** isAdmin: whether the signed-in user is the Admin (cost and margin figures are shown to the Admin only). */
+const isAdmin = () => readKey<{ role?: string } | null>('ecompos.session', null)?.role === 'superuser';
+
+/**
+ * Inventory report: stock on hand in every branch and the warehouse, what needs reordering and what it is worth.
+ * Inputs: o → options (a branch shows that branch's stock only); P → products (default: this browser's live list);
+ *         cost → include cost values (admins only; staff see units and status).
+ * Output: KPIs (products, units, value, low / out of stock, warehouse), units by category chart, a row per product.
+ */
+export function inventoryReport(o: Opts, P: Product[] = readKey<Product[]>('ecompos.products2', PRODUCTS0), cost = true): Report {
+  const L = P.filter((p) => p.status === 'live' && p.track !== 'digital');
+  const units = (p: Product) => (o.br === 'all' ? stockTotal(p) : p.stock[o.br as keyof Product['stock']] ?? 0);
+  const low = L.filter((p) => (o.br === 'all' ? BRS.some((b) => p.stock[b.id] <= p.reorder) : units(p) <= p.reorder));
+  const out = L.filter((p) => units(p) === 0);
+  const totU = L.reduce((a, p) => a + units(p), 0);
+  const val = L.reduce((a, p) => a + units(p) * p.cost, 0);
+  const retail = L.reduce((a, p) => a + units(p) * p.price, 0);
+  const cats = Object.entries(L.reduce<Record<string, number>>((a, p) => ((a[p.cat] = (a[p.cat] || 0) + units(p)), a), {})).sort((x, y) => y[1] - x[1]);
+  const where = o.br === 'all' ? 'All branches' : brName(o.br);
+  const status = (p: Product) => (units(p) === 0 ? 'Out of stock' : low.includes(p) ? 'Reorder' : 'OK');
+  return {
+    title: 'Inventory', kicker: 'Stock report', scope: `Stock today · ${where}`,
+    text: `${L.length} products with ${totU} units in stock at ${where}${cost ? `, worth ${ghs(val)} at cost (${ghs(retail)} at selling price)` : ''}. ${low.length} need reordering and ${out.length} are out of stock.`,
+    kpis: [
+      { label: 'Products', value: String(L.length) },
+      { label: 'Units in stock', value: String(totU) },
+      ...(cost ? [{ label: 'Value at cost', value: ghs(val), sub: `${ghs(retail)} at selling price` }] : []),
+      { label: 'Need reordering', value: String(low.length), sub: 'at or under reorder level' },
+      { label: 'Out of stock', value: String(out.length) },
+      ...(o.br === 'all' ? [{ label: 'In the warehouse', value: `${L.reduce((a, p) => a + p.wh, 0)} units` }] : []),
+    ],
+    chart: { title: 'Units in stock by category', bars: cats.slice(0, 12).map(([lb, v]) => ({ lb, v })) },
+    table: {
+      cols: ['Product', 'Category', ...(o.br === 'all' ? [...BRS.map((b) => b.name), 'Warehouse'] : [where]), 'Total', 'Reorder at', 'Sold 30 days', 'Status', ...(cost ? ['Value at cost'] : [])],
+      rows: L.map((p) => [p.name, p.cat, ...(o.br === 'all' ? [...BRS.map((b) => p.stock[b.id]), p.wh] : [units(p)]), o.br === 'all' ? stockTotal(p) + p.wh : units(p), p.reorder, p.sold30, status(p), ...(cost ? [ghs(units(p) * p.cost)] : [])]),
+    },
+  };
+}
+
+/**
+ * Products report: the catalogue itself: what is listed, where it sells, prices, margins and what is missing
+ * (no barcode, no photo, waiting for approval).
+ * Inputs: o → options (branch only changes the stock column); P → products (default: live list); cost → show cost
+ *         and margin (admins only).
+ * Output: KPIs, products by category chart, one row per product.
+ */
+export function productsReport(o: Opts, P: Product[] = readKey<Product[]>('ecompos.products2', PRODUCTS0), cost = true): Report {
+  const live = P.filter((p) => p.status === 'live');
+  const units = (p: Product) => (o.br === 'all' ? stockTotal(p) : p.stock[o.br as keyof Product['stock']] ?? 0);
+  const margin = (p: Product) => (p.price > 0 ? ((p.price - p.cost) / p.price) * 100 : 0);
+  const avgM = live.length ? live.reduce((a, p) => a + margin(p), 0) / live.length : 0;
+  const cats = Object.entries(live.reduce<Record<string, number>>((a, p) => ((a[p.cat] = (a[p.cat] || 0) + 1), a), {})).sort((x, y) => y[1] - x[1]);
+  const where = o.br === 'all' ? 'All branches' : brName(o.br);
+  const st = { live: 'Live', pending: 'Waiting for approval', rejected: 'Rejected' } as const;
+  return {
+    title: 'Products', kicker: 'Catalogue report', scope: `Catalogue today · ${where}`,
+    text: `${live.length} live products in ${cats.length} categories${cost ? `, average margin ${avgM.toFixed(1)}%` : ''}. ${P.filter((p) => p.status === 'pending').length} waiting for approval, ${live.filter((p) => !p.barcode).length} without a barcode and ${live.filter((p) => !p.img).length} without a photo.`,
+    kpis: [
+      { label: 'Live products', value: String(live.length), sub: `${cats.length} categories` },
+      { label: 'On the till', value: String(live.filter((p) => p.pos).length) },
+      { label: 'On the website', value: String(live.filter((p) => p.web).length) },
+      { label: 'Waiting for approval', value: String(P.filter((p) => p.status === 'pending').length) },
+      { label: 'No photo', value: String(live.filter((p) => !p.img).length) },
+      ...(cost ? [{ label: 'Average margin', value: `${avgM.toFixed(1)}%` }] : []),
+      { label: 'Units sold · 30 days', value: String(live.reduce((a, p) => a + p.sold30, 0)) },
+    ],
+    chart: { title: 'Live products by category', bars: cats.slice(0, 12).map(([lb, v]) => ({ lb, v })) },
+    table: {
+      cols: ['Product', 'SKU', 'Barcode', 'Category', 'Price', ...(cost ? ['Cost', 'Margin'] : []), 'In stock', 'Sold 30 days', 'Sells on', 'Status'],
+      rows: P.map((p) => [p.name, p.sku, p.barcode || '—', p.cat, ghs(p.price), ...(cost ? [ghs(p.cost), `${margin(p).toFixed(1)}%`] : []), units(p), p.sold30, [p.pos && 'Till', p.web && 'Website'].filter(Boolean).join(' · ') || '—', st[p.status]]),
+    },
+  };
+}
+
 export const MODS = Array.from(new Set(DEFS.map((d) => d.mod)));
 
 /**

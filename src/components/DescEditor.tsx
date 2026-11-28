@@ -26,7 +26,7 @@ export default function DescEditor({ value, onChange, input, label = 'Descriptio
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-[13px] font-semibold">{label}</span>
+        <span className="text-[0.8125rem] font-semibold">{label}</span>
         <span className="flex gap-1.5">
           <button type="button" onClick={() => { setGen(!gen); setNote(''); }} aria-expanded={gen} className="h-8 px-3 rounded-full text-xs font-semibold bg-brand-50 text-brand hover:bg-brand-100">✨ Auto-generate</button>
           <button type="button" onClick={() => setView(view === 'edit' ? 'preview' : 'edit')} aria-pressed={view === 'preview'} disabled={!value.trim()} className="h-8 px-3 rounded-full text-xs font-semibold border border-line disabled:opacity-40">{view === 'edit' ? 'Preview' : 'Edit text'}</button>

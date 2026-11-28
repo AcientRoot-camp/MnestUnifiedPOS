@@ -13,7 +13,7 @@ export function kindOf(text: string): NoticeKind {
 
 const LOOK: Record<NoticeKind, { title: string; bg: string; fg: string; icon: JSX.Element }> = {
   success: { title: 'Done', bg: '#e7f4e8', fg: '#1f7a2a', icon: <path d="M20 6 9 17l-5-5" /> },
-  warn: { title: 'Please note', bg: '#fff8e1', fg: '#b26a00', icon: <><path d="M12 9v4" /><path d="M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></> },
+  warn: { title: 'Please note', bg: '#fff8e1', fg: '#935700', icon: <><path d="M12 9v4" /><path d="M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></> },
   error: { title: 'Not completed', bg: '#fbeaea', fg: '#c62828', icon: <><circle cx="12" cy="12" r="9" /><path d="M15 9l-6 6M9 9l6 6" /></> },
 };
 

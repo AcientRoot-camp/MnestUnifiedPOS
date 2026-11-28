@@ -1,0 +1,6 @@
+<!-- GhPay badge for the store footer "We accept" strip. Stand-in in Ghana's colours: replace with the official GhPay artwork (same file name, 112x40) when supplied. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 40" width="112" height="40" role="img"><title>GhPay</title>
+<rect width="112" height="40" rx="8" fill="#fff"/>
+<rect x="10" y="10" width="20" height="20" rx="5" fill="#006B3F"/><rect x="10" y="10" width="20" height="6.7" rx="0" fill="#CE1126"/><rect x="10" y="16.7" width="20" height="6.6" fill="#FCD116"/><path d="M20 15.6l1.25 3.1 3.3.2-2.55 2.1.85 3.2L20 22.4l-2.85 1.8.85-3.2-2.55-2.1 3.3-.2Z" fill="#000"/>
+<text x="36" y="25.5" font-family='Helvetica Neue,Arial,sans-serif' font-size="16" font-weight="800" letter-spacing="-0.3"><tspan fill="#006B3F">Gh</tspan><tspan fill="#111">Pay</tspan></text>
+</svg>

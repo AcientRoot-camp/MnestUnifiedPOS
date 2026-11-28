@@ -6,6 +6,7 @@ import { Status } from '../components/ui';
 import { STAGES, WEB_ORDERS, type WebOrder } from '../data/sell';
 import { cx } from '../lib/format';
 import { nowTxt, usePersist } from '../lib/persist';
+import { PORTAL_BG } from '../lib/adinkra';
 
 type Job = WebOrder & { proof?: string };
 const RIDER = 'Yaw Darko';
@@ -24,14 +25,15 @@ export default function Rider() {
   const st = (o: Job) => (o.status === 'Delivered' ? 'Delivered' : o.stage >= 3 ? 'On the way' : 'Pending');
   const cod = (o: Job) => (/paid/i.test(o.pay) ? 0 : total(o));
   return (
-    <div className="min-h-screen bg-canvas flex items-start justify-center p-4">
+    // Page background: canvas grey with the faint Adinkra symbols shared by every portal (lib/adinkra PORTAL_BG).
+    <div className="min-h-screen flex items-start justify-center p-4" style={PORTAL_BG}>
       <div className="w-full max-w-[390px] min-h-[844px] bg-white rounded-[36px] shadow-card overflow-hidden flex flex-col">
         <div className="bg-brand text-white p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2"><LogoMark size={36} /><Wordmark dark className="text-[15px]" /><span className="font-semibold">Rider</span></Link>
+            <Link to="/" className="flex items-center gap-2"><LogoMark size={36} /><Wordmark dark className="text-[0.9375rem]" /><span className="font-semibold">Rider</span></Link>
             <span className="pill bg-white/15 text-white"><Icon name="bike" size={14} /> On duty</span>
           </div>
-          <h1 className="m-0 text-[26px] font-medium tracking-tightest">Deliveries, made simple.</h1>
+          <h1 className="m-0 text-[1.625rem] font-medium tracking-tightest">Deliveries, made simple.</h1>
           <span className="text-sm text-white/80">{RIDER} · Osu branch · {jobs.filter((j) => j.status !== 'Delivered').length} to go{waiting ? ` · ${waiting} being packed` : ''}</span>
         </div>
         <ul className="flex-1 p-4 flex flex-col gap-3 list-none m-0">

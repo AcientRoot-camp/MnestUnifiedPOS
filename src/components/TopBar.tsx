@@ -11,7 +11,16 @@ import NoticeModal from '../components/Notice';
 import { PRODUCTS0, type Product } from '../data/catalogue';
 import { cartonOf, cleanCode } from '../lib/barcode';
 
+/**
+ * SearchBar: global search for screens and products, shown in the teal top bar.
+ * Closed, it is just a white search icon. Tapping it opens the search field, which grows out to the LEFT of the
+ * icon (the bar's controls are right-aligned, so the extra width pushes leftwards). On narrower screens, where it
+ * would not fit beside the other controls, the open field overlays the bar instead (see the comment on its wrapper). Esc, the × button, or leaving an empty field closes it.
+ */
 export function SearchBar() {
+  const [open, setOpen] = useState(false);
+  const inRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (open) inRef.current?.focus(); }, [open]);
   const { session } = useSession();
   const nav = useNavigate();
   const [q, setQ] = useState('');
@@ -23,33 +32,50 @@ export function SearchBar() {
   const prod = q.trim() ? P.filter((p) => p.status === 'live' && (`${p.name} ${p.sku} ${p.cat}`.toLowerCase().includes(q.toLowerCase().trim()) || (qc.length >= 3 && [p.barcode, cartonOf(p)].some((b) => b && b.includes(qc))))).slice(0, 5).map((p) => ({ id: 'prod-' + p.id, label: `${p.name} · barcode ${p.barcode}`, group: 'Product', path: `/products?open=${p.id}` })) : [];
   const exact = qc ? P.find((p) => [p.barcode, cartonOf(p)].includes(qc)) : undefined;
   const hits = q.trim() ? [...(exact ? prod.filter((h) => h.id === 'prod-' + exact.id) : []), ...all.filter((i) => (i.label + ' ' + i.group).toLowerCase().includes(q.toLowerCase())).slice(0, 5), ...prod.filter((h) => !exact || h.id !== 'prod-' + exact.id)].slice(0, 9) : [];
+  const close = () => { setOpen(false); setQ(''); };
+  if (!open) {
+    return (
+      <button onClick={() => setOpen(true)} aria-label="Search screens and products" aria-expanded={false} className="w-11 h-11 rounded-full text-white flex items-center justify-center hover:bg-white/10 transition-colors">
+        <Icon name="search" size={20} />
+      </button>
+    );
+  }
   return (
-    <div className="relative w-full">
+    // Where the open field sits: phones → across the whole bar row; tablets and small laptops (sm to xl) → over the
+    // right part of the bar, from just after Back to the right edge (branch, bell and profile are covered while
+    // searching); wide screens (xl) → in line, between Back and the branch, growing to the left.
+    <div className="absolute top-1/2 -translate-y-1/2 z-20 inset-x-4 sm:left-[8.5rem] sm:right-8 xl:relative xl:inset-auto xl:translate-y-0 xl:w-[min(30rem,calc(100vw-50rem))] xl:min-w-[16rem] animate-[searchgrow_.18s_ease-out]">
       <label htmlFor="global-search" className="sr-only">Search MNest UnifiedPOS</label>
       <input
+        ref={inRef}
         id="global-search"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={(e) => {
+          if (e.key === 'Escape') close();
           if (e.key === 'Enter' && hits[0]) {
             nav(hits[0].path);
-            setQ('');
+            close();
           }
         }}
+        // Leaving an empty field closes it; the delay lets a click on a result land first.
+        onBlur={() => setTimeout(() => { if (!inRef.current?.value) setOpen(false); }, 150)}
         placeholder="Search name, SKU, barcode, category"
-        className="w-full text-[15px] pl-12 pr-5 py-3 rounded-full border border-line bg-white shadow-[rgba(0,0,0,0.06)_0_2px_8px] outline-none focus:border-brand"
+        className="w-full text-[0.9375rem] pl-11 pr-11 py-2.5 rounded-full bg-white shadow-[rgba(0,0,0,0.12)_0_2px_10px] outline-none"
       />
       <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted flex items-center" aria-hidden>
         <Icon name="search" size={18} />
       </span>
+      <button onClick={close} aria-label="Close search" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full text-muted hover:bg-canvas flex items-center justify-center">×</button>
       {hits.length > 0 && (
-        <ul className="absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl shadow-card p-1.5">
+        <ul className="absolute z-30 right-0 w-full min-w-[18rem] mt-2 bg-white rounded-2xl shadow-card p-1.5">
           {hits.map((h) => (
             <li key={h.id}>
               <button
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   nav(h.path);
-                  setQ('');
+                  close();
                 }}
                 className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-canvas text-left text-sm"
               >
@@ -139,24 +165,26 @@ export function AccountBar() {
   const acc = ACCOUNTS.find((a) => a.username === uname);
   return (
     <div className="flex items-center gap-2 relative">
-      <span className="hidden sm:inline-flex items-center gap-1.5 text-[13px] px-3 py-2 rounded-full bg-white border border-line whitespace-nowrap"><Icon name="pin" size={15} /> {branch}</span>
-      <button onClick={() => { setBell((v) => !v); setOpen(false); }} aria-label={`Notifications, ${unread.length} new`} aria-expanded={bell} className="relative w-11 h-11 rounded-full bg-white border border-line flex items-center justify-center">
+      {/* Branch, bell and profile have no background of their own: white text and icons straight on the teal bar. */}
+      <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.8125rem] px-2 py-2 text-white whitespace-nowrap"><Icon name="pin" size={15} /> {branch}</span>
+      <button onClick={() => { setBell((v) => !v); setOpen(false); }} aria-label={`Notifications, ${unread.length} new`} aria-expanded={bell} className="relative w-11 h-11 rounded-full text-white hover:bg-white/10 transition-colors flex items-center justify-center">
         <Icon name="bell" />
-        {unread.length > 0 && <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-danger text-white text-[10px] font-bold leading-4 text-center">{unread.length}</span>}
+        {unread.length > 0 && <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-danger ring-2 ring-brand text-white text-[0.625rem] font-bold leading-4 text-center">{unread.length}</span>}
       </button>
-      <button onClick={() => { setOpen((v) => !v); setBell(false); }} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-white border border-line">
+      <button onClick={() => { setOpen((v) => !v); setBell(false); }} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full text-white hover:bg-white/10 transition-colors">
         <Avatar name={me.name} photo={prof.photo} />
-        <span className="hidden md:flex flex-col text-left leading-tight"><span className="text-sm font-medium">{me.name}</span><span className="text-xs text-muted">{me.level}</span></span>
+        {/* nowrap: name and role stay on one line each; without it the wide search box squeezed them into 3–4 lines. */}
+        <span className="hidden md:flex flex-col text-left leading-tight whitespace-nowrap"><span className="text-sm font-medium">{me.name}</span><span className="text-xs text-white/80">{me.level}</span></span>
         <Icon name="chevronDown" size={16} stroke={2} />
       </button>
       {bell && (
         <div className="absolute right-0 top-14 z-40 w-[340px] max-w-[92vw] bg-white rounded-2xl shadow-card p-4 flex flex-col gap-3">
-          <div className="flex justify-between items-center"><h2 className="m-0 text-[15px] font-semibold">Notifications</h2><span className="text-xs text-muted">{unread.length} new</span></div>
+          <div className="flex justify-between items-center"><h2 className="m-0 text-[0.9375rem] font-semibold">Notifications</h2><span className="text-xs text-muted">{unread.length} new</span></div>
           {!mine.length && <span className="text-sm text-muted">You are all caught up.</span>}
           {(all ? mine : mine.slice(0, 5)).map((n) => { const isRead = n.readBy.includes(uname); return (
             <Link key={n.id} to={n.link || '#'} onClick={(e) => { if (!n.link) e.preventDefault(); setNotifs((L) => L.map((x) => (x.id === n.id ? { ...x, readBy: Array.from(new Set([...x.readBy, uname])) } : x))); setMsgs((L) => L.map((x) => (x.id === n.id ? { ...x, readBy: Array.from(new Set([...x.readBy, me.name])) } : x))); if (n.link) setBell(false); }} className="flex gap-3 items-start hover:bg-canvas rounded-xl p-1 -m-1">
               <span className={`w-2 h-2 mt-1.5 rounded-full flex-none ${isRead ? 'bg-line' : 'bg-brand'}`} />
-              <span className="flex-1 flex flex-col"><span className={`text-sm ${isRead ? '' : 'font-semibold'}`}>{n.t}</span><span className="text-[13px] text-muted">{n.s}</span></span>
+              <span className="flex-1 flex flex-col"><span className={`text-sm ${isRead ? '' : 'font-semibold'}`}>{n.t}</span><span className="text-[0.8125rem] text-muted">{n.s}</span></span>
               <span className="text-xs text-muted whitespace-nowrap">{ago(n.at)}</span>
             </Link>
           ); })}
@@ -167,7 +195,7 @@ export function AccountBar() {
         <div role="menu" className="absolute right-0 top-14 z-40 w-80 max-w-[92vw] bg-white rounded-2xl shadow-card p-3 flex flex-col gap-1">
           <div className="flex items-center gap-3 p-2">
             {/* The picture itself is an upload button (camera badge). */}
-            <label title="Upload your photo" className="relative flex-none cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-black"><Avatar name={me.name} photo={prof.photo} size={44} /><span aria-hidden className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full bg-white border border-line text-[10px] flex items-center justify-center">📷</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload your photo" className="sr-only" onChange={pickPhoto} /></label><span className="flex flex-col"><strong className="text-sm">{me.name}</strong><span className="text-xs text-muted">{me.level} · {SU ? 'All branches' : BRANCHES.find((b) => b.id === session?.branch)?.short} · @{uname}</span></span></div>
+            <label title="Upload your photo" className="relative flex-none cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-black"><Avatar name={me.name} photo={prof.photo} size={44} /><span aria-hidden className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full bg-white border border-line text-[0.625rem] flex items-center justify-center">📷</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload your photo" className="sr-only" onChange={pickPhoto} /></label><span className="flex flex-col"><strong className="text-sm">{me.name}</strong><span className="text-xs text-muted">{me.level} · {SU ? 'All branches' : BRANCHES.find((b) => b.id === session?.branch)?.short} · @{uname}</span></span></div>
           {photoMsg && <span role={photoMsg.err ? 'alert' : 'status'} className={`px-3 text-xs ${photoMsg.err ? 'text-danger' : 'text-ok'}`}>{photoMsg.text}</span>}
           <button role="menuitem" onClick={openProfile} className={item}>👤 My profile &amp; photo</button>
           <button role="menuitem" onClick={() => { setPw({ cur: '', n1: '', n2: '', pin: '', err: '', ok: '' }); setModal('pw'); setOpen(false); }} className={item}><Icon name="lock" /> My account &amp; password</button>
@@ -205,7 +233,7 @@ export function AccountBar() {
             {modal === 'msg' && <>
               <label className="label">Title<input value={m.title} onChange={(e) => setM({ ...m, title: e.target.value })} placeholder="e.g. Stock count on Saturday" className="field" /></label>
               <label className="label flex flex-col gap-1">Message<textarea rows={4} value={m.body} onChange={(e) => setM({ ...m, body: e.target.value })} className="w-full p-3 rounded-2xl border border-line text-sm font-normal" /></label>
-              <span className="text-[13px] font-semibold">Send to</span>
+              <span className="text-[0.8125rem] font-semibold">Send to</span>
               {/* Either whole groups (by role and branch) or particular people picked by name. */}
               <div className="flex gap-1 p-1 rounded-full bg-canvas w-fit" role="group" aria-label="Send to groups or particular people">{([['roles', 'Groups'], ['people', 'Particular people']] as const).map(([v, l]) => <button key={v} type="button" aria-pressed={m.mode === v} onClick={() => setM({ ...m, mode: v, err: '' })} className={`h-8 px-3.5 rounded-full text-xs ${m.mode === v ? 'bg-white font-semibold shadow-sm' : 'text-muted'}`}>{l}</button>)}</div>
               {m.mode === 'roles' ? <>

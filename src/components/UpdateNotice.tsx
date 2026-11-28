@@ -7,7 +7,7 @@
 //      scroll to the end and tick that they have read them before the window can be closed. It does not close with
 //      Esc or by tapping outside. Each user sees each release once on each device.
 import { useEffect, useRef, useState } from 'react';
-import { RELEASES } from '../data/releases';
+import { RELEASES, versionOf } from '../data/releases';
 import { useSession } from '../lib/session';
 
 /** How often an open screen checks for a newer deploy (it also checks when the screen is looked at again). */
@@ -85,11 +85,15 @@ function WhatsNew({ user }: { user: string }) {
   return (
     <Shell label="wn-h">
       <span className="text-xs font-semibold text-brand uppercase tracking-wider">The system has been updated</span>
-      <h2 id="wn-h" className="m-0 text-xl font-semibold">What’s new</h2>
+      {/* Heading with the system version on the right, on the same line (the newest release being shown). */}
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h2 id="wn-h" className="m-0 text-xl font-semibold">What’s new</h2>
+        {pending[0] && <span className="text-xs font-semibold px-3 py-1 rounded-full bg-brand-50 text-brand whitespace-nowrap" title="System version">Version {versionOf(pending[0].id)}</span>}
+      </div>
       <div ref={list} onScroll={look} tabIndex={0} aria-label="List of changes" className="flex-1 min-h-[120px] overflow-y-auto flex flex-col gap-4 pr-1">
         {pending.map((r) => (
           <section key={r.id} className="flex flex-col gap-2">
-            <div className="flex flex-col"><b className="text-[15px]">{r.title}</b><span className="text-xs text-muted">{r.date}</span></div>
+            <div className="flex flex-col"><b className="text-[0.9375rem]">{r.title}</b><span className="text-xs text-muted">{r.date} · {versionOf(r.id)}</span></div>
             <ol className="m-0 p-0 list-none flex flex-col gap-2">
               {r.changes.map(([name, what], i) => <li key={name} className="rounded-2xl bg-canvas p-3 flex gap-3"><span aria-hidden className="w-6 h-6 flex-none rounded-full bg-black text-white text-xs font-bold flex items-center justify-center">{i + 1}</span><span className="text-sm leading-relaxed"><b className="block">{name}</b>{what}</span></li>)}
             </ol>

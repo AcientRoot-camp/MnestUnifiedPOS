@@ -47,7 +47,7 @@ export type OnbStep = { k: string; t: string; owner: OnbOwner; note: string; doc
 export const ONB_KEY = 'ecompos.onboard';
 /** Onboarding ticks: employee name → step key → date ticked. */
 export type OnbMap = Record<string, Record<string, string>>;
-export const OWNER_COLOR: Record<OnbOwner, string> = { HR: '#5433eb', Employee: '#b26a00', Together: '#0b5c5c' };
+export const OWNER_COLOR: Record<OnbOwner, string> = { HR: '#5433eb', Employee: '#935700', Together: '#0b5c5c' };
 /** The 14 steps (GTeam.md §4.3), with the till / road-safety steps worded for the person's role. doc: the document that ticks it. */
 export function onbSteps(e: Emp): OnbStep[] {
   const till = e.level === 'Sales staff' || e.level === 'Supervisor' || e.level === 'Manager';
@@ -105,11 +105,11 @@ export type DocMap = Record<string, Record<string, EmpDoc>>;
 export function docState(d: EmpDoc | undefined, required: boolean): [string, string, boolean] {
   const x = d || { state: 'missing' as const };
   if (x.state === 'missing') return [required ? 'Missing' : 'Not supplied', required ? '#c62828' : '#9a9794', !!required];
-  if (x.state === 'asked') return ['Asked for ' + (x.asked || ''), '#b26a00', true];
+  if (x.state === 'asked') return ['Asked for ' + (x.asked || ''), '#935700', true];
   if (!x.exp) return ['On file', '#1f7a2a', false];
   const days = Math.round((new Date(x.exp).getTime() - Date.now()) / 86400000);
   if (days < 0) return ['Expired ' + Math.abs(days) + ' days ago', '#c62828', true];
-  if (days < 60) return ['Expires in ' + days + ' days', '#b26a00', true];
+  if (days < 60) return ['Expires in ' + days + ' days', '#935700', true];
   return ['Valid', '#1f7a2a', false];
 }
 /** Demo document files: most required papers on file, a few missing, asked or expiring, so the screens have something to show. */
@@ -213,7 +213,7 @@ export function aiScore(a: JobApp, j?: JobLite) {
   const sAv = ad === null ? 5 : ad <= 14 ? 10 : ad <= 30 ? 7 : 3;
   const parts: [string, number, number][] = [['Documents', sDocs, 25], ['Experience', sExp, 25], ['Location', sLoc, 15], ['Skills match', sKw, 25], ['Availability', sAv, 10]];
   const total = sDocs + sExp + sLoc + sKw + sAv;
-  const rec: [string, string] = total >= 75 ? ['Strong match · shortlist', '#1f7a2a'] : total >= 55 ? ['Possible match · review the CV', '#b26a00'] : ['Weak match · likely decline', '#c62828'];
+  const rec: [string, string] = total >= 75 ? ['Strong match · shortlist', '#1f7a2a'] : total >= 55 ? ['Possible match · review the CV', '#935700'] : ['Weak match · likely decline', '#c62828'];
   const strengths: string[] = []; const gaps: string[] = [];
   if (sDocs === 25) strengths.push('Every document the job asks for is uploaded'); else gaps.push(`Missing: ${want.filter((d) => !have.has(d)).join(', ')}`);
   if (yrs >= need) strengths.push(`${yrs} years' experience (the role needs ${need})`); else gaps.push(`${yrs || 'No'} years' experience; the role needs ${need}`);

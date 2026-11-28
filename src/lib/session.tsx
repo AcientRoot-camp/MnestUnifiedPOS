@@ -206,7 +206,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             <h2 id="su-h" className="m-0 text-lg font-semibold">Confirm it's you</h2>
             <p className="m-0 text-sm text-muted">Zero Trust · <b className="text-black">{step.why}</b> is a sensitive action. Enter your 6-digit passcode, {session.role === 'developer' ? 'Support' : session.name.split(' ')[0]}. It stays valid for {ztPolicy().stepUp} minutes in this tab.</p>
             <input autoFocus aria-label="Your 6-digit passcode" type="password" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={step.pin} onChange={(e) => setStep({ ...step, pin: e.target.value.replace(/\D/g, '').slice(0, 6), err: '' })} placeholder="••••••" className="text-2xl tracking-[0.5em] text-center px-4 py-3 rounded-2xl border border-line w-full" />
-            {step.err && <span role="alert" className="text-[13px] text-danger">{step.err}</span>}
+            {step.err && <span role="alert" className="text-[0.8125rem] text-danger">{step.err}</span>}
             <div className="flex gap-2 justify-center"><button type="button" onClick={() => setStep(null)} className="btn-ghost">Cancel</button><button type="submit" disabled={step.pin.length !== 6} className="btn-primary disabled:opacity-40">Confirm</button></div>
           </form>
         </div>

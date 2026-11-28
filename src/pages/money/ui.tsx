@@ -12,7 +12,7 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: () => v
 export function Head({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
     <header className="flex items-start justify-between gap-4 flex-wrap">
-      <div className="flex flex-col gap-1 max-w-3xl"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{title}</h1>{sub && <p className="m-0 text-sm text-muted">{sub}</p>}</div>
+      <div className="flex flex-col gap-1 max-w-3xl"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{title}</h1>{sub && <p className="m-0 text-sm text-muted">{sub}</p>}</div>
       {children && <div className="flex gap-2 flex-wrap">{children}</div>}
     </header>
   );

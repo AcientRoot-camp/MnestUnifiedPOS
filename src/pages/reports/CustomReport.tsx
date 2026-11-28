@@ -83,7 +83,7 @@ export default function CustomReport({ avail, o, setO, brOpts, SU, by }: { avail
     <div className="grid gap-6 xl:grid-cols-[360px_1fr] items-start">
       <Card title="Custom report" sub="Search for anything, pick the dates · the report builds on the right">
         {/* 1 · Subject: search reports and specific things from the records. */}
-        <label htmlFor="cr-q" className="text-[13px] font-semibold">1 · What do you want a report on?</label>
+        <label htmlFor="cr-q" className="text-[0.8125rem] font-semibold">1 · What do you want a report on?</label>
         <div className="relative">
           <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
           <input id="cr-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && first) choose(first); if (e.key === 'Escape') setQ(''); }}
@@ -93,7 +93,7 @@ export default function CustomReport({ avail, o, setO, brOpts, SU, by }: { avail
 
         {/* Current subject. */}
         <div className="p-3 rounded-2xl bg-brand-50 flex flex-col gap-0.5" aria-live="polite">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-brand">Reporting on</span>
+          <span className="text-[0.6875rem] font-semibold uppercase tracking-wider text-brand">Reporting on</span>
           <b className="text-sm">{pickTitle}</b>
           <span className="text-xs text-muted">{pickSub}</span>
         </div>
@@ -119,7 +119,7 @@ export default function CustomReport({ avail, o, setO, brOpts, SU, by }: { avail
         </div>
 
         {/* 2 · Period: quick choices plus From / To date pickers for any period. */}
-        <span className="text-[13px] font-semibold">2 · Which dates?</span>
+        <span className="text-[0.8125rem] font-semibold">2 · Which dates?</span>
         <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Quick periods">
           {P.map(([k, l, f, t]) => <button key={k} onClick={() => { setFrom(f); setTo(t); }} aria-pressed={activePreset === k} className={cx('text-xs px-3 py-1.5 rounded-full border', activePreset === k ? 'bg-black text-white border-black font-semibold' : 'border-line hover:bg-canvas')}>{l}</button>)}
         </div>
@@ -130,7 +130,7 @@ export default function CustomReport({ avail, o, setO, brOpts, SU, by }: { avail
         <span className="text-xs text-muted">{activePreset ? P.find((x) => x[0] === activePreset)![1] : 'Custom period'} · {days} day{days === 1 ? '' : 's'}</span>
 
         {/* 3 · Branch: Admin can pick any branch; a branch user is locked to their own. */}
-        <span className="text-[13px] font-semibold">3 · Which branch?</span>
+        <span className="text-[0.8125rem] font-semibold">3 · Which branch?</span>
         <Pills small opts={brOpts} value={o.br} onChange={(v) => setO({ ...o, br: v })} />
         {!SU && <span className="text-xs text-muted">🔒 You can report on your own branch only.</span>}
       </Card>

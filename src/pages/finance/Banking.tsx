@@ -18,7 +18,7 @@ export function Cashup({ c }: { c: Ctx }) {
   const variance = r2(counted - expected);
   const any = NOTES.some(([k]) => num(cnt[k] || '') > 0);
   const label = !any ? 'Difference' : Math.abs(variance) < 0.005 ? 'Exact — well done' : variance < 0 ? 'Short' : 'Over';
-  const tone = !any ? '' : Math.abs(variance) < 0.005 ? 'text-ok' : variance < 0 ? 'text-danger' : 'text-[#b26a00]';
+  const tone = !any ? '' : Math.abs(variance) < 0.005 ? 'text-ok' : variance < 0 ? 'text-danger' : 'text-[#935700]';
   const needWhy = any && Math.abs(variance) >= 1;
   const list = S.cus.filter((x) => (SU ? scope === 'all' || x.br === scope : isStaff ? x.by === me : x.br === myBr)).sort((a, b) => (a.day < b.day ? 1 : -1));
 
@@ -35,9 +35,9 @@ export function Cashup({ c }: { c: Ctx }) {
       <Card title="Count the drawer" sub={`${isStaff ? 'Your till' : bName(br) + ' · Till 1'} · ${dayTxt(TODAY)} · type how many of each note you have`}>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {NOTES.map(([k, v]) => (
-            <label key={k} className="flex flex-col gap-1 p-3 rounded-2xl bg-canvas text-[13px] font-semibold">
+            <label key={k} className="flex flex-col gap-1 p-3 rounded-2xl bg-canvas text-[0.8125rem] font-semibold">
               <span>{v ? `GHS ${k}` : k} <span className="font-normal text-muted">= {money(v ? v * num(cnt[k] || '') : num(cnt[k] || ''))}</span></span>
-              <input inputMode={v ? 'numeric' : 'decimal'} value={cnt[k] || ''} onChange={(e) => { setCnt((x) => ({ ...x, [k]: v ? e.target.value.replace(/\D/g, '').slice(0, 5) : e.target.value.replace(/[^0-9.]/g, '').slice(0, 8) })); setErr(''); }} placeholder="0" className="px-3 py-2 rounded-xl border border-line bg-white font-normal text-[15px]" />
+              <input inputMode={v ? 'numeric' : 'decimal'} value={cnt[k] || ''} onChange={(e) => { setCnt((x) => ({ ...x, [k]: v ? e.target.value.replace(/\D/g, '').slice(0, 5) : e.target.value.replace(/[^0-9.]/g, '').slice(0, 8) })); setErr(''); }} placeholder="0" className="px-3 py-2 rounded-xl border border-line bg-white font-normal text-[0.9375rem]" />
             </label>
           ))}
         </div>
@@ -55,7 +55,7 @@ export function Cashup({ c }: { c: Ctx }) {
       </Card>
       <Card title="Cash-up history" sub={SU ? 'All branches · newest first' : isStaff ? 'Your cash-ups' : `${bName(myBr)} branch`}>
         {list.length === 0 ? <span className="text-sm text-muted">No cash-ups yet.</span> : (
-          <T head={['Day', 'Branch · till', 'Expected', 'Counted', 'Difference']} rows={list.slice(0, 20).map((x) => [<span key="d">{dayTxt(x.day)}<br /><span className="text-xs text-muted">{x.by}</span></span>, <span key="w">{bName(x.br)} · {x.till}{x.note && <><br /><span className="text-xs text-muted">“{x.note}”</span></>}</span>, money(x.expected), money(x.counted), <b key="v" className={x.variance < 0 ? 'text-danger' : x.variance > 0 ? 'text-[#b26a00]' : 'text-ok'}>{x.variance ? (x.variance > 0 ? '+ ' : '− ') + money(Math.abs(x.variance)) : 'Exact'}</b>])} />
+          <T head={['Day', 'Branch · till', 'Expected', 'Counted', 'Difference']} rows={list.slice(0, 20).map((x) => [<span key="d">{dayTxt(x.day)}<br /><span className="text-xs text-muted">{x.by}</span></span>, <span key="w">{bName(x.br)} · {x.till}{x.note && <><br /><span className="text-xs text-muted">“{x.note}”</span></>}</span>, money(x.expected), money(x.counted), <b key="v" className={x.variance < 0 ? 'text-danger' : x.variance > 0 ? 'text-[#935700]' : 'text-ok'}>{x.variance ? (x.variance > 0 ? '+ ' : '− ') + money(Math.abs(x.variance)) : 'Exact'}</b>])} />
         )}
       </Card>
     </div>
@@ -101,17 +101,17 @@ export function Deposits({ c }: { c: Ctx }) {
   const form = (
     <Card title="Move takings to the bank" sub={`${bName(df.br)} · record the deposit with the slip or transaction ID`} actions={pop ? <button onClick={() => setPop(false)} aria-label="Close" className="w-9 h-9 rounded-full hover:bg-canvas text-xl">×</button> : undefined}>
       {SU && brs.length > 1 && <Pills opts={FBR.filter((b) => brs.includes(b.id)).map((b) => [b.id, b.name] as [string, string])} value={df.br} onChange={(v) => up({ br: v })} />}
-      <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Which days are you sending</span><Pills opts={[['one', 'One day'], ['range', 'A range of days'], ['week', 'Last 7 days']]} value={df.mode} onChange={(v) => up({ mode: v })} /></div>
+      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Which days are you sending</span><Pills opts={[['one', 'One day'], ['range', 'A range of days'], ['week', 'Last 7 days']]} value={df.mode} onChange={(v) => up({ mode: v })} /></div>
       <Pills small opts={[['cash', SRC.cash], ['momo', SRC.momo], ['ghpay', SRC.ghpay]]} value={df.src} onChange={(v) => up({ src: v, acc: v === 'cash' ? 'gcb' : 'eco' })} />
       <div className="flex gap-3 flex-wrap">
         {df.mode === 'one' && <Field label="Takings from (day)" type="date" value={df.day} onChange={(v) => up({ day: v })} />}
         {df.mode === 'range' && <><Field label="From" type="date" value={df.from} onChange={(v) => up({ from: v })} /><Field label="To" type="date" value={df.to} onChange={(v) => up({ to: v })} /></>}
-        {df.mode === 'week' && <div className="flex flex-col gap-1 text-[13px] font-semibold flex-1">Days included<span className="font-normal text-muted py-2.5">{dayTxt(days[days.length - 1])} – {dayTxt(days[0])}</span></div>}
+        {df.mode === 'week' && <div className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1">Days included<span className="font-normal text-muted py-2.5">{dayTxt(days[days.length - 1])} – {dayTxt(days[0])}</span></div>}
         <Field label="Amount (GHS)" inputMode="decimal" value={df.amount} onChange={(v) => up({ amount: v.replace(/[^0-9.]/g, '') })} ph={suggested ? suggested.toFixed(2) : '0.00'} />
       </div>
       <span className="text-xs text-muted">{suggested ? `Still to bank for these days: ${money(suggested)}. Leave the amount blank to use it.` : 'Nothing is waiting to be banked for these days.'}</span>
       {breakdown.length > 1 && <div className="p-3 rounded-2xl bg-canvas text-sm">{breakdown.map((x) => <div key={x.d} className="flex justify-between"><span>{dayTxt(x.d)}</span><span>{money(x.amt)}</span></div>)}</div>}
-      <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Send to the bank or keep at the store</span><Pills small opts={accs.map((a) => [a.id, a.name] as [string, string])} value={df.acc} onChange={(v) => up({ acc: v })} /></div>
+      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Send to the bank or keep at the store</span><Pills small opts={accs.map((a) => [a.id, a.name] as [string, string])} value={df.acc} onChange={(v) => up({ acc: v })} /></div>
       <div className="flex gap-3 flex-wrap">
         <Field label={isMomo ? 'Transaction ID' : 'Bank slip number'} value={df.slip} onChange={(v) => up({ slip: v })} ph={isMomo ? 'e.g. 77412039' : 'e.g. GCB-552188'} />
         <Field label="Note (optional)" value={df.note} onChange={(v) => up({ note: v })} />
@@ -192,13 +192,13 @@ export function Moves({ c }: { c: Ctx }) {
     <div className="grid gap-6 2xl:grid-cols-[1fr_1fr] items-start">
       <Card title="Record a money movement" sub={needsOk ? 'Movements above your level go to the Admin for approval' : 'Every movement is recorded against your name'}>
         <Pills small opts={myTypes.map((x) => [x[0], x[1]] as [string, string])} value={type} onChange={pick} />
-        <span className="text-[13px] text-sub px-3 py-2 rounded-xl bg-canvas">{t[3]}</span>
+        <span className="text-[0.8125rem] text-sub px-3 py-2 rounded-xl bg-canvas">{t[3]}</span>
         <div className="flex gap-3 flex-wrap">
           <Field label="Amount (GHS)" inputMode="decimal" value={f.amount} onChange={(v) => setF({ ...f, amount: v.replace(/[^0-9.]/g, '').slice(0, 12) })} ph="0.00" />
           <Field label={payee ? 'Paid to (name) and reference' : 'Reference'} value={f.ref} onChange={(v) => setF({ ...f, ref: v })} ph={payee ? 'e.g. Volta Electronics · INV 2231' : 'e.g. slip or transfer ref'} />
         </div>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">From</span><Pills small opts={fromOpts.map((id) => [id, placeName(id, S)] as [string, string])} value={f.from} onChange={(v) => setF({ ...f, from: v })} /></div>
-        <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">To</span><Pills small opts={toOpts.map((id) => [id, placeName(id, S)] as [string, string])} value={f.to} onChange={(v) => setF({ ...f, to: v })} /></div>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">From</span><Pills small opts={fromOpts.map((id) => [id, placeName(id, S)] as [string, string])} value={f.from} onChange={(v) => setF({ ...f, from: v })} /></div>
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">To</span><Pills small opts={toOpts.map((id) => [id, placeName(id, S)] as [string, string])} value={f.to} onChange={(v) => setF({ ...f, to: v })} /></div>
         <Field label="Note (optional)" value={f.note} onChange={(v) => setF({ ...f, note: v })} />
         {err && <span role="alert" className="text-sm text-danger">{err}</span>}
         <button onClick={go} className="btn-primary">{needsOk ? 'Send for approval' : 'Record movement'}{num(f.amount) ? ` · ${money(num(f.amount))}` : ''}</button>

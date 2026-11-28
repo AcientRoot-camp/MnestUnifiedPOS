@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
-import Logo, { Wordmark } from '../components/Logo';
+import { BRAND_TEAL_TEXT } from '../components/Logo';
 import { ACCOUNTS, BRANCHES, type Account } from '../data/nav';
 import { useSession } from '../lib/session';
 import { readKey } from '../lib/persist';
@@ -103,30 +103,35 @@ export default function Login() {
         ))}
       </div>
       </div>
-      <main className="relative w-full max-w-[460px] px-4 pt-10 pb-[180px] flex flex-col gap-[18px]">
+      <main className="relative w-full max-w-[460px] px-4 pt-10 pb-20 flex flex-col gap-[18px]">
         {/* "Install MNest UnifiedPOS" card: top right on wide screens, top of the page otherwise, until closed. */}
         <LoginInstall />
         <div className="flex flex-col items-center gap-2 text-center">
-          {/* The logo file has the old "eCom" wordmark baked in, so the artwork is cropped above it and the name is
-              set below it: the MNEST logo image in place of the word "MNest", then teal "UnifiedPOS". */}
-          <span className="drop-shadow-[0_6px_14px_rgba(0,0,0,0.12)]"><Logo size={112} navy textClass="text-[30px]" logoWord /></span>
+          {/* Sign-in logo: the same MNEST Systems mark used in the faint background pattern (public/assets/
+              mnest-logo-tight.svg), in full colour, with the product name "UnifiedPOS" below it. "MNEST" is not
+              repeated under the logo (the logo already spells it). role="img" + aria-label gives screen readers the
+              full name once. */}
+          <span role="img" aria-label="MNest UnifiedPOS" className="flex flex-col items-center gap-3 drop-shadow-[0_6px_14px_rgba(0,0,0,0.12)]">
+            <img src="/assets/mnest-logo-tight.svg" alt="" className="block w-[7.5rem] h-auto" />
+            <span className="font-extrabold tracking-[-0.02em] leading-none text-[1.875rem]" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
+          </span>
         </div>
         {/* Frosted, see-through card: the MNest logo pattern shows through; fields stay solid white so text is easy to read. */}
         <section aria-labelledby="li-h" className="mt-6 bg-white/25 backdrop-blur-[1px] border-2 border-brand rounded-4xl p-6 flex flex-col gap-4 shadow-card">
           <div className="-m-6 mb-0 px-6 pt-[22px] pb-5 bg-brand text-white rounded-t-[26px] text-center flex flex-col gap-1">
-            <h1 id="li-h" className="m-0 text-[26px] font-medium tracking-tightest">{chg ? 'Choose a new password' : acc ? `Welcome, ${acc.name.split(' ')[0]}` : 'Sign in to your account'}</h1>
+            <h1 id="li-h" className="m-0 text-[1.625rem] font-medium tracking-tightest">{chg ? 'Choose a new password' : acc ? `Welcome, ${acc.name.split(' ')[0]}` : 'Sign in to your account'}</h1>
             <span className="text-sm">{chg ? 'Your password and passcode were verified. One more step.' : acc ? 'Enter your personal 6-digit passcode to finish signing in.' : 'Everyone uses their own account, so every sale, refund and change is recorded against the person who made it.'}</span>
           </div>
           {!acc ? (
             <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
               <div className="flex flex-col gap-2">
-                <span id="br-l" className="text-[13px] font-semibold text-center">Choose the branch you are working at</span>
-                <select aria-labelledby="br-l" value={branch} onChange={(e) => setBranch(e.target.value)} className="text-[15px] px-3.5 py-3 min-h-12 rounded-[14px] border border-[#d9d9d9] bg-white w-full">
+                <span id="br-l" className="text-[0.8125rem] font-semibold text-center">Choose the branch you are working at</span>
+                <select aria-labelledby="br-l" value={branch} onChange={(e) => setBranch(e.target.value)} className="text-[0.9375rem] px-3.5 py-3 min-h-12 rounded-[14px] border border-[#d9d9d9] bg-white w-full">
                   <option value="">Select your branch…</option>
                   <option value="all">All branches (Admin only)</option>
                   {BRANCHES.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
-                <span className="text-[13px] font-semibold mt-1 text-center">Sign in with your username and password</span>
+                <span className="text-[0.8125rem] font-semibold mt-1 text-center">Sign in with your username and password</span>
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="li-em" className="label inline-flex items-center gap-1.5"><Icon name="user" size={15} /> Username</label>
@@ -141,7 +146,7 @@ export default function Login() {
                 </div>
               </div>
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden"><label htmlFor="li-web">Website</label><input id="li-web" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></div>
-              <button type="submit" className="btn-primary text-[15px] min-h-12">Sign in</button>
+              <button type="submit" className="btn-primary text-[0.9375rem] min-h-12">Sign in</button>
             </form>
           ) : chg ? (
             <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); savePw(); }}>
@@ -154,7 +159,7 @@ export default function Login() {
             </form>
           ) : (
             <div className="flex flex-col items-center gap-2.5">
-              <span className="text-[13px] text-muted">Passcode for @{acc.username}</span>
+              <span className="text-[0.8125rem] text-muted">Passcode for @{acc.username}</span>
               {touch ? (
                 <input autoFocus aria-label="Your 6-digit passcode" type="password" inputMode="numeric" maxLength={6} value={pin} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setPin(v); setErr(''); if (v.length === 6) checkPin(v); }} placeholder="••••••" className="text-2xl tracking-[0.5em] text-center px-4 py-3 rounded-2xl border border-line w-full" />
               ) : (
@@ -166,7 +171,7 @@ export default function Login() {
               <button onClick={() => { setAcc(null); setPin(''); setPw(''); }} className="text-sm underline text-muted">Not {acc.name.split(' ')[0]}? Go back</button>
             </div>
           )}
-          {err && <span role="alert" className="text-[13px] text-danger text-center">{err}</span>}
+          {err && <span role="alert" className="text-[0.8125rem] text-danger text-center">{err}</span>}
           <span className="text-xs text-muted text-center">
             Forgot your login details? Contact your Admin.
             <br />
@@ -174,11 +179,18 @@ export default function Login() {
           </span>
         </section>
       </main>
-      {/* Page footer: full width, pinned to the bottom edge, about 150px tall, text centred in it. */}
-      <footer className="fixed inset-x-0 bottom-0 z-10 h-[150px] bg-black text-white text-center px-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
-        {/* `dark` puts the wordmark in a white pill so the navy MNEST logo and teal "UnifiedPOS" stay readable on black. */}
-        <Wordmark dark logo className="text-[18px]" />
-        <span className="text-[16px] leading-tight font-normal">The Power of your business with Technology</span>
+      {/* Page footer: a slim black bar pinned to the bottom, running edge to edge, with the tagline in small text.
+          (The MNest wordmark was removed from here at the owner's request; the logo above the sign-in card stays.)
+          pb-safe space: env(safe-area-inset-bottom) keeps the text clear of the iPhone home indicator. */}
+      <footer className="fixed inset-x-0 bottom-0 z-10 min-h-9 bg-black text-white text-center px-4 py-2 flex items-center justify-center" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
+        {/* Tagline in sentence case, set in an italic serif for a refined, professional feel. The font stack uses serif
+            faces already on the device (Iowan Old Style on Apple, Palatino or Georgia elsewhere), so nothing extra
+            loads. Short hairlines either side frame it on the slim bar; they hide on very narrow phones. */}
+        <span className="flex items-center gap-3">
+          <span aria-hidden className="max-[360px]:hidden w-6 h-px bg-white/40" />
+          <span className="text-[0.8125rem] leading-tight italic tracking-[0.02em] text-white/90" style={{ fontFamily: "'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif" }}>The power of your business with technology</span>
+          <span aria-hidden className="max-[360px]:hidden w-6 h-px bg-white/40" />
+        </span>
       </footer>
     </div>
   );

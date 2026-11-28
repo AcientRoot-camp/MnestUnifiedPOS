@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router-dom';
 import { navName, type Web } from '../../data/web';
 import { usePersist } from '../../lib/persist';
 import { cx } from '../../lib/format';
+import { adinkraBg, ADINKRA_SIZE } from '../../lib/adinkra';
 import { useShop } from './ctx';
 import { BIZ, BR_INFO, NAVY, dirHref, embedHref, ini, mapsHref, money, waHref } from './model';
 import { COMPANY_LOGO, POWERED_BY_LOGO, companyLogo } from '../../lib/brand';
@@ -54,8 +55,31 @@ export function Skeleton() {
   );
 }
 
+/* ---- Promo bar state shared with TopStrip ----
+   On phones the black TopStrip, the yellow PromoBar and the header together took about a fifth of the screen, so
+   phones show one top bar at a time: the PromoBar while it is up, and the TopStrip again once it is closed. Both
+   components need to know whether the PromoBar is showing, so its "closed" key lives in this tiny shared store
+   (in memory only, so a reload shows the offer again, as before). */
+let promoClosed = '';
+const promoSubs = new Set<() => void>();
+/** usePromoClosed: returns [closedKey, setClosedKey]; every subscriber re-renders when the key changes. */
+function usePromoClosed(): [string, (k: string) => void] {
+  const v = useSyncExternalStore((f) => { promoSubs.add(f); return () => { promoSubs.delete(f); }; }, () => promoClosed);
+  return [v, (k: string) => { promoClosed = k; promoSubs.forEach((f) => f()); }];
+}
+/** promoOf: the live banner discount code (if any) and the key the PromoBar is dismissed under ('' = no bar). */
+function promoOf(W: Web) {
+  const now = Date.now();
+  const promo = W.codes.find((c) => c.banner && !c.paused && new Date(c.from).getTime() <= now && new Date(c.to).getTime() >= now);
+  const key = promo ? promo.code : W.site.announceOn ? 'ann' : '';
+  return { promo, key };
+}
+
 export function TopStrip() {
   const { W } = useShop();
+  // Hidden on phones while the PromoBar is showing (see promoOf above). Staff keep it: it holds their back-office link.
+  const [closed] = usePromoClosed();
+  const pk = promoOf(W).key;
   const sd = W.zones.filter((z) => z.on && /same/i.test(z.eta)).map((z) => (/kumasi/i.test(z.name) ? 'Kumasi' : z.name.split(/[,/(]/)[0].trim()));
   const towns = Array.from(new Set(sd.map((t) => (/osu|legon|accra|labone|cantonments/i.test(t) ? 'Accra' : t))));
   const freeBar = W.freeOn && W.freeOver > 0 ? `Free delivery${towns.length ? ' in ' + towns.join(', ') : ''} on orders over ${money(W.freeOver).replace('.00', '')}` : `Same-day delivery${towns.length ? ' in ' + towns.join(', ') : ''}`;
@@ -74,7 +98,7 @@ export function TopStrip() {
     </span>
   );
   return (
-    <div className="bg-black text-white text-[12.5px] px-[var(--gut)] py-2 flex items-center gap-4">
+    <div className={cx('bg-black text-white text-[0.78125rem] px-[var(--gut)] py-2 flex items-center gap-4', pk && closed !== pk && !staff && 'max-sm:hidden')}>
       {/* Marquee: the message scrolls right to left in a loop (index.css .marquee). The run is drawn twice so the
           loop has no gap; the copy is hidden from screen readers. Hover or keyboard focus pauses it, and it stays
           still for visitors whose device asks for reduced motion. */}
@@ -89,11 +113,9 @@ export function TopStrip() {
 
 export function PromoBar() {
   const { W } = useShop();
-  const [closed, setClosed] = useState('');
-  const now = Date.now();
-  const promo = W.codes.find((c) => c.banner && !c.paused && new Date(c.from).getTime() <= now && new Date(c.to).getTime() >= now);
+  const [closed, setClosed] = usePromoClosed();
+  const { promo, key } = promoOf(W);
   const txt = promo ? (promo.type === 'pct' ? `${promo.value}% off${promo.min ? ` orders over ${money(promo.min)}` : ''} with code` : promo.type === 'cash' ? `${money(promo.value)} off with code` : 'Free delivery with code') : '';
-  const key = promo ? promo.code : W.site.announceOn ? 'ann' : '';
   if (!key || closed === key) return null;
   return (
     <div role="region" aria-label={promo ? 'Discount code' : 'Announcement'} className="bg-[#f2b705] text-black text-sm px-[var(--gut)] py-2 flex items-center justify-center gap-3 text-center">
@@ -112,7 +134,7 @@ function BizMark({ W, light = true }: { W: Web; light?: boolean }) {
       <img src={W.site.logo || companyLogo()} alt="" className={cx('w-11 h-11 sm:w-14 sm:h-14 object-contain flex-none', light && 'bg-white rounded-xl p-1')} />
       {/* Very narrow phones (under 380px): logo only, so the name is never cut off; the home button still announces the name.
           min-w-0 + truncate stay as a safety net for unusually long names. */}
-      <span className={cx('max-sm:hidden flex flex-col min-w-0 text-left font-bold text-[11px] sm:text-[13px] leading-[1.1] uppercase tracking-[.06em] sm:tracking-[.08em]', light ? 'text-white' : 'text-black')}>{n.split(/\s+/).filter(Boolean).map((w, i) => <span key={i} className="block whitespace-nowrap truncate">{w}</span>)}</span>
+      <span className={cx('max-sm:hidden flex flex-col min-w-0 text-left font-bold text-[0.6875rem] sm:text-[0.8125rem] leading-[1.1] uppercase tracking-[.06em] sm:tracking-[.08em]', light ? 'text-white' : 'text-black')}>{n.split(/\s+/).filter(Boolean).map((w, i) => <span key={i} className="block whitespace-nowrap truncate">{w}</span>)}</span>
     </span>
   );
 }
@@ -153,14 +175,20 @@ export function Header() {
   const loc = useLocation();
   useEffect(() => { setMob(false); setMenu(false); }, [loc.pathname]);
   const extra = W.pages.filter((p) => !p.builtin && !p.policy && p.live && p.inNav);
-  const links: ([string, () => void] | [string, () => void, string])[] = [
-    [navName(W, 'shop'), () => go('')],
-    ...(['about', 'branches', 'contact'] as const).filter((k) => pageOn(W, k)).map((k) => [navName(W, k), () => go(k), k] as [string, () => void, string]),
-    ...(pageOn(W, 'updates') && W.updates.some((u) => u.live) ? [[navName(W, 'updates'), () => go('updates')] as [string, () => void]] : []),
-    ...(pageOn(W, 'faqs') ? [[navName(W, 'faqs'), () => go('faqs')] as [string, () => void]] : []),
-    ...extra.map((p) => [p.title, () => go(`pages/${p.slug}`)] as [string, () => void]),
-    [navName(W, 'track'), () => s.setMd({ k: 'look' })],
+  // Title-bar links. to = the route the link opens ('' = home), used to mark the page you are on; k = the
+  // data-nav hook the search-row measurement uses; Track order opens a pop-up, so it has no route and is never active.
+  const links: { l: string; f: () => void; k?: string; to?: string }[] = [
+    { l: navName(W, 'shop'), f: () => go(''), to: '' },
+    ...(['about', 'branches', 'contact'] as const).filter((k) => pageOn(W, k)).map((k) => ({ l: navName(W, k), f: () => go(k), k, to: k })),
+    ...(pageOn(W, 'updates') && W.updates.some((u) => u.live) ? [{ l: navName(W, 'updates'), f: () => go('updates'), to: 'updates' }] : []),
+    ...(pageOn(W, 'faqs') ? [{ l: navName(W, 'faqs'), f: () => go('faqs'), to: 'faqs' }] : []),
+    ...extra.map((p) => ({ l: p.title, f: () => go(`pages/${p.slug}`), to: `pages/${p.slug}` })),
+    { l: navName(W, 'track'), f: () => s.setMd({ k: 'look' }) },
   ];
+  /** isOn: true when the link's page is the one being viewed. Shop also stays active on a product page (/p/:id),
+   *  which is part of shopping; other links match their route and anything under it. */
+  const here = loc.pathname.replace(/^\/+|\/+$/g, '');
+  const isOn = (to?: string) => to !== undefined && (to === '' ? here === '' || here.startsWith('p/') : here === to || here.startsWith(`${to}/`));
   // "See all products": filter the shop by the words and scroll to the products.
   const doSearch = () => { setPanel(false); go(''); setTimeout(() => document.getElementById('featured')?.scrollIntoView({ behavior: 'smooth' }), 60); };
   const menuItems: [string, string, string][] = [['My account', 'account', ''], ['Orders', 'account/orders', String(me?.orders.length || 0)], ['Addresses', 'account/addresses', String(me?.addr.length || 0)], ['Wishlist', 'account/wishlist', String(wish.length)], ['Login & security', 'account/security', ''], ['Privacy & data', 'account/privacy', '']];
@@ -172,7 +200,8 @@ export function Header() {
           <button onClick={() => go('')} aria-label={`${bizName(W)} · home`} className="min-w-0"><BizMark W={W} /></button>
           <nav aria-label="Shop" className="hidden xl:flex items-center ml-3 min-w-0 overflow-x-auto">
             {/* Hover / keyboard focus: gold text (#d4af5a, the colour of the page-header eyebrows such as "We are here to help"). */}
-            {links.map(([l, f, k]) => <button key={l} onClick={f} data-nav={k} className="text-[15px] px-3 py-3 rounded-full whitespace-nowrap transition-colors hover:text-[#d4af5a] focus-visible:text-[#d4af5a]">{l}</button>)}
+            {/* The current page's link stays in the hover gold (and is announced as the current page). */}
+            {links.map(({ l, f, k, to }) => <button key={l} onClick={f} data-nav={k} aria-current={isOn(to) ? 'page' : undefined} className={cx('text-[0.9375rem] px-3 py-3 rounded-full whitespace-nowrap transition-colors hover:text-[#d4af5a] focus-visible:text-[#d4af5a]', isOn(to) && 'text-[#d4af5a]')}>{l}</button>)}
           </nav>
         </div>
         <div className="flex items-center gap-0.5 sm:gap-1.5 flex-none">
@@ -186,7 +215,7 @@ export function Header() {
               <button onClick={() => setMenu(!menu)} aria-haspopup="menu" aria-expanded={menu} className="flex items-center gap-2 h-10 pl-1 pr-3 rounded-full bg-white/10 hover:bg-white/20 text-sm font-semibold"><span className="relative w-8 h-8 rounded-full bg-white text-black flex items-center justify-center text-xs font-bold">{ini(me.name)}{hat && <ChristmasHat size={20} className="absolute left-1/2 -top-[11px] -translate-x-[20%] rotate-[14deg]" />}</span><span className="hidden sm:inline">{me.name.split(' ')[0]}</span><Svg d="chev" size={16} /></button>
               {menu && (
                 <div role="menu" aria-label="Your account" className="absolute right-0 top-12 w-72 bg-white text-black rounded-3xl shadow-card border border-line p-2 z-50">
-                  <div className="flex items-center gap-3 p-3 border-b border-line"><span className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-sm font-bold">{ini(me.name)}</span><span className="flex flex-col min-w-0"><strong className="text-sm">{me.name}</strong><span className="text-xs text-muted truncate">{me.email}</span><span className={cx('text-[11px] font-semibold', me.verified ? 'text-ok' : 'text-[#b26a00]')}>{me.verified ? '✓ Verified' : 'Email not verified'}</span></span></div>
+                  <div className="flex items-center gap-3 p-3 border-b border-line"><span className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-sm font-bold">{ini(me.name)}</span><span className="flex flex-col min-w-0"><strong className="text-sm">{me.name}</strong><span className="text-xs text-muted truncate">{me.email}</span><span className={cx('text-[0.6875rem] font-semibold', me.verified ? 'text-ok' : 'text-[#935700]')}>{me.verified ? '✓ Verified' : 'Email not verified'}</span></span></div>
                   {menuItems.map(([l, p, n]) => <button key={l} role="menuitem" onClick={() => go(p)} className="w-full flex justify-between px-3 py-2.5 rounded-2xl hover:bg-canvas text-sm"><span>{l}</span><span className="text-muted">{n}</span></button>)}
                   <button role="menuitem" onClick={s.signOut} className="w-full flex items-center gap-2 px-3 py-2.5 rounded-2xl hover:bg-canvas text-sm text-danger"><Svg d="out" size={16} />Sign out</button>
                 </div>
@@ -195,13 +224,13 @@ export function Header() {
           )}
           {/* Signed in, tablet and desktop: a sign-out icon beside the account menu (phones sign out from the menu). */}
           {me && <button onClick={s.signOut} aria-label="Sign out" title="Sign out" className="hidden sm:flex w-11 h-11 rounded-full hover:bg-white/10 items-center justify-center"><Svg d="out" /></button>}
-          <button onClick={() => s.setCd({ open: true, tab: 'wish', note: '' })} aria-label={`Wishlist, ${wish.length} saved`} title="Wishlist" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-xl">♡{wish.length > 0 && <span className="absolute top-0.5 right-0.5 min-w-5 h-5 px-1 rounded-full bg-danger text-[11px] font-bold flex items-center justify-center">{wish.length}</span>}</button>
-          <button onClick={() => s.setCd({ open: true, tab: 'cart', note: '' })} aria-label={`Basket, ${count} items`} title="Basket" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-black flex items-center justify-center"><Svg d="bag" /><span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-danger text-white text-[11px] font-bold flex items-center justify-center">{count}</span></button>
+          <button onClick={() => s.setCd({ open: true, tab: 'wish', note: '' })} aria-label={`Wishlist, ${wish.length} saved`} title="Wishlist" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full hover:bg-white/10 flex items-center justify-center text-xl">♡{wish.length > 0 && <span className="absolute top-0.5 right-0.5 min-w-5 h-5 px-1 rounded-full bg-danger text-[0.6875rem] font-bold flex items-center justify-center">{wish.length}</span>}</button>
+          <button onClick={() => s.setCd({ open: true, tab: 'cart', note: '' })} aria-label={`Basket, ${count} items`} title="Basket" className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white text-black flex items-center justify-center"><Svg d="bag" /><span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-danger text-white text-[0.6875rem] font-bold flex items-center justify-center">{count}</span></button>
         </div>
       </div>
       {mob && (
         <nav id="shop-mobnav" aria-label="Shop menu" className="xl:hidden flex flex-col px-[var(--gut)] pb-4 gap-1 border-t border-white/10">
-          {links.map(([l, f]) => <button key={l} onClick={() => { setMob(false); f(); }} className="group text-left text-[15px] py-3 border-b border-white/10 flex justify-between transition-colors hover:text-[#d4af5a]"><span>{l}</span><span className="text-white/50 group-hover:text-[#d4af5a]">›</span></button>)}
+          {links.map(({ l, f, to }) => <button key={l} onClick={() => { setMob(false); f(); }} aria-current={isOn(to) ? 'page' : undefined} className={cx('group text-left text-[0.9375rem] py-3 border-b border-white/10 flex justify-between transition-colors hover:text-[#d4af5a]', isOn(to) && 'text-[#d4af5a]')}><span>{l}</span><span className={cx('group-hover:text-[#d4af5a]', isOn(to) ? 'text-[#d4af5a]' : 'text-white/50')}>›</span></button>)}
           {!me ? <button onClick={() => { setMob(false); s.setAuth('in'); }} className="mt-2 h-11 rounded-full bg-white text-black font-semibold">Sign in / Sign up</button> : <button onClick={() => { setMob(false); s.signOut(); }} className="mt-2 h-11 rounded-full border border-white/40 font-semibold">Sign out</button>}
         </nav>
       )}
@@ -209,7 +238,7 @@ export function Header() {
         <div role="search" className="w-full flex items-center gap-2 h-12 pl-4 pr-2 rounded-full bg-white text-black border-2 border-transparent transition-[border-color,box-shadow] duration-150 focus-within:border-[#0b5c5c] focus-within:shadow-[0_0_0_4px_rgba(11,92,92,0.25)]">
           <Svg d="search" size={18} className="text-muted flex-none" />
           <label htmlFor="shop-q" className="sr-only">Search the shop</label>
-          <input id="shop-q" autoFocus value={q} onChange={(e) => { setQ(e.target.value); setPanel(true); }} onFocus={() => setPanel(true)} onKeyDown={(e) => { if (panel && panelRef.current?.key(e)) return; if (e.key === 'Enter') doSearch(); if (e.key === 'Escape') { if (panel) setPanel(false); else setSrch(false); } }} placeholder="Search products, help, policies and more" aria-autocomplete="list" aria-expanded={panel && q.trim().length >= 2} className="flex-1 min-w-0 bg-transparent border-0 outline-none ring-0 shadow-none focus:outline-none focus:ring-0 text-[15px]" />
+          <input id="shop-q" autoFocus value={q} onChange={(e) => { setQ(e.target.value); setPanel(true); }} onFocus={() => setPanel(true)} onKeyDown={(e) => { if (panel && panelRef.current?.key(e)) return; if (e.key === 'Enter') doSearch(); if (e.key === 'Escape') { if (panel) setPanel(false); else setSrch(false); } }} placeholder="Search products, help, policies and more" aria-autocomplete="list" aria-expanded={panel && q.trim().length >= 2} className="flex-1 min-w-0 bg-transparent border-0 outline-none ring-0 shadow-none focus:outline-none focus:ring-0 text-[0.9375rem]" />
           {q && <button onClick={() => setQ('')} className="text-sm text-muted px-2 underline">Clear</button>}
         </div>
         {/* Everything on the store: products, Help & policies, FAQs, branches, pages and news (search.ts). */}
@@ -223,8 +252,21 @@ const SOC: [string, string][] = [['tiktok', 'TikTok'], ['instagram', 'Instagram'
 const socHref = (k: string, v: string) => (!v ? '#' : /^https?:\/\//.test(v) ? v : k === 'whatsapp' ? waHref(v) : `https://www.${k === 'x' ? 'x' : k}.com/${v.replace(/^@/, '')}`);
 
 /**
+ * Payment logos for the footer "We accept" strip: [image, name]. The images in public/assets/pay are brand-colour
+ * stand-ins drawn as 112x40 SVG badges; to use the official artwork, replace a file with one of the same name.
+ */
+const PAY_LOGOS: [string, string][] = [
+  ['/assets/pay/mtn-momo.svg', 'MTN MoMo'],
+  ['/assets/pay/telecel-cash.svg', 'Telecel Cash'],
+  ['/assets/pay/airteltigo-money.svg', 'AirtelTigo Money'],
+  ['/assets/pay/paystack.svg', 'Paystack'],
+  ['/assets/pay/ghpay.svg', 'GhPay'],
+  ['/assets/pay/bank-transfer.svg', 'Bank transfer'],
+];
+
+/**
  * Premium store footer: deep navy with a gold hairline, four columns (brand + social, Explore + email offers,
- * Help & policies, main shop + map) and a bottom bar (MNEST Systems 2026 · payment methods · Powered by).
+ * Help & policies, main shop + map), an Adinkra symbol texture, and a bottom bar (payment logos · Powered by).
  */
 export function Footer() {
   const { W, go, say, setCookies, setMd } = useShop();
@@ -236,8 +278,8 @@ export function Footer() {
   const pol = W.pages.filter((p) => p.policy || (!p.builtin && p.live && p.inFooter));
   const explore = (['about', 'branches', 'contact', 'careers', 'faqs', 'reviews', 'updates'] as const).filter((k) => pageOn(W, k));
   const GOLD = '#d4af5a';
-  const head = 'text-[11px] font-semibold uppercase tracking-[.22em]';
-  const link = 'text-left text-[14px] text-white/75 w-fit transition-colors hover:text-[#d4af5a] focus-visible:text-[#d4af5a]';
+  const head = 'text-[0.6875rem] font-semibold uppercase tracking-[.22em]';
+  const link = 'hit text-left text-[0.875rem] text-white/75 w-fit transition-colors hover:text-[#d4af5a] focus-visible:text-[#d4af5a]';
   // Phones only: which link section is open (Explore / Help & policies fold away so the footer stays short).
   const [acc, setAcc] = useState('');
   const exploreItems: [string, () => void][] = explore.map((k) => [navName(W, k), () => go(k)]);
@@ -259,19 +301,23 @@ export function Footer() {
   // Email offers field + Join button, shared by the desktop column and the phone card.
   const newsRow = (
     <>
-      <div className="flex items-center gap-1 h-12 pl-4 pr-1 rounded-full bg-white/[.07] ring-1 ring-white/15 focus-within:ring-[#d4af5a] transition-shadow"><input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email for offers" className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-white/40 outline-none focus-visible:outline-none" /><button onClick={() => { if (!/^\S+@\S+\.\S+$/.test(email)) return setNm('Type a valid email address.'); setNm('Thanks · you will get our offers by email.'); setEmail(''); }} className="h-10 px-4 rounded-full text-sm font-semibold text-black" style={{ background: GOLD }}>Join</button></div>
+      <div className="flex items-center gap-1 h-12 pl-4 pr-1 rounded-full bg-white/[.07] ring-1 ring-white/15 focus-within:ring-[#d4af5a] transition-shadow"><input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" aria-label="Email for offers" className="self-stretch flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-white/40 outline-none focus-visible:outline-none" /><button onClick={() => { if (!/^\S+@\S+\.\S+$/.test(email)) return setNm('Type a valid email address.'); setNm('Thanks · you will get our offers by email.'); setEmail(''); }} className="h-10 px-4 rounded-full text-sm font-semibold text-black" style={{ background: GOLD }}>Join</button></div>
       {nm && <span role="status" className="text-xs text-white/70">{nm}</span>}
     </>
   );
   return (
     <footer className="relative text-white mt-16" style={{ background: 'linear-gradient(180deg, #16123a 0%, #0b0920 100%)' }}>
       <span aria-hidden className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, transparent, ${GOLD}, transparent)` }} />
+      {/* Adinkra texture (lib/adinkra.ts) in gold, drawn large (540x360 tile, about 86px symbols). Decorative only, so hidden from screen readers and click-through. The
+          content blocks below are `relative` so they paint above this layer (and the map is never tinted). */}
+      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.1]" style={{ backgroundImage: adinkraBg('#d4af5a'), backgroundSize: ADINKRA_SIZE, backgroundPosition: 'center top' }} />
       {/* Phones (under 640px): one centred column · brand, email offers card, fold-away link sections, main shop card.
           Tablet and desktop: the columns grid, unchanged. Phone-only and desktop-only blocks use sm:hidden / hidden sm:flex. */}
-      <div className="px-[var(--gut)] pt-12 sm:pt-14 pb-10 grid gap-8 sm:gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] items-start">
-        {/* Brand: logo, name, location line, short about, social icons (centred on phones). */}
+      <div className="relative px-[var(--gut)] pt-12 sm:pt-14 pb-10 grid gap-8 sm:gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_auto] items-start">
+        {/* Brand: logo, name, short about, social icons (centred on phones). The gold location line under the name
+            ("Accra · Kumasi") was removed at the owner's request. */}
         <div className="flex flex-col gap-4 min-w-0 max-sm:items-center max-sm:text-center">
-          <span className="flex items-center gap-3 max-sm:flex-col max-sm:gap-2.5"><img src={W.site.logo || companyLogo()} alt="" className="w-12 h-12 max-sm:w-16 max-sm:h-16 object-contain bg-white rounded-2xl p-1.5" /><span className="flex flex-col max-sm:items-center"><span className="text-lg max-sm:text-xl font-semibold leading-tight" aria-label={n}>{n}</span>{W.site.footerLine && <span className="text-xs" style={{ color: GOLD }}>{W.site.footerLine}</span>}</span></span>
+          <span className="flex items-center gap-3 max-sm:flex-col max-sm:gap-2.5"><img src={W.site.logo || companyLogo()} alt="" className="w-12 h-12 max-sm:w-16 max-sm:h-16 object-contain bg-white rounded-2xl p-1.5" /><span className="flex flex-col max-sm:items-center"><span className="text-lg max-sm:text-xl font-semibold leading-tight" aria-label={n}>{n}</span></span></span>
           {/* Short about text, address and hours are full white (requested) so they read clearly on the dark footer. */}
           {W.about.short && <p className="m-0 text-sm leading-6 text-white max-w-sm line-clamp-4">{W.about.short}</p>}
           <div className="flex flex-col gap-2.5 max-sm:items-center">
@@ -331,23 +377,26 @@ export function Footer() {
           <span className="w-0 min-w-full text-sm text-white">{main.address}</span>
           {/* Opening hours: one line per "·" part (e.g. "Mon–Sat 7:30–21:00" / "Sun 10:00–18:00") so times never split mid-range. */}
           <span className="w-0 min-w-full text-sm text-white flex flex-col">{(mainW?.hours || main.open).split(/\s*·\s*/).map((t) => <span key={t}>{t}</span>)}</span>
-          <div className="w-0 min-w-full flex flex-wrap gap-x-3 gap-y-1 mt-1 lg:justify-end max-sm:justify-center"><a href={dirHref(main.address)} target="_blank" rel="noopener" className="text-sm text-white underline underline-offset-4 decoration-white/30 hover:text-[#d4af5a] hover:decoration-[#d4af5a]">Get directions</a><a href={mainW?.map || mapsHref(main.address)} target="_blank" rel="noopener" className="text-sm text-white underline underline-offset-4 decoration-white/30 hover:text-[#d4af5a] hover:decoration-[#d4af5a]">Open in Google Maps</a></div>
+          <div className="w-0 min-w-full flex flex-wrap gap-x-3 gap-y-1 mt-1 lg:justify-end max-sm:justify-center"><a href={dirHref(main.address)} target="_blank" rel="noopener" className="hit text-sm text-white underline underline-offset-4 decoration-white/30 hover:text-[#d4af5a] hover:decoration-[#d4af5a]">Get directions</a><a href={mainW?.map || mapsHref(main.address)} target="_blank" rel="noopener" className="hit text-sm text-white underline underline-offset-4 decoration-white/30 hover:text-[#d4af5a] hover:decoration-[#d4af5a]">Open in Google Maps</a></div>
           <div role="region" aria-label="Map of our main shop" className="w-0 min-w-full mt-3 rounded-3xl max-sm:rounded-2xl overflow-hidden h-44 max-sm:h-48 bg-white/5 ring-1 ring-white/10">
             <span className="sr-only">Map of {main.address}</span>
             <iframe src={embedHref(main.address)} title={`Map of ${n}`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen className="w-full h-full border-0" />
           </div>
         </div>
       </div>
-      {/* Bottom bar: copyright line, accepted payments, platform credit · all text in white. */}
-      {/* Phones: centred and stacked, with extra bottom space so the floating chat button never covers the credit. */}
-      <div className="border-t border-white/10 px-[var(--gut)] py-5 max-sm:pb-24 grid gap-3 md:grid-cols-[auto_1fr_auto] items-center text-[12.5px] text-white max-md:justify-items-center">
-        <span className="max-md:order-3">MNEST Systems 2026</span>
-        {/* Accepted payment methods: desktop and tablet only (hidden on phones to keep the footer short). */}
-        <div className="hidden md:flex gap-1.5 flex-wrap justify-center items-center" aria-label="Payment methods we accept"><span className="mr-1">We accept</span>{['MTN MoMo', 'Telecel Cash', 'AirtelTigo', 'Visa', 'Mastercard', 'Bank transfer'].map((m) => <span key={m} className="px-2.5 py-1 rounded-full bg-white/[.06] ring-1 ring-white/15 text-[11px] text-white">{m}</span>)}</div>
+      {/* Bottom bar: "We accept" logos on the left and the "Powered by" credit on the right, on one line from tablet
+          width up; phones stack them centred. It sits flush with the bottom of the footer; the floating chat button
+          (Chat.tsx) watches this bar by its id and rises above it, so the credit is never covered. */}
+      <div id="shop-footer-bar" className="relative border-t border-white/10 px-[var(--gut)] py-4 flex flex-col md:flex-row gap-4 md:justify-between items-center text-[0.78125rem] text-white">
+        {/* "We accept" strip: one logo badge per payment method (PAY_LOGOS). Each image's alt text names the method. */}
+        <div className="flex flex-wrap gap-1.5 justify-center md:justify-start items-center" role="group" aria-label="Payment methods we accept">
+          <span className="mr-1 w-full text-center md:w-auto">We accept</span>
+          {PAY_LOGOS.map(([src, name]) => <img key={src} src={src} alt={name} title={name} loading="lazy" width={112} height={40} className="h-6 w-auto rounded ring-1 ring-white/15" />)}
+        </div>
         {/* "Powered by" credit: the MNEST Systems wordmark (lib/brand POWERED_BY_LOGO; always the platform's own logo,
             never the store's) on a small white tile, because its navy lettering would disappear on the dark footer. If
             that image is missing it falls back to COMPANY_LOGO. The alt text keeps the name for screen readers. */}
-        <span className="inline-flex items-center gap-2">Powered by<span className="inline-flex items-center justify-center rounded-md bg-white px-1 py-0.5 ring-1 ring-white/20"><img src={POWERED_BY_LOGO} alt="MNEST Systems" onError={(e) => { if (!e.currentTarget.src.endsWith(COMPANY_LOGO)) e.currentTarget.src = COMPANY_LOGO; }} className="h-7 w-auto" /></span></span>
+        <span className="inline-flex items-center gap-2">Powered by<span className="inline-flex items-center justify-center rounded-md bg-white px-1 py-0.5 ring-1 ring-white/20"><img src={`${POWERED_BY_LOGO}?v=2`} alt="MNEST Systems" onError={(e) => { if (!e.currentTarget.src.endsWith(COMPANY_LOGO)) e.currentTarget.src = COMPANY_LOGO; }} className="h-6 w-auto" /></span></span>
       </div>
     </footer>
   );
@@ -405,7 +454,7 @@ function AddedModal() {
             <span aria-hidden className="absolute -right-1 -bottom-1 w-7 h-7 rounded-full bg-[#1f7a2a] border-2 border-white flex items-center justify-center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
           </span>
           <span className="flex flex-col min-w-0">
-            <h2 id="added-h" className="m-0 text-[17px] font-semibold leading-snug">{added.name} added to cart</h2>
+            <h2 id="added-h" className="m-0 text-[1.0625rem] font-semibold leading-snug">{added.name} added to cart</h2>
             <span className="text-sm text-muted">{added.sub} · {count} item{count === 1 ? '' : 's'} in your cart</span>
           </span>
         </div>
@@ -420,5 +469,5 @@ function AddedModal() {
 
 export function Crumb({ items }: { items: [string, string | null][] }) {
   const { go } = useShop();
-  return <nav aria-label="Breadcrumb" className="text-sm text-muted flex gap-2 flex-wrap">{items.map(([l, p], i) => <span key={i} className="flex gap-2">{i > 0 && <span>/</span>}{p != null ? <button onClick={() => go(p)} className="underline underline-offset-2 hover:text-black">{l}</button> : <span className="text-black">{l}</span>}</span>)}</nav>;
+  return <nav aria-label="Breadcrumb" className="text-sm text-muted flex gap-2 flex-wrap">{items.map(([l, p], i) => <span key={i} className="flex gap-2">{i > 0 && <span>/</span>}{p != null ? <button onClick={() => go(p)} className="hit px-1.5 -mx-1.5 underline underline-offset-2 hover:text-black">{l}</button> : <span className="text-black">{l}</span>}</span>)}</nav>;
 }

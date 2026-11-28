@@ -54,7 +54,7 @@ export default function SalesReturns() {
   return (
     <>
       <header className="flex items-start justify-between gap-4 flex-wrap">
-        <div className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Sales & returns</h1><p className="m-0 text-sm text-muted">{staffView ? 'Your sales only · Sales staff see their own sales' : `All tills, staff and online orders · every sale, held basket and return · ${brs ? BRN[brs] + ' branch' : 'all branches'}`}</p></div>
+        <div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Sales & returns</h1><p className="m-0 text-sm text-muted">{staffView ? 'Your sales only · Sales staff see their own sales' : `All tills, staff and online orders · every sale, held basket and return · ${brs ? BRN[brs] + ' branch' : 'all branches'}`}</p></div>
         <span className="flex items-center gap-2 text-xs text-muted">Viewing as {role === 'staff' ? <b className="text-black">{me} · Sales staff</b> : <Pills small opts={[['manager', PEOPLE[role].level === 'Admin' ? 'Manager' : PEOPLE[role].level], ['staff', 'Sales staff']]} value={viewAs} onChange={(v) => setViewAs(v as 'manager' | 'staff')} />}</span>
       </header>
       <Pills opts={[['sales', 'Sales'], ['returns', 'Returns'], ['shifts', 'Shifts & cash-up']]} value={tab} onChange={setTab} />
@@ -63,7 +63,7 @@ export default function SalesReturns() {
         <div className="grid gap-6 xl:grid-cols-[1fr_420px] items-start">
           <section className="card p-5 flex flex-col gap-3">
             <div className="flex justify-between items-center gap-2 flex-wrap"><h2 className="m-0 text-lg font-semibold">Sales & online orders · {list.length}</h2><Pills small opts={[['all', 'All'], ['till', 'Till sales'], ['web', 'Online orders']]} value={chan} onChange={setChan} /></div>
-            <label className="flex flex-col gap-1 text-[13px] font-semibold">Search sales<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search by customer name, item, receipt, sale, invoice or order number" className="field font-normal py-2.5" /></label>
+            <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Search sales<input value={sq} onChange={(e) => setSq(e.target.value)} placeholder="Search by customer name, item, receipt, sale, invoice or order number" className="field font-normal py-2.5" /></label>
             <Pills small opts={['all', 'open', 'held', 'completed', 'cancelled', 'voided'].map((f) => [f, f === 'all' ? 'All' : f[0].toUpperCase() + f.slice(1)] as [string, string])} value={filter} onChange={setFilter} />
             {list.slice(0, sN).map((s) => (
               <button key={s.no} onClick={() => { setCur(s.no); setAskVoid(false); }} aria-pressed={curD?.no === s.no} className={cx('text-left p-3 rounded-2xl border flex flex-col gap-1', curD?.no === s.no ? 'border-black' : 'border-line hover:bg-canvas')}>
@@ -78,7 +78,7 @@ export default function SalesReturns() {
           {curD && (
             <section className="card p-5 sm:p-6 flex flex-col gap-3 xl:sticky xl:top-6">
               <span className="text-xs text-muted">{curD.ch === 'web' ? 'Online order' : 'Till sale'}</span>
-              <h2 className="m-0 text-[22px] font-semibold">RCP-{curD.no}</h2>
+              <h2 className="m-0 text-[1.375rem] font-semibold">RCP-{curD.no}</h2>
               {[['Customer', curD.cust + (curD.phone ? ` · ${curD.phone}` : '')], ['When', new Date(curD.ts).toLocaleString('en-GB')], ['Branch · sold by', `${BRN[curD.br]} · ${curD.staff}`], ['Paid by', curD.method === 'CREDIT' ? 'Credit' : curD.method], ['Status', curD.status[0].toUpperCase() + curD.status.slice(1)]].map(([k, v]) => <div key={k} className="flex justify-between text-sm gap-3"><span className="text-muted">{k}</span><b className="text-right">{v}</b></div>)}
               <div className="p-3 rounded-2xl bg-canvas text-sm flex flex-col gap-1">{curD.lines.map((l) => <div key={l.name} className="flex justify-between gap-2"><span>{l.name}</span><span className="text-muted">{l.qty} × {ghs(l.each)}</span><b>{ghs(l.qty * l.each)}</b></div>)}<div className="flex justify-between font-semibold border-t border-line pt-1"><span>Total</span><span>{ghs(curD.total)}</span></div></div>
               {whyOf[curD.no] && <div className="text-sm px-3 py-2 rounded-xl bg-amber-50"><b>Sold by Admin (exceptional)</b> · {whyOf[curD.no]}</div>}
@@ -156,17 +156,17 @@ function Returns({ all, seed, rets, onDone, role }: { all: Sale[]; seed?: Sale; 
           <div className="p-4 rounded-2xl bg-[#f3fbf4] border border-ok flex flex-col gap-2"><strong className="text-ok">✓ {done.no} saved · {done.refund}</strong><span className="text-sm">{done.item}</span><span className="text-xs text-muted">Undamaged items went back to stock. Damaged items were written off to the supplier as a claim in Damages & suppliers.</span><button onClick={() => { setDone(null); setDoc(null); setLines([]); setXs([]); setSvOk(false); setQ(''); }} className="btn-primary w-fit">Start another return</button></div>
         ) : (
           <>
-            <span className="text-[13px] font-bold text-brand uppercase tracking-wide">1 · Find the purchase</span>
+            <span className="text-[0.8125rem] font-bold text-brand uppercase tracking-wide">1 · Find the purchase</span>
             <Pills small opts={[['receipt', 'Has a receipt or number'], ['noreceipt', 'No receipt']]} value={mode} onChange={setMode} />
-            {mode === 'receipt' ? <label className="flex flex-col gap-1 text-[13px] font-semibold">Customer name, receipt, sale, invoice or online order number<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Ama Owusu, 472295, #0003, INV-OSU-1190, WEB 3" className="field font-normal py-2.5" /></label> : (
-              <div className="flex gap-3 flex-wrap items-end"><label className="flex flex-col gap-1 text-[13px] font-semibold flex-1">Customer name<input value={nq} onChange={(e) => setNq(e.target.value)} placeholder="Name the customer gives" className="field font-normal py-2.5" /></label><label className="flex flex-col gap-1 text-[13px] font-semibold">Date of purchase<input type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className="px-3 py-2.5 rounded-full border border-line font-normal" /></label><span className="text-xs text-muted w-full">No receipt: search by the name and the day it was bought. A Supervisor must approve.</span></div>
+            {mode === 'receipt' ? <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Customer name, receipt, sale, invoice or online order number<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Ama Owusu, 472295, #0003, INV-OSU-1190, WEB 3" className="field font-normal py-2.5" /></label> : (
+              <div className="flex gap-3 flex-wrap items-end"><label className="flex flex-col gap-1 text-[0.8125rem] font-semibold flex-1">Customer name<input value={nq} onChange={(e) => setNq(e.target.value)} placeholder="Name the customer gives" className="field font-normal py-2.5" /></label><label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Date of purchase<input type="date" value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} className="px-3 py-2.5 rounded-full border border-line font-normal" /></label><span className="text-xs text-muted w-full">No receipt: search by the name and the day it was bought. A Supervisor must approve.</span></div>
             )}
             {!doc && hits.map((h) => <button key={h.no} onClick={() => pick(h)} className="text-left p-3 rounded-2xl border border-line hover:bg-canvas text-sm flex justify-between gap-2"><span><b>RCP-{h.no}</b> · {h.cust} · {new Date(h.ts).toLocaleDateString('en-GB')}<br /><span className="text-xs text-muted">{h.lines.map((l) => `${l.qty} × ${l.name}`).join(', ')}</span></span><b>{ghs(h.total)}</b></button>)}
             {!doc && (q.trim().length >= 2 || nq.trim().length >= 2) && !hits.length && <span className="text-sm text-muted">No purchase found. Check the spelling, the number or the date.</span>}
             {doc && (
               <>
                 <div className="flex justify-between items-center p-3 rounded-2xl bg-canvas text-sm gap-2"><span><b>RCP-{doc.no}</b> · {doc.cust}<br /><span className="text-xs text-muted">{new Date(doc.ts).toLocaleDateString('en-GB')} · paid by {doc.method}</span></span><button onClick={() => setDoc(null)} className="text-xs underline">Change</button></div>
-                <span className="text-[13px] font-bold text-brand uppercase tracking-wide">2 · Tick the items coming back · {selQty} of 3</span>
+                <span className="text-[0.8125rem] font-bold text-brand uppercase tracking-wide">2 · Tick the items coming back · {selQty} of 3</span>
                 {lines.map((l, i) => {
                   const dmg = REASONS.find((r) => r[0] === l.reason)?.[2] === 'dmg';
                   return (
@@ -179,7 +179,7 @@ function Returns({ all, seed, rets, onDone, role }: { all: Sale[]; seed?: Sale; 
                   );
                 })}
                 {selQty > 3 && <span className="text-sm text-danger">Only 3 items or fewer can be returned at a time. Remove {selQty - 3} to continue.</span>}
-                <span className="text-[13px] font-bold text-brand uppercase tracking-wide">3 · Refund or exchange</span>
+                <span className="text-[0.8125rem] font-bold text-brand uppercase tracking-wide">3 · Refund or exchange</span>
                 <Pills small opts={[['refund', 'Refund'], ['exchange', 'Exchange']]} value={kind} onChange={setKind} />
                 {kind === 'refund' ? <div className="flex items-center gap-2 flex-wrap"><span className="text-xs font-semibold">Refund to</span><Pills small opts={[['Original payment', 'Original payment'], ['Cash', 'Cash'], ['MoMo', 'MoMo'], ['Store credit', 'Store credit']]} value={refTo} onChange={setRefTo} /></div> : (
                   <div className="flex flex-col gap-2">
@@ -224,7 +224,7 @@ function Shift({ onClose }: { onClose: (m: string) => void }) {
       </Card>
       <Card title="Cash-up">
         {[['Float', ghs(FLOAT)], ['Cash sales', ghs(cashSales)], ['Cash refunds', '− ' + ghs(refunds)], ['Expected', ghs(expected)], ['Counted', ghs(counted)]].map(([k, v]) => <div key={k} className="flex justify-between text-sm"><span>{k}</span><b>{v}</b></div>)}
-        <div className={cx('flex justify-between font-semibold text-base border-t border-line pt-2', diff === 0 ? 'text-ok' : diff < 0 ? 'text-danger' : 'text-[#b26a00]')}><span>{diff === 0 ? 'Exact' : diff < 0 ? 'Short' : 'Over'}</span><span>{diff ? (diff > 0 ? '+ ' : '− ') + ghs(Math.abs(diff)) : ghs(0)}</span></div>
+        <div className={cx('flex justify-between font-semibold text-base border-t border-line pt-2', diff === 0 ? 'text-ok' : diff < 0 ? 'text-danger' : 'text-[#935700]')}><span>{diff === 0 ? 'Exact' : diff < 0 ? 'Short' : 'Over'}</span><span>{diff ? (diff > 0 ? '+ ' : '− ') + ghs(Math.abs(diff)) : ghs(0)}</span></div>
         <button disabled={closed || counted === 0} onClick={() => { setClosed(true); if (diff < -20) writeKey('ecompos.issues2', [{ id: 'IS-' + Date.now().toString().slice(-4), kind: 'Till shortage', br, text: `${me} · Till 1 cash-up ${ghs(-diff)} short`, by: me, at: nowTxt(), read: false }, ...readKey<unknown[]>('ecompos.issues2', [])]); onClose(diff < -20 ? `Shift closed · Z-report printed · till shortage issue raised for ${ghs(-diff)}` : 'Shift closed · Z-report printed'); window.print(); }} className="btn-primary">{closed ? 'Shift closed' : 'Close shift & print Z-report'}</button>
         <span className="text-xs text-muted">A shortage over GHS 20.00 raises a till shortage issue automatically.</span>
       </Card>

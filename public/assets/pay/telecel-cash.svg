@@ -1,0 +1,6 @@
+<!-- Telecel Cash badge for the store footer "We accept" strip. Brand-colour stand-in: replace with the official Telecel Cash artwork (same file name, 112x40) when supplied. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 40" width="112" height="40" role="img"><title>Telecel Cash</title>
+<rect width="112" height="40" rx="8" fill="#E30613"/>
+<text x="56" y="21" text-anchor="middle" font-family='Helvetica Neue,Arial,sans-serif' font-size="17" font-weight="800" fill="#fff" letter-spacing="-0.4">telecel</text>
+<text x="56" y="33" text-anchor="middle" font-family='Helvetica Neue,Arial,sans-serif' font-size="9" font-weight="700" fill="#fff" letter-spacing="2.5">CASH</text>
+</svg>

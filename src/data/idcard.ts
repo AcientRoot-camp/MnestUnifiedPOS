@@ -22,7 +22,7 @@ export type IdRec = {
 export type IdMap = Record<string, IdRec>;
 
 /** Colour tones for the initials when there is no photo (verbatim from the prototype). */
-export const TONES = ['#0b5c5c', '#1f7a7a', '#3b5bdb', '#b26a00', '#7a1f5c', '#1f7a2a'];
+export const TONES = ['#0b5c5c', '#1f7a7a', '#3b5bdb', '#935700', '#7a1f5c', '#1f7a2a'];
 export const toneOf = (n: string) => TONES[(String(n).charCodeAt(0) + String(n).length) % TONES.length];
 export const iniOf = (n: string) => String(n || '').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase();
 /** Issuer's initials for the "FOR HR" line: "Ebenezer Mensah" → "E.M.". */

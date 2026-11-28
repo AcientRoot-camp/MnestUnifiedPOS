@@ -3,7 +3,7 @@ import { bName, CREDIT_PAYMENTS, dAgo, dayTxt, EXPENSES_MONTH, FBR, FLOAT, insig
 import { cx } from '../../lib/format';
 import { Card, Pills, T, type Ctx } from './shared';
 
-const SEV = { high: ['Act now', 'bg-danger'], mid: ['Soon', 'bg-[#b26a00]'], low: ['Tip', 'bg-[#0b6bcb]'], info: ['Insight', 'bg-brand'] } as const;
+const SEV = { high: ['Act now', 'bg-danger'], mid: ['Soon', 'bg-[#935700]'], low: ['Tip', 'bg-[#0b6bcb]'], info: ['Insight', 'bg-brand'] } as const;
 
 export default function Overview({ c }: { c: Ctx }) {
   const { S, SU, brs, scope, goTab, role } = c;
@@ -23,7 +23,7 @@ export default function Overview({ c }: { c: Ctx }) {
         { l: scope === 'all' ? 'Takings today · all branches' : `Takings today · ${bName(scope)}`, v: money(T0.total), s: `${money(T0.cash)} cash · ${money(T0.momo)} MoMo`, go: '' },
         { l: 'Banked today', v: money(dToday.reduce((a, d) => a + d.amount, 0)), s: `${dToday.length} deposits recorded today`, sc: 'text-ok', go: 'deposits' },
         { l: 'Overdue for the bank', v: money(outLate), s: outLate ? `${OUTL.length} items from earlier days` : 'Every earlier day is banked', sc: outLate ? 'text-danger' : 'text-ok', ring: outLate ? 'ring-2 ring-danger' : '', go: 'deposits' },
-        { l: 'Waiting for your check', v: String(pendDep.length + pendMov.length), s: `${pendDep.length} deposits · ${pendMov.length} movements`, sc: 'text-[#b26a00]', ring: pendDep.length + pendMov.length ? 'ring-2 ring-[#b26a00]' : '', go: 'deposits' },
+        { l: 'Waiting for your check', v: String(pendDep.length + pendMov.length), s: `${pendDep.length} deposits · ${pendMov.length} movements`, sc: 'text-[#935700]', ring: pendDep.length + pendMov.length ? 'ring-2 ring-[#935700]' : '', go: 'deposits' },
         { l: 'In banks, wallets & safe', v: money(accTotal), s: `${S.acc.length} accounts`, go: 'accounts' },
         { l: 'Owed to the business', v: money(OWED), s: `${money(OVERDUE_CREDIT)} overdue`, sc: 'text-danger', go: '' },
       ]
@@ -71,8 +71,8 @@ export default function Overview({ c }: { c: Ctx }) {
       <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">
         {kpis.map((k) => (
           <button key={k.l} onClick={() => k.go && goTab(k.go)} className={cx('card p-[22px] flex flex-col gap-2 text-left', 'ring' in k && k.ring, k.go ? 'hover:bg-canvas/40' : 'cursor-default')}>
-            <span className="text-[13px] text-muted">{k.l}</span>
-            <strong className="text-[24px] leading-tight font-medium tracking-tightest">{k.v}</strong>
+            <span className="text-[0.8125rem] text-muted">{k.l}</span>
+            <strong className="text-[1.5rem] leading-tight font-medium tracking-tightest">{k.v}</strong>
             <span className={cx('text-xs', ('sc' in k && k.sc) || 'text-muted')}>{k.s}</span>
           </button>
         ))}
@@ -81,13 +81,13 @@ export default function Overview({ c }: { c: Ctx }) {
       {SU && (
         <section className="rounded-4xl bg-black text-white p-5 sm:p-6 flex flex-col gap-3">
           <div className="flex justify-between items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center text-lg">✦</span><div><h2 className="m-0 text-lg font-semibold">Finance assistant</h2><span className="text-[13px] text-white/70">Reads takings, banking, cash-ups and expenses from every branch</span></div></div>
+            <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center text-lg">✦</span><div><h2 className="m-0 text-lg font-semibold">Finance assistant</h2><span className="text-[0.8125rem] text-white/70">Reads takings, banking, cash-ups and expenses from every branch</span></div></div>
             <button onClick={() => goTab('assistant')} className="btn bg-white text-black">See all {ins.length} insights</button>
           </div>
           {ins.slice(0, 3).map((i) => (
             <div key={i.title} className="flex gap-3 items-start p-3 rounded-2xl bg-white/[0.08]">
               <span className={cx('pill text-white', SEV[i.sev][1])}>{SEV[i.sev][0]}</span>
-              <div className="flex-1 flex flex-col gap-0.5"><strong className="text-sm">{i.title}</strong><span className="text-[13px] text-white/75">{i.body}</span></div>
+              <div className="flex-1 flex flex-col gap-0.5"><strong className="text-sm">{i.title}</strong><span className="text-[0.8125rem] text-white/75">{i.body}</span></div>
               {i.act && i.tab && <button onClick={() => goTab(i.tab!)} className="text-xs font-semibold px-3 py-2 rounded-full bg-white text-black whitespace-nowrap">{i.act}</button>}
             </div>
           ))}
@@ -138,7 +138,7 @@ export default function Overview({ c }: { c: Ctx }) {
                 const t = takings(id, d);
                 const cu = S.cus.find((x) => x.br === id && x.day === d);
                 const late = outstanding(S).some((o) => o.br === id && o.day === d);
-                return <span key={id}>{money(t.total)}<br /><span className={cx('text-xs', late ? 'text-danger' : cu?.variance ? 'text-[#b26a00]' : 'text-muted')}>{late ? 'Not fully banked' : cu?.variance ? `Cash-up ${money(cu.variance)}` : 'Banked · balanced'}</span></span>;
+                return <span key={id}>{money(t.total)}<br /><span className={cx('text-xs', late ? 'text-danger' : cu?.variance ? 'text-[#935700]' : 'text-muted')}>{late ? 'Not fully banked' : cu?.variance ? `Cash-up ${money(cu.variance)}` : 'Banked · balanced'}</span></span>;
               })])}
             />
           </Card>
@@ -155,7 +155,7 @@ export default function Overview({ c }: { c: Ctx }) {
             </div>
           ))}
         </div>
-        <div className="flex gap-3">{chBars.map((b) => <span key={b.d} className="flex-1 text-center text-[11px] text-muted">{dayTxt(b.d).split(' ')[0]}<br /><span className={b.gap > 1 && b.d !== TODAY ? 'text-danger' : ''}>{b.d === TODAY ? 'today' : b.gap > 1 ? `− ${Math.round(b.gap).toLocaleString()}` : '✓'}</span></span>)}</div>
+        <div className="flex gap-3">{chBars.map((b) => <span key={b.d} className="flex-1 text-center text-[0.6875rem] text-muted">{dayTxt(b.d).split(' ')[0]}<br /><span className={b.gap > 1 && b.d !== TODAY ? 'text-danger' : ''}>{b.d === TODAY ? 'today' : b.gap > 1 ? `− ${Math.round(b.gap).toLocaleString()}` : '✓'}</span></span>)}</div>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -170,7 +170,7 @@ export default function Overview({ c }: { c: Ctx }) {
         <Card title={SU ? 'Your finance to-do' : 'What to do today'}>
           {todo.map((t) => (
             <div key={t.t} className={cx('flex gap-3 items-start p-3 rounded-2xl', t.done ? 'bg-[#f1f8f2]' : 'bg-[#fff6ec]')}>
-              <span className={cx('w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center flex-none', t.done ? 'bg-ok' : 'bg-[#b26a00]')}>{t.done ? '✓' : '!'}</span>
+              <span className={cx('w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center flex-none', t.done ? 'bg-ok' : 'bg-[#935700]')}>{t.done ? '✓' : '!'}</span>
               <div className="flex-1 flex flex-col"><strong className="text-sm">{t.t}</strong><span className="text-xs text-muted">{t.b}</span></div>
               {!t.done && t.cta && t.go && <button onClick={() => goTab(t.go!)} className="text-xs font-semibold px-3 py-2 rounded-full bg-black text-white whitespace-nowrap">{t.cta}</button>}
             </div>

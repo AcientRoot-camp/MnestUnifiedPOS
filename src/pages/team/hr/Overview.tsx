@@ -23,7 +23,7 @@ export default function Overview({ d, staff, open }: { d: HrData; staff: Emp[]; 
   const { rows } = usePay('all');
   const mine = rows.filter((r) => staff.some((e) => e.id === r.e.id));
   const sum = mine.reduce((a, r) => ({ net: a.net + r.pay.net, tax: a.tax + r.pay.tax, ssnit: a.ssnit + r.pay.ssnit, pension: a.pension + r.pay.employer, other: a.other + r.pay.adv + r.pay.loan + r.pay.union }), { net: 0, tax: 0, ssnit: 0, pension: 0, other: 0 });
-  const segs: [string, number, string][] = [['Net pay', sum.net, '#0b5c5c'], ['PAYE tax', sum.tax, '#b26a00'], ['SSNIT', sum.ssnit, '#6b3fa0'], ['Pension', sum.pension, '#0b6bcb'], ['Other deductions', sum.other, '#9a9794']];
+  const segs: [string, number, string][] = [['Net pay', sum.net, '#0b5c5c'], ['PAYE tax', sum.tax, '#935700'], ['SSNIT', sum.ssnit, '#6b3fa0'], ['Pension', sum.pension, '#0b6bcb'], ['Other deductions', sum.other, '#9a9794']];
   const all = segs.reduce((a, s) => a + s[1], 0) || 1; let acc = 0;
   const ring = `conic-gradient(${segs.map(([, v, c]) => { const a = acc; acc += (v / all) * 360; return `${c} ${a}deg ${acc}deg`; }).join(',')})`;
   const recent = [...active].sort((a, b) => startOf(b).localeCompare(startOf(a))).slice(0, 4);
@@ -50,9 +50,9 @@ export default function Overview({ d, staff, open }: { d: HrData; staff: Emp[]; 
     <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3 items-start">
       <section className="card p-5 flex flex-col gap-1"><span className="text-sm font-semibold">Headcount</span><b className="text-4xl">{active.length}</b><span className="text-sm text-muted">Total employees</span><span className="text-sm text-brand font-semibold mt-2">{joined.length ? `+${joined.length} joined this month` : 'No one joined this month'}</span></section>
       <section className="card p-5 flex flex-col gap-3"><span className="text-sm font-semibold">Headcount trend</span>
-        <div className="flex items-end gap-2 h-36">{trend.map((t) => <div key={t.m} className="flex-1 flex flex-col items-center justify-end gap-1 h-full"><span className="text-[10px] text-muted">{t.n}</span><div className="w-full rounded-t-lg" style={{ height: `${(t.n / max) * 100}%`, background: t.cur ? '#0b5c5c' : '#5aa6a6' }} /><span className="text-[11px] text-muted">{t.m}</span></div>)}</div></section>
+        <div className="flex items-end gap-2 h-36">{trend.map((t) => <div key={t.m} className="flex-1 flex flex-col items-center justify-end gap-1 h-full"><span className="text-[0.625rem] text-muted">{t.n}</span><div className="w-full rounded-t-lg" style={{ height: `${(t.n / max) * 100}%`, background: t.cur ? '#0b5c5c' : '#5aa6a6' }} /><span className="text-[0.6875rem] text-muted">{t.m}</span></div>)}</div></section>
       <section className="card p-5 flex flex-col gap-3"><span className="text-sm font-semibold">Payroll summary</span>
-        <div className="flex items-center gap-4"><div className="w-28 h-28 rounded-full flex-none flex items-center justify-center" style={{ background: ring }}><div className="w-20 h-20 rounded-full bg-white flex flex-col items-center justify-center text-center"><span className="text-[10px] text-muted">Net pay</span><b className="text-xs">{cedi(sum.net)}</b></div></div>
+        <div className="flex items-center gap-4"><div className="w-28 h-28 rounded-full flex-none flex items-center justify-center" style={{ background: ring }}><div className="w-20 h-20 rounded-full bg-white flex flex-col items-center justify-center text-center"><span className="text-[0.625rem] text-muted">Net pay</span><b className="text-xs">{cedi(sum.net)}</b></div></div>
           <div className="flex flex-col gap-1 text-xs">{segs.map(([k, v, c]) => <span key={k} className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ background: c }} />{k} · {cedi(v)}</span>)}</div></div>
         <span className="text-sm text-ok font-semibold">✓ Payroll ready</span><Link to="/payroll" className="text-sm font-semibold text-brand">Open payroll →</Link></section>
       <section className="card p-5 flex flex-col gap-2"><span className="text-sm font-semibold">Recent people</span>

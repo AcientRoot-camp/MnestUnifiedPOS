@@ -29,7 +29,7 @@ export default function Backup() {
   };
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Backup & restore</h1><p className="m-0 text-sm text-muted">Every sale, product, customer and setting, kept safe and restorable. Backups are encrypted and never include passwords.</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Backup & restore</h1><p className="m-0 text-sm text-muted">Every sale, product, customer and setting, kept safe and restorable. Backups are encrypted and never include passwords.</p></header>
       <Msg text={msg} onClose={() => setMsg('')} />
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <div id="bk-download" className="scroll-mt-6 min-w-0"><Card title="Download a backup" sub="A single file with all your data, to keep on your own computer or drive"><button onClick={download} className="btn-primary w-fit">Download a backup</button></Card></div>

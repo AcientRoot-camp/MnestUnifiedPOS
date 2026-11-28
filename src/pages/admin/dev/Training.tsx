@@ -32,7 +32,7 @@ export default function Training({ sub = '' }: { sub?: string }) {
       </div>
       {tp && (
         <div id="sub-print" className="flex flex-col gap-2 items-start scroll-mt-6">
-          <article className="print-doc relative w-[302px] max-w-full bg-white border border-line rounded-xl p-4 font-mono text-[12px] leading-5 flex flex-col items-center text-center overflow-hidden">
+          <article className="print-doc relative w-[302px] max-w-full bg-white border border-line rounded-xl p-4 font-mono text-[0.75rem] leading-5 flex flex-col items-center text-center overflow-hidden">
             {tm.on && <span aria-hidden className="absolute inset-0 flex items-center justify-center text-danger/25 font-bold text-xl tracking-widest -rotate-12 pointer-events-none">TRAINING MODE</span>}
             <strong className="text-sm">{d.co.name}</strong><strong>TEST PRINT</strong><span>{tpAt}</span><span>Printer check · 80 mm</span><span className="break-all">ABCDEFGHIJKLMNOPQRSTUVWXYZ</span><span>0123456789 · GHS 1,234.56</span><span>Mode: {tm.on ? 'TRAINING MODE · NOT VALID' : 'Working system'}</span><span className="mt-1">If you can read every line, the printer is ready.</span>
           </article>
@@ -44,7 +44,7 @@ export default function Training({ sub = '' }: { sub?: string }) {
         <strong className="text-sm">Clear all company data before first use</strong>
         <span className="text-xs text-sub">Removes the pre-installed and training data so the company starts clean: {CLEAR_WHAT}. Kept: business name and logo, branches, products and prices, users, PINs and rider accounts.</span>
         <NoticeModal msg={cleared} onClose={() => setCleared('')} />
-        <div className="flex gap-2 items-end flex-wrap"><label className="flex flex-col gap-1 text-[13px] font-semibold">Type CLEAR to confirm<input value={typed} onChange={(e) => { setTyped(e.target.value); setErr(''); }} placeholder="CLEAR" autoComplete="off" className={cx(inp, 'w-48')} /></label>
+        <div className="flex gap-2 items-end flex-wrap"><label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Type CLEAR to confirm<input value={typed} onChange={(e) => { setTyped(e.target.value); setErr(''); }} placeholder="CLEAR" autoComplete="off" className={cx(inp, 'w-48')} /></label>
           <button aria-disabled={typed !== 'CLEAR'} onClick={() => { if (locked) return setErr('423 Locked · Support access is paused.'); if (typed !== 'CLEAR') return setErr('Type CLEAR in capitals to confirm.'); ['ecompos.webOrders2', 'ecompos.collect2', 'ecompos.stockMoves', 'ecompos.shopOrders', 'ecompos.sysAlerts', 'ecompos.httpLog', 'ecompos.idcards'].forEach((k) => writeKey(k, k === 'ecompos.stockMoves' || k === 'ecompos.shopOrders' || k === 'ecompos.idcards' ? {} : [])); const t = `${d.co.name} cleared on ${tpAt} · ready for first use`; setCleared(t); setTyped(''); act(`Cleared all company data before first use · ${d.co.name}`, 'Training mode'); }} className={cx(B.danger, typed !== 'CLEAR' && 'opacity-40')}>Clear all company data</button></div>
         {err && <span role="alert" className="text-sm text-danger">{err}</span>}
       </div>

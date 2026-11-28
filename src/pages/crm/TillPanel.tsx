@@ -33,11 +33,11 @@ export default function TillPanel({ phone, onNewCustomer }: { phone: string; onN
           {owe > 0 && <Pill t={`Owes ${ghs(owe)}`} tone="bad" />}
           {fu && <Pill t={isOverdue(fu) ? 'Follow-up overdue' : 'Open follow-up'} tone={isOverdue(fu) ? 'warn' : 'teal'} />}
         </div>
-        {(fu || note) && <span className="text-[13px] text-[#3d3a38]">“{fu?.title || note?.text}”{note && !fu ? ` · ${note.by}` : ''}</span>}
+        {(fu || note) && <span className="text-[0.8125rem] text-[#3d3a38]">“{fu?.title || note?.text}”{note && !fu ? ` · ${note.by}` : ''}</span>}
         <div className="grid grid-cols-3 gap-1.5">
-          <button onClick={() => setMode(mode === 'note' ? '' : 'note')} className="min-h-12 rounded-full border border-[#0b5c5c] text-[#0b5c5c] text-[13px] font-semibold">Add note</button>
-          <button onClick={() => setMode(mode === 'feedback' ? '' : 'feedback')} className="min-h-12 rounded-full border border-[#0b5c5c] text-[#0b5c5c] text-[13px] font-semibold">Log feedback</button>
-          <button onClick={onNewCustomer} className="min-h-12 rounded-full border border-[#d9d9d9] text-[13px]">Capture new customer</button>
+          <button onClick={() => setMode(mode === 'note' ? '' : 'note')} className="min-h-12 rounded-full border border-[#0b5c5c] text-[#0b5c5c] text-[0.8125rem] font-semibold">Add note</button>
+          <button onClick={() => setMode(mode === 'feedback' ? '' : 'feedback')} className="min-h-12 rounded-full border border-[#0b5c5c] text-[#0b5c5c] text-[0.8125rem] font-semibold">Log feedback</button>
+          <button onClick={onNewCustomer} className="min-h-12 rounded-full border border-[#d9d9d9] text-[0.8125rem]">Capture new customer</button>
         </div>
         {mode && <div className="flex flex-col gap-2">
           {mode === 'feedback' && <div role="radiogroup" aria-label="Rating" className="flex gap-1.5">{[1, 2, 3, 4, 5].map((n) => <button key={n} role="radio" aria-checked={rate === n} onClick={() => setRate(n)} className="w-12 h-12 rounded-full border text-base font-semibold" style={rate >= n ? { background: '#000', color: '#fff', borderColor: '#000' } : { borderColor: '#d9d9d9' }}>{n}</button>)}</div>}

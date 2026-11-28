@@ -62,14 +62,14 @@ export default function Staff() {
 
   if (!HRADMIN) {
     const meE = d.E.find((e) => e.name === me);
-    if (!meE) return <><header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">My HR</h1></header><Card title="Not on the staff list">You ({me}) are not on the staff list yet, so there is nothing to sign in to. Ask HR to add you.</Card></>;
+    if (!meE) return <><header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">My HR</h1></header><Card title="Not on the staff list">You ({me}) are not on the staff list yet, so there is nothing to sign in to. Ask HR to add you.</Card></>;
     return <MyHR d={d} e={meE} code={codes[meE.name]} gate={gate} biz={biz} onPunch={doPunch} />;
   }
 
   const pend = d.Lv.filter((l) => l.status === 'pending' && staff.some((e) => e.name === l.who));
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">{tab === 'overview' ? `Welcome back, ${me.split(' ')[0]}` : 'People & HR'}</h1><p className="m-0 text-sm text-muted">{scope === 'all' ? 'All branches' : BRS.find((b) => b.id === scope)?.name} under {COMPANY.name} · {active.length} active staff, paid and tracked from one place</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">{tab === 'overview' ? `Welcome back, ${me.split(' ')[0]}` : 'People & HR'}</h1><p className="m-0 text-sm text-muted">{scope === 'all' ? 'All branches' : BRS.find((b) => b.id === scope)?.name} under {COMPANY.name} · {active.length} active staff, paid and tracked from one place</p></header>
       {/* Pill tabs on computers, a dropdown on phones and tablets (components/ui Tabs). */}
       <Tabs label="People & HR sections" tabs={TABS.map(([k, l]) => ({ id: k, label: l, badge: k === 'leave' && pend.length ? pend.length : undefined }))} value={tab} onChange={(k) => { setTab(k as Tab); setSel(''); }} />
       {msg && <div role={msg.err ? 'alert' : 'status'} className={msg.err ? 'rounded-2xl bg-red-50 text-danger px-4 py-3 text-sm flex justify-between gap-3' : 'rounded-2xl bg-brand text-white px-4 py-3 text-sm flex justify-between gap-3'}><span>{msg.t}</span><button onClick={() => setMsg(null)} aria-label="Dismiss" className="text-lg leading-none">×</button></div>}

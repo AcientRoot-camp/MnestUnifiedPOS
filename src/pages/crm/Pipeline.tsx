@@ -43,14 +43,14 @@ export default function Pipeline({ m }: { m: Crm }) {
   const Card = ({ d }: { d: Deal }) => { const a = age(d); const i = idx(d.stage); return (
     <article className="bg-white rounded-[20px] border border-line p-3 flex flex-col gap-1.5 text-sm">
       <button onClick={() => setOpen(d.id)} className="text-left flex flex-col gap-0.5"><b>{d.customer}</b><span className="text-xs text-muted">{d.title}</span></button>
-      <b className="text-[15px]">{ghs(d.value)}</b>
+      <b className="text-[0.9375rem]">{ghs(d.value)}</b>
       <span className="text-xs text-muted">{d.linkedDocs[0] ? `${d.linkedDocs[0].type} ${d.linkedDocs[0].no}` : 'No document yet'} · {d.owner}</span>
       <span className="flex items-center gap-1.5 flex-wrap"><Pill t={a.t} tone={a.tone} />{d.approval?.status === 'pending' && <Pill t="Waiting for approval" tone="warn" />}</span>
       <span className="text-xs text-muted">Next follow-up {fmtWhen(d.nextFollowUp)}{d.nextFollowUp < Date.now() && d.stage !== 'Won' && d.stage !== 'Lost' ? ' · overdue' : ''}</span>
       {d.stage !== 'Won' && d.stage !== 'Lost' && <div className="flex gap-1.5 pt-1">
         <button aria-label={`Move ${d.customer} back`} disabled={i <= 0} onClick={() => move(d, stages[i - 1])} className="w-9 h-9 rounded-full border border-line disabled:opacity-30">‹</button>
         <button aria-label={`Move ${d.customer} forward`} disabled={i >= stages.indexOf('Awaiting payment') || !canMove(d, stages[i + 1])} onClick={() => move(d, stages[i + 1])} className="w-9 h-9 rounded-full border border-line disabled:opacity-30">›</button>
-        <button onClick={() => setOpen(d.id)} className="ml-auto h-9 px-3 rounded-full border border-line text-[12px]">Open</button>
+        <button onClick={() => setOpen(d.id)} className="ml-auto h-9 px-3 rounded-full border border-line text-[0.75rem]">Open</button>
       </div>}
     </article>
   ); };
@@ -82,12 +82,12 @@ export default function Pipeline({ m }: { m: Crm }) {
       )}
 
       {add && <Drawer title="New deal" sub="Link it to a customer by phone number" onClose={() => setAdd(null)}>
-        <label className="text-[13px] font-semibold flex flex-col gap-1">Find a customer<input value={add.cq} onChange={(e) => setAdd({ ...add, cq: e.target.value })} placeholder="Name or phone" className={inp} /></label>
+        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Find a customer<input value={add.cq} onChange={(e) => setAdd({ ...add, cq: e.target.value })} placeholder="Name or phone" className={inp} /></label>
         {add.cq.trim().length >= 2 && m.custs.filter((x) => `${x.name} ${x.phone}`.toLowerCase().includes(add.cq.toLowerCase())).slice(0, 5).map((x) => <button key={x.id} onClick={() => setAdd({ ...add, phone: x.phone, name: x.name, cq: '' })} className="text-left text-sm p-2 rounded-xl hover:bg-[#f6f7f8]">{x.name} · {x.phone}</button>)}
         {add.name && phoneKey(add.phone).length === 9 && m.custs.some((x) => phoneKey(x.phone) === phoneKey(add.phone)) ? <Pill t={`Customer: ${add.name}`} tone="teal" /> : <div className="grid grid-cols-2 gap-2"><input aria-label="Customer name" value={add.name} onChange={(e) => setAdd({ ...add, name: e.target.value })} placeholder="Customer name" className={inp} /><input aria-label="Phone" value={add.phone} onChange={(e) => setAdd({ ...add, phone: e.target.value })} placeholder="+233 phone" className={inp} /></div>}
-        <label className="text-[13px] font-semibold flex flex-col gap-1">What do they want?<input value={add.title} onChange={(e) => setAdd({ ...add, title: e.target.value })} placeholder="e.g. 20 standing fans" className={inp} /></label>
-        <label className="text-[13px] font-semibold flex flex-col gap-1">Value (GHS)<input inputMode="decimal" value={add.value} onChange={(e) => setAdd({ ...add, value: e.target.value.replace(/[^\d.]/g, '') })} className={inp} /></label>
-        {!staff && <label className="text-[13px] font-semibold flex flex-col gap-1">Owner<select value={add.owner} onChange={(e) => setAdd({ ...add, owner: e.target.value })} className={inp}><option value="">Me</option>{people.map((s) => <option key={s.name}>{s.name}</option>)}</select></label>}
+        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">What do they want?<input value={add.title} onChange={(e) => setAdd({ ...add, title: e.target.value })} placeholder="e.g. 20 standing fans" className={inp} /></label>
+        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Value (GHS)<input inputMode="decimal" value={add.value} onChange={(e) => setAdd({ ...add, value: e.target.value.replace(/[^\d.]/g, '') })} className={inp} /></label>
+        {!staff && <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Owner<select value={add.owner} onChange={(e) => setAdd({ ...add, owner: e.target.value })} className={inp}><option value="">Me</option>{people.map((s) => <option key={s.name}>{s.name}</option>)}</select></label>}
         {add.err && <span role="alert" className="text-sm text-danger">{add.err}</span>}
         <button onClick={saveNew} className={btnP}>Create deal</button>
       </Drawer>}
@@ -119,19 +119,19 @@ function DealDrawer({ m, d, onClose, say, move, canMove }: { m: Crm; d: Deal; on
   return (
     <Drawer title={d.customer} sub={`${d.id} · ${d.title} · ${BR[d.branch]}`} onClose={onClose}>
       <dl className="m-0 grid grid-cols-2 gap-2 text-sm">{[['Value', ghs(d.value)], ['Stage', d.stage], ['Chance', `${d.probability}%`], ['Owner', d.owner], ['Expected close', fmtDate(d.expectedClose)], ['Phone', d.customerPhone]].map(([k, v]) => <div key={k} className="rounded-xl bg-[#f6f7f8] p-2.5"><dt className="text-xs text-muted">{k}</dt><dd className="m-0 font-medium">{v}</dd></div>)}</dl>
-      {d.stage !== 'Won' && d.stage !== 'Lost' && <label className="text-[13px] font-semibold flex flex-col gap-1">Move to stage<select value={d.stage} onChange={(e) => move(d, e.target.value)} className={inp}>{m.settings.stages.filter((s) => s !== 'Won' && s !== 'Lost').map((s) => <option key={s} disabled={s !== d.stage && !canMove(d, s)}>{s}</option>)}</select></label>}
-      <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Items</span>{d.items.map((i) => <div key={i.name} className="flex justify-between text-sm"><span>{i.qty} × {i.name}</span><b>{ghs(i.qty * i.price)}</b></div>)}</div>
-      <div className="flex flex-col gap-2"><span className="text-[13px] font-semibold">Linked documents</span>
-        {d.linkedDocs.map((x) => <div key={x.no} className="flex items-center gap-2 text-sm"><Pill t={x.type} tone="teal" /><span className="flex-1">{x.no}</span><Link to={x.type === 'Pro-forma' ? '/proforma' : x.type === 'Invoice' ? '/invoices' : x.type === 'Contract' ? '/contracts' : '/hirepurchase'} className="underline text-[13px]">Open</Link></div>)}
+      {d.stage !== 'Won' && d.stage !== 'Lost' && <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Move to stage<select value={d.stage} onChange={(e) => move(d, e.target.value)} className={inp}>{m.settings.stages.filter((s) => s !== 'Won' && s !== 'Lost').map((s) => <option key={s} disabled={s !== d.stage && !canMove(d, s)}>{s}</option>)}</select></label>}
+      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Items</span>{d.items.map((i) => <div key={i.name} className="flex justify-between text-sm"><span>{i.qty} × {i.name}</span><b>{ghs(i.qty * i.price)}</b></div>)}</div>
+      <div className="flex flex-col gap-2"><span className="text-[0.8125rem] font-semibold">Linked documents</span>
+        {d.linkedDocs.map((x) => <div key={x.no} className="flex items-center gap-2 text-sm"><Pill t={x.type} tone="teal" /><span className="flex-1">{x.no}</span><Link to={x.type === 'Pro-forma' ? '/proforma' : x.type === 'Invoice' ? '/invoices' : x.type === 'Contract' ? '/contracts' : '/hirepurchase'} className="underline text-[0.8125rem]">Open</Link></div>)}
         {!d.linkedDocs.length && <span className="text-xs text-muted">No documents linked yet.</span>}
         <div className="flex gap-2"><select aria-label="Document type" value={doc.type} onChange={(e) => setDoc({ ...doc, type: e.target.value })} className="h-10 rounded-full border border-line px-3 text-sm">{['Pro-forma', 'Invoice', 'Contract', 'Hire-purchase agreement'].map((t) => <option key={t}>{t}</option>)}</select><input aria-label="Document number" value={doc.no} onChange={(e) => setDoc({ ...doc, no: e.target.value.toUpperCase() })} placeholder="e.g. PF-OSU-0231" className="flex-1 h-10 rounded-full border border-line px-3 text-sm" /><button onClick={() => { if (!doc.no.trim()) return; up({ linkedDocs: [...d.linkedDocs, { type: doc.type, no: doc.no.trim() }] }); setDoc({ ...doc, no: '' }); say('Document linked'); }} className={btnG}>Link</button></div>
         {pf && !d.linkedDocs.some((x) => x.type === 'Invoice') && !staff && <Link to="/proforma" onClick={() => { up({ linkedDocs: [...d.linkedDocs, { type: 'Invoice', no: pf.no.replace('PF', 'INV') }], stage: 'Awaiting payment', probability: 85, stageSince: Date.now() }); addNote(c, d.customerPhone, 'system', `Pro-forma ${pf.no} converted to an invoice`); }} className={cx(btnS, 'w-fit')}>Convert pro-forma to invoice</Link>}
       </div>
-      <div className="flex flex-col gap-2"><span className="text-[13px] font-semibold">Tasks</span>{tasks.map((t) => <div key={t.id} className="flex items-center gap-2 text-sm"><span className="flex-1">{t.type} · {t.title}<br /><span className="text-xs text-muted">{t.assignee} · {fmtWhen(t.dueAt)}</span></span>{t.status === 'done' ? <Pill t="Done" tone="ok" /> : <button onClick={() => m.setTasks(m.tasks.map((x) => (x.id === t.id ? { ...x, status: 'done', doneAt: Date.now() } : x)))} className="h-9 px-3 rounded-full border border-line text-[12px]">Mark done</button>}</div>)}
+      <div className="flex flex-col gap-2"><span className="text-[0.8125rem] font-semibold">Tasks</span>{tasks.map((t) => <div key={t.id} className="flex items-center gap-2 text-sm"><span className="flex-1">{t.type} · {t.title}<br /><span className="text-xs text-muted">{t.assignee} · {fmtWhen(t.dueAt)}</span></span>{t.status === 'done' ? <Pill t="Done" tone="ok" /> : <button onClick={() => m.setTasks(m.tasks.map((x) => (x.id === t.id ? { ...x, status: 'done', doneAt: Date.now() } : x)))} className="h-9 px-3 rounded-full border border-line text-[0.75rem]">Mark done</button>}</div>)}
         <div className="flex gap-2 flex-wrap"><select aria-label="Task type" value={tk.type} onChange={(e) => setTk({ ...tk, type: e.target.value as TaskType })} className="h-10 rounded-full border border-line px-3 text-sm">{(['Call', 'WhatsApp', 'SMS', 'Email', 'Visit', 'Collect payment', 'Deliver', 'Feedback call'] as TaskType[]).map((t) => <option key={t}>{t}</option>)}</select><input aria-label="Task" value={tk.title} onChange={(e) => setTk({ ...tk, title: e.target.value })} placeholder="What to do" className="flex-1 min-w-[140px] h-10 rounded-full border border-line px-3 text-sm" /><input type="date" aria-label="Due" value={tk.due} onChange={(e) => setTk({ ...tk, due: e.target.value })} className="h-10 rounded-full border border-line px-3 text-sm" /><button onClick={() => { if (!tk.title.trim()) return; const t: Task = { id: uid('TK'), type: tk.type, title: tk.title.trim(), relatedTo: { kind: 'deal', id: d.id, name: d.customer }, assignee: d.owner, assignedBy: c.me, branch: d.branch, dueAt: new Date(tk.due + 'T10:00').getTime(), status: 'open', auto: false, source: 'Manual' }; m.setTasks([t, ...m.tasks]); up({ nextFollowUp: t.dueAt }); setTk({ ...tk, title: '' }); say('Follow-up added'); }} className={btnG}>Add</button></div>
       </div>
       {d.stage !== 'Won' && d.stage !== 'Lost' && <div className="flex flex-col gap-2 p-3 rounded-2xl border border-line">
-        <span className="text-[13px] font-semibold">{staff ? 'Ask your supervisor to close' : 'Mark won or lost'}</span>
+        <span className="text-[0.8125rem] font-semibold">{staff ? 'Ask your supervisor to close' : 'Mark won or lost'}</span>
         {d.approval?.status === 'pending' ? <Pill t={`Waiting for approval to mark ${d.approval.want}`} tone="warn" /> : <>
           <Chips label="Outcome" value={want} onChange={setWant} opts={[['Won', 'Won'], ['Lost', 'Lost']]} />
           {want === 'Lost' && <select aria-label="Lost reason" value={reason} onChange={(e) => setReason(e.target.value)} className={inp}><option value="">Why was it lost?</option>{m.settings.lostReasons.map((r) => <option key={r}>{r}</option>)}</select>}
@@ -140,7 +140,7 @@ function DealDrawer({ m, d, onClose, say, move, canMove }: { m: Crm; d: Deal; on
         </>}
       </div>}
       {d.lostReason && <span className="text-sm">Lost reason: {d.lostReason}</span>}
-      <div className="flex flex-col gap-2"><span className="text-[13px] font-semibold">Timeline</span>{timeline.map((n) => <div key={n.id} className="text-sm border-l-2 border-brand pl-3">{n.text}<br /><span className="text-xs text-muted">{n.by} · {fmtWhen(n.at)}</span></div>)}{!timeline.length && <span className="text-xs text-muted">Nothing yet.</span>}</div>
+      <div className="flex flex-col gap-2"><span className="text-[0.8125rem] font-semibold">Timeline</span>{timeline.map((n) => <div key={n.id} className="text-sm border-l-2 border-brand pl-3">{n.text}<br /><span className="text-xs text-muted">{n.by} · {fmtWhen(n.at)}</span></div>)}{!timeline.length && <span className="text-xs text-muted">Nothing yet.</span>}</div>
     </Drawer>
   );
 }

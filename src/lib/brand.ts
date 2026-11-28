@@ -13,8 +13,8 @@ export const COMPANY_LOGO = '/assets/mnest-logo-tight.svg';
 export const COMPANY_ICON = '/assets/mnest-icon.svg';
 /**
  * "Powered by" credit in the online store footer: the MNEST Systems wordmark (big "mNEST" with "Systems" under it).
- * Put the image at public/assets/mnest-powered-by.png (transparent background). Until that file exists, the footer
- * falls back to COMPANY_LOGO, so it never shows a broken image.
+ * The image is public/assets/mnest-powered-by.png (the supplied "powereby.png", scaled to 640px wide, transparent
+ * background). If the file is ever missing, the footer falls back to COMPANY_LOGO, so it never shows a broken image.
  */
 export const POWERED_BY_LOGO = '/assets/mnest-powered-by.png';
 export const LOGO_KEY = 'ecompos.logo';

@@ -72,7 +72,7 @@ export default function Customers() {
 
   if (!canView) return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Customers</h1><p className="m-0 text-sm text-muted">One profile per phone number across the till, website and phone.</p></header>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Customers</h1><p className="m-0 text-sm text-muted">One profile per phone number across the till, website and phone.</p></header>
       <div className="grid gap-6 lg:grid-cols-2 items-start">
         <section className="card p-5 flex flex-col gap-3"><h2 className="m-0 text-lg font-semibold">Add a customer</h2>
           <input value={nc.name} onChange={(e) => setNc({ ...nc, name: e.target.value })} placeholder="Full name" className="field" aria-label="Full name" />
@@ -86,11 +86,11 @@ export default function Customers() {
   );
   return (
     <>
-      <header className="flex flex-col gap-1"><h1 className="m-0 text-[30px] font-medium tracking-tightest">Customers</h1><p className="m-0 text-sm text-muted">One profile per phone number, across the till, website and phone</p></header>
-      <div className="flex items-center gap-3 flex-wrap"><span className="text-[13px] font-semibold">Segment</span><Pills opts={SEGS.map((s) => [s, s] as [(typeof SEGS)[number], string])} value={seg} onChange={setSeg} /></div>
+      <header className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Customers</h1><p className="m-0 text-sm text-muted">One profile per phone number, across the till, website and phone</p></header>
+      <div className="flex items-center gap-3 flex-wrap"><span className="text-[0.8125rem] font-semibold">Segment</span><Pills opts={SEGS.map((s) => [s, s] as [(typeof SEGS)[number], string])} value={seg} onChange={setSeg} /></div>
       <div className="grid gap-6 xl:grid-cols-[340px_1fr] items-start">
         <section className="card p-4 flex flex-col gap-2">
-          <label className="flex flex-col gap-1 text-[13px] font-semibold">Search name, phone or email<input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="e.g. Ama, 0244, gmail" className="field font-normal py-2.5" /></label>
+          <label className="flex flex-col gap-1 text-[0.8125rem] font-semibold">Search name, phone or email<input value={cq} onChange={(e) => setCq(e.target.value)} placeholder="e.g. Ama, 0244, gmail" className="field font-normal py-2.5" /></label>
           {cq && <button onClick={() => setCq('')} className="text-xs underline w-fit">Show all customers</button>}
           {shown.map((c) => (
             <button key={c.id} onClick={() => { setSel(c.id); setDrill(''); setOw({ sale: '', amt: '', method: 'Cash', ref: '', err: '', sms: '' }); setDel(false); }} aria-pressed={p.id === c.id} className={cx('flex items-center gap-3 p-3 rounded-2xl text-left', p.id === c.id ? 'bg-brand-50 ring-2 ring-brand' : 'hover:bg-canvas')}>
@@ -107,7 +107,7 @@ export default function Customers() {
           <section className="card p-5 sm:p-6 flex flex-col gap-4">
             <div className="flex items-center gap-4 flex-wrap">
               <span className="w-14 h-14 rounded-full bg-black text-white font-semibold flex items-center justify-center">{ini(p.name)}</span>
-              <div className="flex-1 min-w-[200px]"><h2 className="m-0 text-[22px] font-semibold">{p.name}</h2><span className="text-[13px] text-muted">{p.phone}{p.email ? ` · ${p.email}` : ''} · customer since {p.since}</span></div>
+              <div className="flex-1 min-w-[200px]"><h2 className="m-0 text-[1.375rem] font-semibold">{p.name}</h2><span className="text-[0.8125rem] text-muted">{p.phone}{p.email ? ` · ${p.email}` : ''} · customer since {p.since}</span></div>
               <span className={cx('pill text-sm px-3', p.tier === 'Gold' ? 'bg-[#f2c94c] text-black' : p.tier === 'Silver' ? 'bg-[#e1e4e6] text-black' : 'bg-[#e8c3a0] text-black')}>{p.tier}</span>
             </div>
             <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
@@ -204,13 +204,13 @@ export default function Customers() {
             <div className="flex gap-1 p-1 rounded-full bg-white/15">{(['A5', 'A4'] as const).map((k) => <button key={k} aria-pressed={paper === k} onClick={() => setPaper(k)} className="h-9 px-4 rounded-full text-sm font-semibold" style={paper === k ? { background: '#0b5c5c', color: '#fff' } : { color: '#fff' }}>{k} receipt</button>)}</div>
             <button onClick={() => window.print()} className="h-10 px-4 rounded-full bg-white text-black text-sm font-semibold">Print or save as PDF</button><button onClick={() => setRcpt(null)} className="h-10 px-4 rounded-full bg-white/15 text-white text-sm">Close</button>
           </div>
-          <article className="print-doc mx-auto bg-white overflow-hidden text-[13px]" style={{ maxWidth: paper === 'A5' ? 560 : 794, borderRadius: 14 }}>
+          <article className="print-doc mx-auto bg-white overflow-hidden text-[0.8125rem]" style={{ maxWidth: paper === 'A5' ? 560 : 794, borderRadius: 14 }}>
             <div className="text-white p-6 flex justify-between gap-4 flex-wrap" style={{ background: 'linear-gradient(110deg,#000 70%,#1f7a2a 70%)' }}>
               <div className="flex gap-3 items-center"><CompanyLogo onDark className="w-14 h-14" /><div className="flex flex-col text-xs text-white/80"><strong className="text-base text-white">{COMPANY.name}</strong><span>{COMPANY.addr}</span><span>Tel: {COMPANY.tel}</span><span>Email: {COMPANY.email}</span></div></div>
             </div>
             <div className="p-6 flex flex-col gap-4">
-              <div className="flex justify-between gap-4 flex-wrap"><div className="flex flex-col"><span className="text-[11px] font-bold tracking-[0.12em]" style={{ color: '#1f7a2a' }}>OFFICIAL RECEIPT</span><strong className="text-xl">Credit payment receipt</strong></div><div className="text-right text-xs flex flex-col"><span>No. <b>{rcpt.id}</b></span><span>{rcpt.at}</span></div></div>
-              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[11px] uppercase text-[#5f5c5a] font-semibold">Received from</span><br /><b>{rcpt.cust}</b><br />{p.phone}</div><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[11px] uppercase text-[#5f5c5a] font-semibold">For</span><br /><b>Credit sale #{rcpt.sale}</b><br />{sale ? `Goods ${ghs(sale.total)} · due ${sale.due}` : ''}</div></div>
+              <div className="flex justify-between gap-4 flex-wrap"><div className="flex flex-col"><span className="text-[0.6875rem] font-bold tracking-[0.12em]" style={{ color: '#1f7a2a' }}>OFFICIAL RECEIPT</span><strong className="text-xl">Credit payment receipt</strong></div><div className="text-right text-xs flex flex-col"><span>No. <b>{rcpt.id}</b></span><span>{rcpt.at}</span></div></div>
+              <div className="grid grid-cols-2 gap-3"><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[0.6875rem] uppercase text-[#5f5c5a] font-semibold">Received from</span><br /><b>{rcpt.cust}</b><br />{p.phone}</div><div className="rounded-xl p-3" style={{ background: '#f6f7f8' }}><span className="text-[0.6875rem] uppercase text-[#5f5c5a] font-semibold">For</span><br /><b>Credit sale #{rcpt.sale}</b><br />{sale ? `Goods ${ghs(sale.total)} · due ${sale.due}` : ''}</div></div>
               <div className="rounded-2xl bg-black text-white p-5"><span className="text-xs text-white/70">Amount received</span><br /><strong style={{ fontSize: 28 }}>{ghs(rcpt.amt)}</strong><br /><span className="text-xs text-white/80">{wordsGhs(rcpt.amt)}</span></div>
               <div className="flex flex-col">{[['Paid by', rcpt.method + (rcpt.ref ? ` · ${rcpt.ref}` : '')], ['Sale total', ghs(tot)], ['Paid so far', ghs(tot - rcpt.left)], ['Still owed on this sale', ghs(rcpt.left)]].map(([k, v]) => <div key={k} className="flex justify-between border-b border-[#ebebeb] py-1.5"><span>{k}</span><b>{v}</b></div>)}</div>
               <div className="flex flex-col gap-1"><span className="text-xs">Paid so far on this sale {paidPct}%</span><div className="h-2 rounded-full bg-[#ebebeb] overflow-hidden"><div className="h-full" style={{ width: `${paidPct}%`, background: '#1f7a2a' }} /></div></div>

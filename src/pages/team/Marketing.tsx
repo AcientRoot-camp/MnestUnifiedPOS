@@ -90,10 +90,10 @@ export default function Marketing() {
       <Msg text={msg} onClose={() => setMsg('')} />
       <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr] items-start">
         <Card title="New campaign">
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Channel</span><Pills small opts={[['WhatsApp', 'WhatsApp'], ['SMS', 'SMS'], ['Email', 'Email']]} value={S.ch} onChange={(v) => setS({ ...S, ch: v as Ch })} /></div>
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">Send to</span><Pills small opts={Object.keys(REACH).map((a) => [a, a] as [string, string])} value={S.aud} onChange={(v) => setS({ ...S, aud: v })} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Channel</span><Pills small opts={[['WhatsApp', 'WhatsApp'], ['SMS', 'SMS'], ['Email', 'Email']]} value={S.ch} onChange={(v) => setS({ ...S, ch: v as Ch })} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Send to</span><Pills small opts={Object.keys(REACH).map((a) => [a, a] as [string, string])} value={S.aud} onChange={(v) => setS({ ...S, aud: v })} /></div>
           <span className="text-sm"><b>{n.toLocaleString('en-GB')}</b> customers opted in to {S.ch} in this segment</span>
-          <label className="text-[13px] font-semibold flex flex-col gap-1">Message<textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Weekend deal at Ebenezer Unique Ventures: 5% off TCL and Samsung TVs until Sunday…" className="p-3 rounded-2xl border border-line font-normal text-sm" /><span className="text-xs text-muted font-normal">{note}</span></label>
+          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Message<textarea rows={5} value={text} onChange={(e) => setText(e.target.value)} placeholder="Weekend deal at Ebenezer Unique Ventures: 5% off TCL and Samsung TVs until Sunday…" className="p-3 rounded-2xl border border-line font-normal text-sm" /><span className="text-xs text-muted font-normal">{note}</span></label>
           <div className="rounded-2xl bg-canvas p-4 flex flex-col gap-1.5"><b className="text-xs text-muted">Preview · {S.ch}</b><span className="text-sm whitespace-pre-wrap">{body}</span><span className="text-xs text-muted">Reply STOP to opt out</span><span className="text-xs text-muted">From: {SENDER[S.ch]}</span></div>
           <span className="text-xs text-muted">Only customers who opted in to {S.ch} (Customers → marketing consent) are messaged. A STOP reply removes consent automatically.</span>
           <div className="flex gap-2 flex-wrap items-center">
@@ -103,7 +103,7 @@ export default function Marketing() {
           {sched.open && <div className="flex gap-2 flex-wrap items-end rounded-2xl bg-canvas p-3"><label className="text-xs font-semibold flex flex-col gap-1">Send on<input type="datetime-local" value={sched.at} onChange={(e) => setSched({ ...sched, at: e.target.value })} className={inp} /></label><button onClick={schedule} className="btn-dark">Schedule for {n.toLocaleString('en-GB')} customers</button></div>}
         </Card>
         <Card title="Messaging providers" sub="Receipts, OTP codes and order updates">
-          <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold">SMS provider</span><Pills small opts={[['Hubtel', 'Hubtel'], ['mNotify', 'mNotify'], ['Arkesel', 'Arkesel'], ['Twilio', 'Twilio']]} value={S.prov} onChange={(v) => setS({ ...S, prov: v })} /></div>
+          <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">SMS provider</span><Pills small opts={[['Hubtel', 'Hubtel'], ['mNotify', 'mNotify'], ['Arkesel', 'Arkesel'], ['Twilio', 'Twilio']]} value={S.prov} onChange={(v) => setS({ ...S, prov: v })} /></div>
           {['SMS sender ID: EBENEZERUV · approved', 'WhatsApp Business: +233 24 000 1111 · connected', 'Email: hello@ebenezerunique.com.gh · verified'].map((t) => <span key={t} className="text-sm">✅ {t}</span>)}
           <div className="p-3 rounded-2xl bg-canvas text-sm flex flex-col gap-1"><b>Abandoned basket reminders</b><span className="text-muted">WhatsApp after 1 hour, SMS after 24 hours, only to opted-in shoppers.</span><span><b>41</b> baskets recovered this month</span></div>
         </Card>
