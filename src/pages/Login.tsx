@@ -106,18 +106,21 @@ export default function Login() {
       <main className="relative w-full max-w-[460px] px-4 pt-10 pb-20 flex flex-col gap-[18px]">
         {/* "Install MNest UnifiedPOS" card: top right on wide screens, top of the page otherwise, until closed. */}
         <LoginInstall />
-        <div className="flex flex-col items-center gap-2 text-center">
+        {/* mt: the logo row sits a little lower on the page (owner's request); the card below keeps nearly the same place. */}
+        <div className="mt-6 sm:mt-10 flex flex-col items-center gap-2 text-center">
           {/* Sign-in logo: the same MNEST Systems mark used in the faint background pattern (public/assets/
-              mnest-logo-tight.svg), in full colour, with the product name "UnifiedPOS" below it. "MNEST" is not
-              repeated under the logo (the logo already spells it). role="img" + aria-label gives screen readers the
-              full name once. */}
-          <span role="img" aria-label="MNest UnifiedPOS" className="flex flex-col items-center gap-3 drop-shadow-[0_6px_14px_rgba(0,0,0,0.12)]">
-            <img src="/assets/mnest-logo-tight.svg" alt="" className="block w-[7.5rem] h-auto" />
-            <span className="font-extrabold tracking-[-0.02em] leading-none text-[1.875rem]" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
+              mnest-logo-tight.svg), in full colour, on the LEFT of the product name: [logo] | UnifiedPOS, centred
+              as one row with a thin vertical divider between them. "MNEST" is not repeated in the name (the logo already spells it). role="img" + aria-label gives
+              screen readers the full name once. */}
+          <span role="img" aria-label="MNest UnifiedPOS" className="flex flex-row items-center justify-center gap-3 drop-shadow-[0_6px_14px_rgba(0,0,0,0.12)]">
+            <img src="/assets/mnest-logo-tight.svg" alt="" className="block w-[4.75rem] sm:w-[5.5rem] h-auto flex-none" />
+            {/* Thin vertical divider between the logo and the name, in the brand teal. */}
+            <span aria-hidden className="w-[2px] self-stretch my-1 rounded-full bg-[#006E69]/60 flex-none" />
+            <span className="font-extrabold tracking-[-0.02em] leading-none text-[1.875rem] sm:text-[2.125rem] whitespace-nowrap" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
           </span>
         </div>
         {/* Frosted, see-through card: the MNest logo pattern shows through; fields stay solid white so text is easy to read. */}
-        <section aria-labelledby="li-h" className="mt-6 bg-white/25 backdrop-blur-[1px] border-2 border-brand rounded-4xl p-6 flex flex-col gap-4 shadow-card">
+        <section aria-labelledby="li-h" className="mt-2 bg-white/25 backdrop-blur-[1px] border-2 border-brand rounded-4xl p-6 flex flex-col gap-4 shadow-card">
           <div className="-m-6 mb-0 px-6 pt-[22px] pb-5 bg-brand text-white rounded-t-[26px] text-center flex flex-col gap-1">
             <h1 id="li-h" className="m-0 text-[1.625rem] font-medium tracking-tightest">{chg ? 'Choose a new password' : acc ? `Welcome, ${acc.name.split(' ')[0]}` : 'Sign in to your account'}</h1>
             <span className="text-sm">{chg ? 'Your password and passcode were verified. One more step.' : acc ? 'Enter your personal 6-digit passcode to finish signing in.' : 'Everyone uses their own account, so every sale, refund and change is recorded against the person who made it.'}</span>
