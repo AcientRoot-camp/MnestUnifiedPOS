@@ -92,6 +92,10 @@ button[aria-label="Close the chat"] { background: #c62828 !important; color: #ff
 .sk{background:linear-gradient(90deg,#e4e6e8 25%,#f4f5f6 37%,#e4e6e8 63%);background-size:400% 100%;animation:skmove 1.4s ease infinite;border-radius:12px}
 @keyframes skmove{0%{background-position:100% 50%}100%{background-position:0 50%}}
 @media print{.no-print{display:none !important}}
+/* Practice mode (lib/practice.ts): every printed page is stamped, so a demo receipt cannot pass for a real one. */
+@media print{
+  html.practice body::after{content:'PRACTICE · NOT A REAL TRANSACTION';visibility:visible !important;position:fixed;top:40%;left:0;right:0;z-index:9999;text-align:center;font:700 15px/1.4 sans-serif;color:rgba(200,0,0,.45);transform:rotate(-24deg);pointer-events:none}
+}
 /* Screen text is sized in rem so it follows the reader's browser text-size setting (accessibility). Paper must not:
    receipts and slips are laid out for 80mm and A4, so in print the root size is pinned at 16px and every rem prints
    at exactly the old pixel size. */

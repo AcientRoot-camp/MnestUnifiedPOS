@@ -3,7 +3,7 @@ import { readPhoto } from '../lib/photo';
 import { EMPS0, type Emp } from '../data/people';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
-import { ACCOUNTS, BRANCHES, PEOPLE, buildNav } from '../data/nav';
+import { ACCOUNTS, BRANCHES, PEOPLE, buildNav, isDemo, DEMO_ACCOUNTS } from '../data/nav';
 import { readKey, usePersist } from '../lib/persist';
 import { credSet, creds, endOtherSessions, pwProblem, secLog } from '../lib/sec';
 import { useSession } from '../lib/session';
@@ -157,7 +157,9 @@ export function AccountBar() {
     const base = ACCOUNTS.map((a) => ({ name: a.name, level: a.level, role: a.role as string, br: a.branch || 'all' }));
     const list: { name: string; level: string; role: string; br: string; closed?: boolean }[] = saved.length ? saved
       : [...base, ...readKey<Emp[]>('ecompos.staff2', EMPS0).filter((e) => e.status !== 'Left' && !base.some((b) => b.name === e.name)).map((e) => ({ name: e.name, level: e.level, role: ROLE_OF[e.level] || 'staff', br: e.br }))];
-    return list.filter((p) => !p.closed && p.role !== 'developer' && p.name !== me.name)
+    // Demo accounts are not real people, so they are only offered as recipients when a demo account is sending.
+    const demoSender = isDemo(session?.username);
+    return list.filter((p) => !p.closed && p.role !== 'developer' && p.name !== me.name && (demoSender || !DEMO_ACCOUNTS.some((d) => d.name === p.name)))
       .map((p) => ({ name: p.name, level: p.level, role: p.role, brName: p.br === 'all' || !p.br ? 'All branches' : BRANCHES.find((b) => b.id === p.br)?.short ?? p.br }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [modal, me.name]); // eslint-disable-line react-hooks/exhaustive-deps

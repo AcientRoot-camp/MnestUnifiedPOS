@@ -4,9 +4,10 @@
 // or GhPay confirmation, both halves of a split, a credit deposit) before the sale can be completed. The POS then
 // shows "Payment successful" before the receipt (POS.tsx). "On account" takes no money, so it asks for a second,
 // clearly worded confirmation instead.
+import { inPractice } from '../../lib/practice';
 import { useEffect, useState } from 'react';
-import { ACCOUNTS } from '../../data/nav';
-import { usePersist } from '../../lib/persist';
+import { ACCOUNTS, isDemo } from '../../data/nav';
+import { readKey, usePersist } from '../../lib/persist';
 import { creds, secLog } from '../../lib/sec';
 import { cx, ghs } from '../../lib/format';
 import { netOf, nowTxt, phClean, type Cust } from './model';
@@ -75,7 +76,11 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
   /** One "I have received this money" tick box. Inputs: its key and the sentence the cashier agrees to. */
   const received = (k: string, text: string) => <label className="flex items-start gap-2.5 rounded-2xl border border-black p-3 text-sm font-medium cursor-pointer"><input type="checkbox" checked={!!got[k]} onChange={(e) => { setGot({ ...got, [k]: e.target.checked }); setErr(''); }} className="mt-0.5 w-5 h-5 flex-none accent-black" /><span>{text}</span></label>;
 
-  const managerPin = (p: string) => ACCOUNTS.find((a) => (a.role === 'manager' || a.role === 'superuser') && (creds()[a.username]?.passcode || a.passcode) === p);
+  // Demo passcodes are published for training, so they may only approve when a demo account is the one selling;
+  // a real cashier's request can only be approved by a real Manager or Admin.
+  const demoTill = inPractice() || isDemo(readKey<{ username?: string } | null>('ecompos.session', null)?.username);
+  const approvers = ACCOUNTS.filter((a) => demoTill || !a.demo);
+  const managerPin = (p: string) => approvers.find((a) => (a.role === 'manager' || a.role === 'superuser') && (creds()[a.username]?.passcode || a.passcode) === p);
   const allow = () => { const who = managerPin(askPin); if (!who || !ask) return setAskErr('401 Unauthorized · That is not a Manager or Admin PIN.'); setOnce({ ...once, [ask]: who.name }); setM(ask); secLog('Payment method allowed once', `${who.name} allowed ${PAY_NAME[ask]} for one sale by ${me.name}`, 'low', who.username); setAsk(null); setAskPin(''); setAskErr(''); };
   const finishCash = () => { if (!got[cashKey]) return; if (cash < total) return setErr(`Short by ${ghs(total - cash)}. Take more cash or choose another method.`); complete({ ...base, method: 'Cash', parts: [{ m: 'Cash', amt: cash }], change: cash - total, cashRecv: cash, kind: 'sale' }); };
   const sendPrompt = () => { if (phClean(wallet).length !== 9) return setErr("Enter the customer's wallet number: 9 digits after +233."); setErr(''); setMomoSt('wait'); };
@@ -84,7 +89,7 @@ export default function Pay({ total, cust, online, me, role, SU, br, till, owes,
     const id = 'CS-' + Date.now().toString().slice(-5);
     setReqs([{ id, cust: `${cust.name} · ${cust.phone}`, br, amount: bal, paidNow, due: dueTxt, by: me.name, at: nowTxt(), status: 'pending' }, ...reqs]); setReqId(id); setErr('');
   };
-  const approveHere = () => { const a = ACCOUNTS.find((x) => x.role === 'superuser' && (creds()[x.username]?.passcode || x.passcode) === apPin); if (!a) return setApErr('401 Unauthorized · That is not the Admin PIN.'); setReqs(reqs.map((r) => (r.id === reqId ? { ...r, status: 'approved', note: `Approved at ${till} by ${a.name} with PIN` } : r))); secLog('Approval signed', `${a.name} approved credit sale ${reqId} (${ghs(bal)}) at ${till} · PIN`, 'low', a.username); setApPin(''); setApErr(''); };
+  const approveHere = () => { const a = approvers.find((x) => x.role === 'superuser' && (creds()[x.username]?.passcode || x.passcode) === apPin); if (!a) return setApErr('401 Unauthorized · That is not the Admin PIN.'); setReqs(reqs.map((r) => (r.id === reqId ? { ...r, status: 'approved', note: `Approved at ${till} by ${a.name} with PIN` } : r))); secLog('Approval signed', `${a.name} approved credit sale ${reqId} (${ghs(bal)}) at ${till} · PIN`, 'low', a.username); setApPin(''); setApErr(''); };
   // A cash deposit is recorded as "Paid now" (the cash drawer count includes it); a Mobile Money or GhPay deposit is
   // recorded under its own method, so it is totalled there and never expected in the drawer.
   const finishCredit = (account = false) => { if (!depositOk) return; complete({ ...base, method: account ? 'On account' : 'Credit sale', parts: paidNow ? [{ m: nowBy === 'Cash' ? 'Paid now' : nowBy, amt: paidNow }] : [], paidBy: paidNow ? nowBy : undefined, change: 0, kind: 'credit', paidNow, balance: bal, due: dueTxt }); };

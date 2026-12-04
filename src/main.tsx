@@ -1,11 +1,14 @@
 // App entry point. Decides, from the address typed in the browser, which half of the system to load:
 // the online store at the domain root, or the Unified POS portal under /pos (see lib/site.ts).
+// Must stay the first import: a demo tab swaps to its practice records before anything else reads storage.
+import './lib/practice';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { SessionProvider } from './lib/session';
 import App from './App';
 import StoreSite from './StoreSite';
+import PracticeBar from './components/PracticeBar';
 import './index.css';
 import { migrateOldLogo } from './lib/brand';
 import { isPortalPath, PORTAL_BASE } from './lib/site';
@@ -46,6 +49,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter basename={portal ? PORTAL_BASE : undefined}>
       <SessionProvider>
         {portal ? <App /> : <StoreSite />}
+        <PracticeBar />
       </SessionProvider>
     </BrowserRouter>
   </StrictMode>,

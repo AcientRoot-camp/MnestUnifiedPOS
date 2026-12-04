@@ -132,6 +132,23 @@ export function accountOf(u: string): { role: Role; branch: string; closed: bool
   const ov = readKey<Record<string, { role: Role; branch: string }>>('ecompos.roleOverride', {})[u];
   return { role: ov?.role ?? base?.role ?? made!.role, branch: ov?.branch ?? base?.branch ?? made!.br, closed: !!made?.closed };
 }
+/**
+ * Called inside the practice area just before a demo session starts. A demo user may hold, lock or close accounts or
+ * hold the company while practising; this undoes whatever would stop the next demo sign-in, and puts the demo
+ * password and passcode back to the published ones. Input: the demo username. Writes practice records only.
+ */
+export function restoreDemoAccess(u: string) {
+  const C = creds();
+  if (C[u]) { const { held: _h, locked: _l, force: _f, pw: _p, passcode: _c, ...rest } = C[u]; writeKey('ecompos.creds', { ...C, [u]: rest }); }
+  const made = readKey<{ username: string; closed?: boolean }[]>('ecompos.accounts3', []);
+  if (made.some((x) => x.username === u && x.closed)) writeKey('ecompos.accounts3', made.map((x) => (x.username === u ? { ...x, closed: false } : x)));
+  const ov = readKey<Record<string, unknown>>('ecompos.roleOverride', {});
+  if (ov[u]) { const { [u]: _o, ...rest } = ov; writeKey('ecompos.roleOverride', rest); }
+  const co = readKey<Record<string, { held?: string }>>('ecompos.companyMeta', {});
+  if (co.main?.held) writeKey('ecompos.companyMeta', { ...co, main: { ...co.main, held: '' } });
+  const policy = readKey<Partial<ZtPolicy>>('ecompos.ztPolicy', {});
+  if (policy.blocked?.length) writeKey('ecompos.ztPolicy', { ...policy, blocked: [] });
+}
 /** Every rule a session must pass on each re-check. The same rules run in the live session check. */
 export function ztChecks(s: { sid?: string; username: string; name: string; role?: string; branch: string; device?: string; at: number; last?: number }, dev = false, P = ztPolicy()): ZtCheck[] {
   const cr = creds()[s.username] || {};
@@ -173,7 +190,7 @@ export function stepOk(u: string) { try { const v = JSON.parse(sessionStorage.ge
 export function stepMark(u: string) { try { sessionStorage.setItem(STEP, JSON.stringify({ u, at: Date.now() })); } catch { /* blocked */ } }
 export function stepClear() { try { sessionStorage.removeItem(STEP); } catch { /* blocked */ } }
 /** Password rules shared by sign-in, profile and reset: 8+ characters with upper, lower, number and symbol, not a default. */
-export const DEFAULT_PWS = ['Adom2026!', 'Support2026!', 'Ride2026!'];
+export const DEFAULT_PWS = ['Adom2026!', 'Support2026!', 'Ride2026!', 'Demo2026!'];
 export function pwProblem(p: string, u = '') {
   if (p.length < 8) return 'Use at least 8 characters.';
   if (!/[A-Z]/.test(p) || !/[a-z]/.test(p)) return 'Use upper and lower case letters.';

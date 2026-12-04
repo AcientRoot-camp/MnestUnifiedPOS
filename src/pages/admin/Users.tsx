@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ACCESS0, type DevAccess } from './Developer';
-import { ACCOUNTS, BRANCHES, type Role } from '../../data/nav';
+import { ACCOUNTS, BRANCHES, isDemo, type Role } from '../../data/nav';
 import { EMPS0 } from '../../data/people';
 import { readKey, usePersist, writeKey } from '../../lib/persist';
 import { PERMS, can, canHold, isDefault, type Grants, type Perm } from '../../lib/perms';
@@ -25,6 +25,16 @@ const tmpPw = () => 'Adom' + Math.floor(1000 + Math.random() * 9000) + '!';
 
 export default function Users() {
   const [A, setA] = usePersist<UAcc[]>('ecompos.accounts3', seed());
+  // A device that saved its account list before the demo accounts existed does not have them yet: add the missing
+  // ones (only demo accounts, so nothing the Admin changed or removed among real people comes back).
+  useEffect(() => {
+    // Work from the latest list inside the setter: React may run this twice in a row (development double-invoke), and
+    // returning the same list when nothing is missing stops duplicates and re-render loops.
+    setA((x) => {
+      const missing = seed().filter((a) => isDemo(a.username) && !x.some((y) => y.username === a.username));
+      return missing.length ? [...x, ...missing] : x;
+    });
+  }, [A, setA]);
   const [grants, setGrants] = usePersist<Grants>('ecompos.grants', {});
   const [pay, setPay] = usePersist<Record<string, Record<string, boolean>>>('ecompos.payAllow', {});
   const [C, setC] = usePersist<Record<string, Cred>>('ecompos.creds', {});

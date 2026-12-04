@@ -19,7 +19,7 @@ export default function Backup() {
   const [cloud, setCloud] = usePersist('ecompos.bkCloud2', { email: 'ebenezer@ebenezerunique.com.gh', mail: true, gmail: true, outlook: false, drive: false, onedrive: false, dropbox: false, icloud: false } as Record<string, string | boolean>);
   const { tab } = useParams();
   useEffect(() => { if (tab) document.getElementById(`bk-${tab}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [tab]);
-  const keys = () => Object.keys(localStorage).filter((k) => k.startsWith('ecompos.'));
+  const keys = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '').filter((k) => k.startsWith('ecompos.'));
   const download = () => {
     const data = Object.fromEntries(keys().filter((k) => k !== 'ecompos.session').map((k) => [k, localStorage.getItem(k) ?? '']));
     const blob = new Blob([JSON.stringify({ app: 'MNestPOS', version: 1, at: new Date().toISOString(), data })], { type: 'application/json' });

@@ -24,7 +24,28 @@ export const PEOPLE: Record<Role, { name: string; level: string; initials: strin
 };
 
 // Demo sign-in accounts from BUILD_SPEC.md section 6. Password + personal 6-digit passcode.
-export type Account = { username: string; name: string; role: Role; level: string; branch: string; password: string; passcode: string };
+/** One sign-in account. demo = a practice account (see DEMO_ACCOUNTS below), kept apart from real people's rights. */
+export type Account = { username: string; name: string; role: Role; level: string; branch: string; password: string; passcode: string; demo?: boolean };
+
+/*
+ * Demo accounts: one for each user level, for training and showing the system. They sit beside the real accounts and
+ * change none of them. All share the password "Demo2026!". Their role gives them exactly what that role can do; demo
+ * Admin and demo Support between them reach every part of the system.
+ * That is safe because signing in to one switches the browser tab to a separate practice area (lib/practice.ts): it has
+ * its own sample records, and nothing done there reaches the business's real records or the company server.
+ * An Admin can still close a demo account (Users & permissions) to stop it signing in on that device; demo Support, like
+ * the real support account, is not listed there.
+ */
+export const DEMO_ACCOUNTS: Account[] = [
+  { username: 'demo.admin', name: 'Demo Admin', role: 'superuser', level: 'Admin', branch: 'all', password: 'Demo2026!', passcode: '120120', demo: true },
+  { username: 'demo.manager', name: 'Demo Manager', role: 'manager', level: 'Manager', branch: 'osu', password: 'Demo2026!', passcode: '130130', demo: true },
+  { username: 'demo.supervisor', name: 'Demo Supervisor', role: 'supervisor', level: 'Supervisor', branch: 'osu', password: 'Demo2026!', passcode: '140140', demo: true },
+  { username: 'demo.sales', name: 'Demo Sales', role: 'staff', level: 'Sales staff', branch: 'osu', password: 'Demo2026!', passcode: '150150', demo: true },
+  { username: 'demo.rider', name: 'Demo Rider', role: 'rider', level: 'Rider', branch: 'osu', password: 'Demo2026!', passcode: '160160', demo: true },
+  { username: 'demo.support', name: 'Demo Support', role: 'developer', level: 'Developer', branch: '', password: 'Demo2026!', passcode: '170170', demo: true },
+];
+/** isDemo: whether a username belongs to a demo account. Input: username (may be undefined). Output: true / false. */
+export const isDemo = (username?: string) => DEMO_ACCOUNTS.some((a) => a.username === username);
 export const ACCOUNTS: Account[] = [
   // The Admin signs in with the username "admin" (it was "kofi"; lib/sec.ts migrateAdminUsername moves saved settings).
   { username: 'admin', name: 'Ebenezer Mensah', role: 'superuser', level: 'Admin', branch: 'all', password: 'Adom2026!', passcode: '100026' },
@@ -34,6 +55,8 @@ export const ACCOUNTS: Account[] = [
   { username: 'kwesi', name: 'Kwesi Ofori', role: 'staff', level: 'Sales staff', branch: 'osu', password: 'Adom2026!', passcode: '444426' },
   { username: 'support', name: 'MNest UnifiedPOS Support', role: 'developer', level: 'Developer', branch: '', password: 'Support2026!', passcode: '909026' },
   { username: 'yaw.darko', name: 'Yaw Darko', role: 'rider', level: 'Rider', branch: 'osu', password: 'Ride2026!', passcode: '555526' },
+  // Demo accounts go last, so any "first account with this role" lookup still finds the real person.
+  ...DEMO_ACCOUNTS,
 ];
 /** Point the role's display identity at the signed-in account (e.g. kwesi and akua share the staff role). */
 export function applyAccount(a: Pick<Account, 'username' | 'name' | 'role' | 'level'>) {

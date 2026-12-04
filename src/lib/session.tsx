@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ACCOUNTS, applyAccount, type Account, type Role } from '../data/nav';
 import { readKey } from './persist';
+import { inPractice, leavePractice } from './practice';
+import { isPortalPath, portalUrl } from './site';
 import { creds, deviceName, mfaOk, SUPPORT, sessions, endOtherSessions, secLog, sessionAdd, sessionEnd, sessionTouch, stepClear, stepMark, stepOk, ztChecks, ztLog, ztPolicy } from './sec';
 
 type Session = { role: Role; branch: string; name: string; username?: string; at?: number; sid?: string; via?: 'support' } | null;
@@ -81,6 +83,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (!stored || !sid || stored.sid === sid) localStorage.removeItem(KEY);
     } catch {
       /* storage blocked */
+    }
+    // A demo user signing out goes back to the real records, which needs a fresh page (lib/practice.ts).
+    if (inPractice()) {
+      leavePractice();
+      window.location.assign(isPortalPath(window.location.pathname) ? portalUrl() : window.location.href);
     }
   };
 

@@ -3,8 +3,15 @@
 // short time limit; when the server is not set up (503) or the device is offline, the tills carry on with the checks
 // they already make on the device, so selling and adding products never stop.
 
+import { isDemo } from '../data/nav';
+import { readKey } from './persist';
+import { inPractice } from './practice';
+
 /** POST JSON with a time limit. Output: { status, data } or null when the server could not be reached. */
 async function post(path: string, body: unknown, ms = 4000): Promise<{ status: number; data: Record<string, unknown> } | null> {
+  // Demo and practice sessions never write to the company server: a practice clock-in must not count as someone being at work, and
+  // a practice product must not reserve a barcode. Callers treat null as "server unavailable" and carry on.
+  if (inPractice() || isDemo(readKey<{ username?: string } | null>('ecompos.session', null)?.username)) return null;
   if (typeof fetch === 'undefined' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try {

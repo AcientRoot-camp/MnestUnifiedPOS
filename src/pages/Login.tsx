@@ -8,7 +8,9 @@ import { readKey } from '../lib/persist';
 import { cx } from '../lib/format';
 import { LoginInstall } from '../components/InstallPrompt';
 
-import { companyHeld, credSet, creds, inspect, lockedMins, mfaMark, pwProblem, rateClear, rateFail, secLog, signinAdd } from '../lib/sec';
+import { accountOf, companyHeld, credSet, creds, inspect, lockedMins, mfaMark, pwProblem, rateClear, rateFail, secLog, restoreDemoAccess, signinAdd, SUPPORT } from '../lib/sec';
+import { enterPractice } from '../lib/practice';
+import { portalUrl } from '../lib/site';
 
 export default function Login() {
   const { signIn } = useSession();
@@ -49,6 +51,8 @@ export default function Login() {
     if (!branch && a?.role !== 'developer') return setErr('Choose your branch first, then sign in.');
     const cr = a ? creds()[a.username] || {} : {};
     if (!a || (cr.pw || a.password) !== pw) return fail(u, 'That username and password don’t match. Try again.');
+    // An account the Admin closed (Users & permissions) cannot sign in, including the built-in and demo accounts.
+    if (accountOf(a.username)?.closed) { secLog('Blocked sign-in', `“${u}” is closed`, 'medium', u); return setErr('423 Locked · This account is closed. Ask your Admin.'); }
     if (cr.held || cr.locked) { secLog('Blocked sign-in', `“${u}” is ${cr.held ? 'on hold' : 'locked'}`, 'medium', u); return setErr(`423 Locked · This account is ${cr.held ? 'on hold' : 'locked'}. Ask your Admin.`); }
     if (a.role !== 'developer' && companyHeld()) return setErr('402 Payment Required · This company is on hold until the licence is settled. Ask your Admin to contact MNest UnifiedPOS Support.');
     if (a.role !== 'superuser' && a.role !== 'developer' && branch && a.branch !== branch) {
@@ -67,11 +71,22 @@ export default function Login() {
     if (creds()[acc.username]?.force) { secLog('Password change required', `${acc.name} · temporary password must be replaced before the session starts`, 'low', acc.username); setChg({ p1: '', p2: '' }); return; }
     finish(acc);
   };
+  /** Start the session for a fully verified account, then open the first screen for its role. */
   const finish = (a: Account) => {
+    // A demo account moves to the practice area first, so everything below is recorded there and not in real records.
+    if (a.demo) {
+      if (!enterPractice()) { setAcc(null); return setErr('This browser cannot keep a separate practice area, so demo accounts are not available on it.'); }
+      restoreDemoAccess(a.username);
+      // Demo Support can "view as" another account, which checks for the support team's two-step mark.
+      if (a.role === 'developer') mfaMark(SUPPORT);
+    }
     mfaMark(a.name); signinAdd({ username: a.username, name: a.name, ok: true, branch: branch || a.branch || 'remote' });
-    secLog('Sign-in', `${a.name} · password and passcode verified${branch ? ` · ${branch}` : ' · remote'}`, 'low', a.username);
+    const logged = secLog('Sign-in', `${a.name} · password and passcode verified${branch ? ` · ${branch}` : ' · remote'}`, 'low', a.username);
     signIn(a, branch);
-    nav(a.role === 'developer' ? '/developer' : a.role === 'rider' ? '/rider' : a.role === 'staff' ? '/sell' : '/');
+    const home = a.role === 'developer' ? '/developer' : a.role === 'rider' ? '/rider' : a.role === 'staff' ? '/sell' : '/';
+    // A full page load for demo accounts, so every screen starts from the practice records (after the log is written).
+    if (a.demo) return void logged.finally(() => window.location.assign(portalUrl() + home));
+    nav(home);
   };
   const savePw = () => {
     if (!acc || !chg) return;

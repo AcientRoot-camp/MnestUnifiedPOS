@@ -15,6 +15,15 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-04a',
+    date: '4 December 2026',
+    title: 'Demo accounts for training',
+    changes: [
+      ['Practise on a demo account', 'There is now a demo account for each level: Admin, Manager, Supervisor, Sales staff, Rider and Support. Each can do everything that level can do. Your own account has not changed. Ask your Admin for the demo sign-in details.'],
+      ['Practice mode', 'A demo account works on its own sample records, shown by a yellow Practice mode tag. Nothing you do there changes real sales, stock or accounts. Never use a demo account to serve a real customer: the sale is not recorded. Press Reset on the tag to start the practice records afresh.'],
+    ],
+  },
+  {
     id: '2026-11-28b',
     date: '28 November 2026',
     title: 'Supplier claims, reports, stock sheets and a fresh look',

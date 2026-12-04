@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { ACCOUNTS } from '../data/nav';
+import { inPractice } from '../lib/practice';
+import { ACCOUNTS, isDemo } from '../data/nav';
 import { usePersist, writeKey } from '../lib/persist';
 import { useSession } from '../lib/session';
 import { devLog, mfaOk, onDefaultPw, SUPPORT } from '../lib/sec';
@@ -36,7 +37,8 @@ export default function SystemOverlays() {
   const n = pending.filter((x) => !later.includes(x.id))[0];
   const sm = msgs.filter((x) => msgFor(x, session.role, me, session.branch) && !x.readBy.includes(me) && x.from !== me && !later.includes(x.id))[0];
   const viewing = view && view.as === session.username && session.role !== 'developer' && session.via === 'support';
-  const weakPw = !viewing && session.username && onDefaultPw(session.username) && !later.includes('pw:' + session.username);
+  // Demo accounts share a published password on purpose, so they are not asked to change it.
+  const weakPw = !viewing && session.username && !isDemo(session.username) && onDefaultPw(session.username) && !later.includes('pw:' + session.username);
   return (
     <>
       {train.on && (
@@ -55,7 +57,7 @@ export default function SystemOverlays() {
       {viewing && (
         <div role="status" className="sticky top-0 z-40 bg-[#f2b705] text-black text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
           <span>You are viewing <b>{view!.name}</b>’s account as MNest UnifiedPOS Support · everything you do is logged against support</span>
-          <button onClick={() => { const sup = ACCOUNTS.find((a) => a.role === 'developer')!; devLog(`Came back from ${view!.name}'s account`, 'User accounts', view!.issue || ''); writeKey('ecompos.devView', null); if (!mfaOk(SUPPORT)) { signOut(); nav('/'); return; } signIn(sup, ''); nav('/developer/accounts'); }} className="h-8 px-3 rounded-full bg-black text-white text-xs font-semibold">Back to the Developer console</button>
+          <button onClick={() => { const sup = ACCOUNTS.find((a) => a.role === 'developer' && !!a.demo === inPractice())!; devLog(`Came back from ${view!.name}'s account`, 'User accounts', view!.issue || ''); writeKey('ecompos.devView', null); if (!mfaOk(SUPPORT)) { signOut(); nav('/'); return; } signIn(sup, ''); nav('/developer/accounts'); }} className="h-8 px-3 rounded-full bg-black text-white text-xs font-semibold">Back to the Developer console</button>
         </div>
       )}
       {sm && !n && !viewing && (
