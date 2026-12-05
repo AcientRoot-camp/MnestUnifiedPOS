@@ -44,18 +44,20 @@ export default function SystemOverlays() {
       {train.on && (
         <>
           <div aria-hidden className="fixed inset-0 z-[5] pointer-events-none flex items-center justify-center overflow-hidden"><span className="text-[4rem] sm:text-[6rem] font-extrabold tracking-[0.2em] text-danger/[0.07] -rotate-[22deg] whitespace-nowrap select-none">TRAINING MODE</span></div>
-          <div role="status" className="sticky top-0 z-40 bg-danger text-white text-center text-xs font-bold tracking-wider py-1">TRAINING MODE · practice data only, not for real sales</div>
+          <div role="status" data-top-banner className="sticky top-0 z-40 bg-danger text-white text-center text-xs font-bold tracking-wider py-1">TRAINING MODE · practice data only, not for real sales</div>
         </>
       )}
+      {/* Zero Trust warnings stay on screen while scrolling. data-top-banner: AppLayout measures them so its menu bar
+          sticks below instead of underneath. */}
       {weakPw && (
-        <div role="alert" className="sticky top-0 z-40 bg-black text-white text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
+        <div role="alert" data-top-banner className="sticky top-0 z-40 bg-black text-white text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
           <span>🔐 Zero Trust · you are still using a shared default password. Anyone who knows it could sign in as you. Change it now.</span>
           <button onClick={() => window.dispatchEvent(new CustomEvent('ecompos:openMe'))} className="h-8 px-3 rounded-full bg-white text-black text-xs font-semibold">Change my password</button>
           <button onClick={() => snooze('pw:' + session.username)} className="min-h-8 px-1 text-xs underline text-white/80">Remind me later</button>
         </div>
       )}
       {viewing && (
-        <div role="status" className="sticky top-0 z-40 bg-[#f2b705] text-black text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
+        <div role="status" data-top-banner className="sticky top-0 z-40 bg-[#f2b705] text-black text-sm px-4 py-2 flex items-center justify-center gap-3 flex-wrap">
           <span>You are viewing <b>{view!.name}</b>’s account as MNest UnifiedPOS Support · everything you do is logged against support</span>
           <button onClick={() => { const sup = ACCOUNTS.find((a) => a.role === 'developer' && !!a.demo === inPractice())!; devLog(`Came back from ${view!.name}'s account`, 'User accounts', view!.issue || ''); writeKey('ecompos.devView', null); if (!mfaOk(SUPPORT)) { signOut(); nav('/'); return; } signIn(sup, ''); nav('/developer/accounts'); }} className="h-8 px-3 rounded-full bg-black text-white text-xs font-semibold">Back to the Developer console</button>
         </div>

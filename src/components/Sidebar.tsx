@@ -1,3 +1,4 @@
+// The POS side menu: product logo, branch switcher, menu groups, connection status and the signed-in user.
 import { usePersist } from '../lib/persist';
 import type { Grants } from '../lib/perms';
 import { Avatar } from './TopBar';
@@ -11,6 +12,10 @@ import { useSession } from '../lib/session';
 import { cx } from '../lib/format';
 import CompanyLogo from './CompanyLogo';
 
+/** The green of the MNEST Systems logo, used for the line beside it. */
+const LOGO_GREEN = '#019364';
+
+/** Whether a saved on/off choice is on. Input: storage key. Output: false when unset or storage is blocked. */
 function readBool(k: string) {
   try {
     return localStorage.getItem(k) === '1';
@@ -19,6 +24,10 @@ function readBool(k: string) {
   }
 }
 
+/**
+ * Sidebar: the POS side menu. Inputs: mobileOpen (drawer shown on phones and tablets) and onClose. Output: logo,
+ * branch switcher, the menu groups this user may see, connection status and profile.
+ */
 export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose: () => void }) {
   const { session, viewBranch, setViewBranch, online } = useSession();
   const [devCos] = usePersist<Company[]>('ecompos.companies', CO0);
@@ -53,8 +62,8 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
 
   const branchLabel =
     viewBranch === 'all' ? 'All branches' : BRANCHES.find((b) => b.id === viewBranch)?.name ?? 'All branches';
-  // Tablet and desktop: open by default; people can fold it to the icon strip with the top-left button.
-  // Phones: a slide-in drawer, so it is never the narrow strip there.
+  // Wide screens: open by default; people can fold it to the icon strip with the top-left button.
+  // Phones and upright tablets: a slide-in drawer, so it is never the narrow strip there.
   const narrow = collapsed && !mobileOpen;
 
   return (
@@ -110,16 +119,16 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
               >
                 <Icon name="menu" />
               </button>
-              {/* Product logo, matching the sign-in page: the MNEST Systems logo (public/assets/mnest-logo-tight.svg) on
-                  top and "UnifiedPOS" in teal under it, replacing the shopping-cart artwork and "MNest UnifiedPOS"
-                  wordmark. It sits on a white card because the logo's navy lettering and the teal text would not
-                  read on the black side menu. */}
+              {/* Product logo: the MNEST Systems logo (public/assets/mnest-logo-tight.svg), a vertical green line and
+                  "UnifiedPOS" in one row. It sits on a white card because the logo's navy lettering and the teal text
+                  would not read on the black side menu. */}
               {/* The white card hugs the logo (w-fit, tight padding) instead of stretching across the menu, so there is
                   no wide band of empty white around it; the link area itself still fills the row and centres the card. */}
-              <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="flex-1 flex justify-center rounded-2xl">
-                <span className="w-fit flex flex-col items-center gap-0.5 px-2.5 pt-1.5 pb-2 rounded-xl bg-white">
-                  <img src="/assets/mnest-logo-tight.svg" alt="" className="block w-[4.5rem] h-auto" />
-                  <span className="font-extrabold tracking-[-0.02em] leading-none text-[0.9375rem]" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
+              <Link to={role === 'developer' ? '/developer' : '/'} aria-label="MNest UnifiedPOS · go to Home" className="flex-1 min-w-0 flex justify-center rounded-2xl">
+                <span className="w-fit flex items-center gap-2 px-2 py-1 rounded-xl bg-white">
+                  <img src="/assets/mnest-logo-tight.svg" alt="" className="block h-12 w-auto flex-none" />
+                  <span aria-hidden className="w-0.5 h-9 flex-none rounded-full" style={{ background: LOGO_GREEN }} />
+                  <span className="font-extrabold tracking-[-0.02em] leading-none text-[0.9375rem] whitespace-nowrap" style={{ color: BRAND_TEAL_TEXT }}>UnifiedPOS</span>
                 </span>
               </Link>
             </div>

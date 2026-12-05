@@ -1,10 +1,16 @@
+// The supplier account: new products and goods arriving from suppliers, damaged goods going back, claims and the
+// supplier book.
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { BRS, CATS0, DAMAGES0, PRODUCTS0, brName, now, type Damage, type Product } from '../../data/catalogue';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { BRS, CATS0, DAMAGES0, PRODUCTS0, brName, now, type Category, type Damage, type Product } from '../../data/catalogue';
 import { PEOPLE } from '../../data/nav';
 import { usePersist } from '../../lib/persist';
 import { SUP_KEY, SUPS0, type Sup } from '../../data/suppliers';
-import { ScanPick } from '../catalogue/ScanStock';
+import { readCode, ScanPick } from '../catalogue/ScanStock';
+import BarcodeCamera from '../../components/BarcodeCamera';
+import { barcodeCheck, cleanCode, nextShopBarcode, ownerOf } from '../../lib/barcode';
+import { claimCodes, serverShopCode } from '../../lib/serverSync';
+import { secLog } from '../../lib/sec';
 import { useSession } from '../../lib/session';
 import { cx, ghs } from '../../lib/format';
 import { Card, Pills, T } from '../finance/shared';
@@ -13,9 +19,10 @@ import AddSupplierForm from './SupplierForm';
 
 type GI = { id: string; sup: string; ref: string; to: string; lines: { name: string; qty: number; cost: number }[]; note: string; at: string; by: string };
 type SClaim = { id: string; supplier: string; what: string; cause: string; want: string; qty: number; amt: number; ref: string; note: string; status: 'open' | 'chased' | 'replaced' | 'settled'; at: string; ts: number; log: { t: string }[] };
-const TABS: [string, string][] = [['', 'Overview'], ['in', 'Goods in'], ['new', 'New product'], ['out', 'Damages out'], ['claims', 'Claims'], ['book', 'Supplier details'], ['manage', 'Manage suppliers']];
+const TABS: [string, string][] = [['', 'Overview'], ['in', 'New Product/Goods'], ['out', 'Damages out'], ['claims', 'Claims'], ['book', 'Supplier details'], ['manage', 'Manage suppliers']];
 const CAUSE: [string, Damage['liable']][] = [['Packaging damage', 'supplier'], ['Manufacturing fault', 'supplier'], ['Expired or spoilt', 'supplier'], ['Handling in transit', 'transport'], ['Storage conditions', 'us']];
 
+/** Suppliers page. No inputs: the tab comes from the address (/suppliers/<tab>). */
 export default function Suppliers() {
   const { tab = '' } = useParams();
   const nav = useNavigate();
@@ -33,17 +40,33 @@ export default function Suppliers() {
   const gTotal = G.reduce((a, g) => a + g.lines.reduce((x, l) => x + l.qty * l.cost, 0), 0);
   const openC = C.filter((c) => c.status !== 'settled');
   const go = (t: string) => nav(t ? `/suppliers/${t}` : '/suppliers');
-  const addStock = (lines: { name: string; qty: number }[], to: string) => setP((x) => x.map((p) => { const l = lines.find((y) => y.name === p.name); if (!l) return p; return to === 'wh' ? { ...p, wh: p.wh + l.qty } : { ...p, stock: { ...p.stock, [to]: p.stock[to as 'osu'] + l.qty } }; }));
+  /**
+   * Saves a received delivery. Inputs: the delivery record, products that are new to the system (they already carry
+   * their stock, so they are not topped up again) and new shelf prices by product name (Admin only).
+   */
+  const receive = (g: GI, made: Product[], prices: Record<string, number>) => {
+    setG((x) => [g, ...x]);
+    setP((x) => [...made, ...x.map((p) => {
+      const l = g.lines.find((y) => y.name === p.name);
+      if (!l) return p;
+      const priced = prices[p.name] ? { ...p, price: prices[p.name] } : p;
+      return g.to === 'wh' ? { ...priced, wh: p.wh + l.qty } : { ...priced, stock: { ...p.stock, [g.to]: p.stock[g.to as 'osu'] + l.qty } };
+    })]);
+    const k = Object.keys(prices).length;
+    setMsg(`${g.id} received · ${g.lines.reduce((a, l) => a + l.qty, 0)} units added to ${brName(g.to)}${made.length ? ` · ${made.length} new product${made.length === 1 ? '' : 's'} ${SU ? 'added to the catalogue' : 'sent to the Admin for approval'}` : ''}${k ? ` · ${k} shelf price${k === 1 ? '' : 's'} changed` : ''}`);
+  };
+  // "New product" and "Goods in" are now one screen; old links and bookmarks to /suppliers/new still work.
+  if (tab === 'new') return <Navigate to="/suppliers/in" replace />;
 
   return (
     <>
-      <Head title={SU ? 'Supplier account' : 'Suppliers'} sub="Goods in from your suppliers, damaged goods back out to them, claims, and the supplier book itself."><span className="text-xs text-muted text-right">{SU ? `All ${BRS.length} branches and the warehouse` : brName(session?.branch ?? 'osu')}<br />{active.length} active suppliers</span></Head>
+      <Head title={SU ? 'Supplier account' : 'Suppliers'} sub="New products and goods from your suppliers, damaged goods back out to them, claims, and the supplier book itself."><span className="text-xs text-muted text-right">{SU ? `All ${BRS.length} branches and the warehouse` : brName(session?.branch ?? 'osu')}<br />{active.length} active suppliers</span></Head>
       <Pills opts={TABS.filter(([k]) => k !== 'manage' || SU)} value={tab} onChange={go} />
       <Msg text={msg} onClose={() => setMsg('')} />
 
       {tab === '' && (
         <>
-          <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">{[['Goods in', ghs(gTotal), `${G.length} deliveries received`], ['Damaged out', ghs(D.reduce((a, d) => a + d.value, 0)), `${D.length} damage records · value at cost`], ['Open claims', String(openC.length), openC.length ? `${ghs(openC.reduce((a, c) => a + c.amt, 0))} claimed` : 'Nothing outstanding'], ['Ready to report', String(D.filter((d) => d.status === 'reported' && d.liable === 'supplier').length), D.some((d) => d.status === 'reported' && d.liable === 'supplier') ? 'Supplier-liable damage not yet sent' : 'All reported']].map(([l, v, n]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[0.8125rem] text-muted">{l}</span><strong className="text-[1.625rem] font-medium tracking-tightest">{v}</strong><span className="text-xs text-sub">{n}</span></div>)}</div>
+          <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(200px,1fr))]">{[['New Product/Goods', ghs(gTotal), `${G.length} deliveries received`], ['Damaged out', ghs(D.reduce((a, d) => a + d.value, 0)), `${D.length} damage records · value at cost`], ['Open claims', String(openC.length), openC.length ? `${ghs(openC.reduce((a, c) => a + c.amt, 0))} claimed` : 'Nothing outstanding'], ['Ready to report', String(D.filter((d) => d.status === 'reported' && d.liable === 'supplier').length), D.some((d) => d.status === 'reported' && d.liable === 'supplier') ? 'Supplier-liable damage not yet sent' : 'All reported']].map(([l, v, n]) => <div key={l} className="card p-5 flex flex-col gap-1"><span className="text-[0.8125rem] text-muted">{l}</span><strong className="text-[1.625rem] font-medium tracking-tightest">{v}</strong><span className="text-xs text-sub">{n}</span></div>)}</div>
           <div className="grid gap-6 lg:grid-cols-2">
             <Card title="Into the company">{G.map((g) => <div key={g.id} className="flex justify-between gap-2 text-sm py-1 border-b border-line last:border-0"><span><b>{g.sup}</b><br /><span className="text-xs text-muted">{g.id} · {g.lines.length} lines · {brName(g.to)} · {g.at}</span></span><b>{ghs(g.lines.reduce((x, l) => x + l.qty * l.cost, 0))}</b></div>)}<span className="text-xs text-muted">New stock from suppliers, with what it cost.</span></Card>
             <Card title="Out of the company">{D.slice(0, 6).map((d) => <div key={d.id} className="flex justify-between gap-2 text-sm py-1 border-b border-line last:border-0"><span><b>{d.qty} × {d.name}</b><br /><span className="text-xs text-muted">{d.id} · {d.supplier}</span></span><span className="pill bg-canvas">{d.status.replace('_', ' ')}</span></div>)}<span className="text-xs text-muted">Damaged goods leaving the store, and where each one stands.</span></Card>
@@ -51,8 +74,7 @@ export default function Suppliers() {
         </>
       )}
 
-      {tab === 'in' && <GoodsIn sups={active} P={P} onSave={(g) => { setG((x) => [g, ...x]); addStock(g.lines, g.to); setMsg(`${g.id} received · ${g.lines.reduce((a, l) => a + l.qty, 0)} units added to ${brName(g.to)}`); }} me={me} SU={SU} n={G.length} />}
-      {tab === 'new' && <NewProd sups={active} SU={SU} me={me} onSave={(p) => { setP((x) => [p, ...x]); setMsg(SU ? `${p.name} added and stocked into ${p.wh ? 'the warehouse' : 'the branch'}` : `${p.name} sent to the Admin for approval`); }} />}
+      {tab === 'in' && <GoodsIn sups={active} P={P} onSave={receive} me={me} SU={SU} n={G.length} />}
       {tab === 'out' && <DamageOut P={P} me={me} onSave={(d, report) => { setD((x) => [d, ...x]); setP((x) => x.map((p) => (p.name === d.name ? { ...p, stock: { ...p.stock, [d.loc]: Math.max(0, p.stock[d.loc as 'osu'] - d.qty) } } : p))); if (report) setC((x) => [{ id: 'SC-00' + (13 + x.length), supplier: d.supplier, what: `${d.qty} × ${d.name}`, cause: d.cause, want: 'Replacement', qty: d.qty, amt: d.value, ref: d.id, note: d.note, status: 'open', at: now(), ts: Date.now(), log: [{ t: `Claim raised by ${me} · ${now()}` }] }, ...x]); setMsg(`${d.id} recorded${report ? ' and reported to ' + d.supplier : ''}`); }} n={D.length} />}
       {tab === 'claims' && (
         <>
@@ -77,56 +99,184 @@ export default function Suppliers() {
   );
 }
 
-function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; onSave: (g: GI) => void; me: string; SU: boolean; n: number }) {
+/**
+ * One line of the delivery being entered. qty, cost and price are kept as the typed text, so decimals such as "12.5"
+ * can be typed. fresh is set for a product that is not in the system yet (it is created when the delivery is received).
+ */
+type DLine = { name: string; qty: string; cost: string; price: string; fresh?: { id: string; cat: string; barcode: string } };
+/** The empty "New product" form. */
+const NP0 = { name: '', cost: '', price: '', qty: '', cat: 'TV', barcode: '', err: '' };
+/** Typed text → number (0 when empty or not a number). */
+const num = (v: string) => parseFloat(v) || 0;
+/** Keeps only the characters a number may contain. */
+const digits = (v: string) => v.replace(/[^\d.]/g, '');
+
+/**
+ * New Product/Goods: record a delivery from a supplier. Items already in the system are added by scanning an item or
+ * carton, by searching their name, or from the supplier's list. A product that is new to the system is described
+ * under "New product" and added to the same delivery.
+ * Inputs: active suppliers, all products, onSave(delivery, new products, changed shelf prices), the user's name, SU
+ * (Admin) and n (deliveries so far, for the number). Costs of products already in the system are the Admin's only;
+ * only the Admin changes their shelf price; new products from anyone else wait for the Admin's approval.
+ */
+function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; onSave: (g: GI, made: Product[], prices: Record<string, number>) => void; me: string; SU: boolean; n: number }) {
   const [sup, setSup] = useState(sups[0]?.name ?? '');
   const [ref, setRef] = useState('');
   const [to, setTo] = useState('wh');
-  const [lines, setLines] = useState<{ name: string; qty: number; cost: number }[]>([]);
+  const [lines, setLines] = useState<DLine[]>([]);
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
+  const [np, setNp] = useState(NP0);
+  const [npInfo, setNpInfo] = useState('');
+  const [cam, setCam] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [cats] = usePersist<Category[]>('ecompos.cats2', CATS0);
   const s = sups.find((x) => x.name === sup);
   const theirs = P.filter((p) => p.supplier === sup && p.status === 'live');
-  const add = (p: Product) => !lines.some((l) => l.name === p.name) && setLines([...lines, { name: p.name, qty: 1, cost: p.cost }]);
-  const total = lines.reduce((a, l) => a + l.qty * l.cost, 0);
+  /** Products that can be received: approved and physical. */
+  const live = P.filter((p) => p.status === 'live' && p.track !== 'digital');
+  const lineFor = (p: Product, qty: number): DLine => ({ name: p.name, qty: String(qty), cost: String(p.cost), price: String(p.price) });
+  /** Chosen from a list or the search: add a line of 1, unless the product is already there. */
+  const add = (p: Product, qty = 1) => setLines((L) => (L.some((l) => l.name === p.name) ? L : [...L, lineFor(p, qty)]));
+  /** Scanned: each read adds the item (or the whole carton) to its line. */
+  const scanned = (p: Product, k: number) => setLines((L) => (L.some((l) => l.name === p.name) ? L.map((l) => (l.name === p.name ? { ...l, qty: String(Math.round((num(l.qty) + k) * 1000) / 1000) } : l)) : [...L, lineFor(p, k)]));
+  const setLine = (i: number, v: Partial<DLine>) => { setLines((L) => L.map((x, j) => (j === i ? { ...x, ...v } : x))); setErr(''); };
+  const setNew = (v: Partial<typeof NP0>) => { setNp((x) => ({ ...x, err: '', ...v })); setErr(''); };
+  /** A barcode that matches nothing receivable. Output: the message to show; a truly new code goes to "New product". */
+  const unknownCode = (code: string) => {
+    const owner = ownerOf(P, code);
+    if (owner) return `Barcode ${code} belongs to ${owner.name}, which cannot be received yet (${owner.status !== 'live' ? 'it is waiting for approval' : 'it is a digital product'}).`;
+    setNew({ barcode: code });
+    return `Barcode ${code} is new. Name the product under “New product” below; it will be saved with this barcode.`;
+  };
+  /** A scan (barcode scanner + Enter, or camera) in the new product's name box. */
+  const nameScan = (raw: string) => {
+    const r = readCode(live, raw);
+    if (r) { scanned(r.p, r.n); setNew({ name: '' }); setNpInfo(`${r.p.name} is already in the system · added to this delivery.`); return; }
+    const v = cleanCode(raw);
+    if (!/^\d{8,14}$/.test(v)) return; // an ordinary typed name: nothing to look up
+    setNew({ name: '' });
+    setNpInfo(unknownCode(v));
+  };
+  /** Checks the new product's details and puts it on the delivery. */
+  const addNew = () => {
+    const name = np.name.trim();
+    const fail = (m: string) => setNp({ ...np, err: m });
+    if (/^\d{8,14}$/.test(name)) return nameScan(name);
+    if (name.length < 2) return fail('Enter the product name.');
+    if ([...P, ...lines].some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail('A product with this name is already in the system or in this delivery. Search for it above.');
+    if (!(num(np.price) > 0)) return fail('Enter the shelf price.');
+    if (!(parseInt(np.qty, 10) > 0)) return fail('Enter how many arrived.');
+    if (np.barcode) {
+      const chk = barcodeCheck(np.barcode, P);
+      if (chk.block) return fail(chk.msg);
+      if (lines.some((l) => l.fresh?.barcode === np.barcode)) return fail('Another new product in this delivery has that barcode.');
+    }
+    setLines([...lines, { name, qty: String(parseInt(np.qty, 10)), cost: String(num(np.cost)), price: String(num(np.price)), fresh: { id: 'p' + Date.now(), cat: np.cat, barcode: np.barcode } }]);
+    setNp({ ...NP0, cat: np.cat });
+    setErr('');
+    setNpInfo(`${name} added to this delivery.`);
+  };
+  const clearAll = () => { setLines([]); setRef(''); setNote(''); setErr(''); setNp(NP0); setNpInfo(''); setCam(false); };
+  /** "Receive into stock": check everything, create the new products (with their barcodes) and save the delivery. */
+  const receive = async () => {
+    // Half-entered new products would otherwise be lost without a word.
+    if (np.name.trim() || np.cost || np.price || np.qty || np.barcode) return setErr('You have started a new product but not added it. Tap “Add to this delivery” or “Clear new product”.');
+    if (!lines.length || lines.some((l) => !(num(l.qty) > 0))) return setErr('Add each item with a quantity above 0.');
+    if (lines.some((l) => (l.fresh || SU) && !(num(l.price) > 0))) return setErr('Give each item a shelf price above 0.');
+    setBusy(true);
+    setErr('');
+    const made: Product[] = [];
+    const prices: Record<string, number> = {};
+    for (const l of lines) {
+      if (!l.fresh) {
+        const p = P.find((x) => x.name === l.name);
+        if (SU && p && num(l.price) !== p.price) prices[l.name] = num(l.price);
+        continue;
+      }
+      if (P.some((p) => p.name.toLowerCase() === l.name.toLowerCase())) { setBusy(false); return setErr(`${l.name} was added to the system while you were entering this delivery. Remove it and search for it instead.`); }
+      // Same barcode rules as Products: the pack's code, else a shop code; the server refuses codes used elsewhere.
+      const code = l.fresh.barcode || (await serverShopCode()) || nextShopBarcode([...P, ...made]);
+      const clash = await claimCodes(l.fresh.id, l.name, [code]);
+      if (clash) { setBusy(false); return setErr(`${l.name}: ${clash}`); }
+      const q = num(l.qty);
+      made.push({ id: l.fresh.id, name: l.name, cat: l.fresh.cat, sku: 'SKU-' + l.fresh.id.slice(-6), barcode: code, price: num(l.price), cost: num(l.cost), stock: { osu: to === 'osu' ? q : 0, legon: to === 'legon' ? q : 0, adum: to === 'adum' ? q : 0 }, wh: to === 'wh' ? q : 0, reserved: 0, reorder: 5, sold30: 0, web: true, pos: true, status: SU ? 'live' : 'pending', desc: '', supplier: sup, track: 'batch', scope: 'all', by: me, when: now(), isNew: true });
+    }
+    // Zero Trust: only the Admin sets the cost of a product already in the system. Anyone else's delivery takes it from
+    // the product record, whatever the screen held.
+    const costOf = (l: DLine) => (SU || l.fresh ? num(l.cost) : P.find((p) => p.name === l.name)?.cost ?? 0);
+    const id = 'GI-0' + (102 + n);
+    Object.entries(prices).forEach(([name, v]) => secLog('Shelf price changed', `${me} · ${name} · ${ghs(P.find((p) => p.name === name)?.price ?? 0)} → ${ghs(v)} on delivery ${id}`, 'low', me));
+    onSave({ id, sup, ref, to, lines: lines.map((l) => ({ name: l.name, qty: num(l.qty), cost: costOf(l) })), note, at: now(), by: me }, made, prices);
+    clearAll();
+    setBusy(false);
+  };
+  const total = lines.reduce((a, l) => a + num(l.qty) * num(l.cost), 0);
+  const npC = num(np.cost), npP = num(np.price);
+  /** Products already in the system whose names look like the one being typed, to avoid entering them twice. */
+  const alike = np.name.trim().length >= 3 ? live.filter((p) => p.name.toLowerCase().includes(np.name.trim().toLowerCase())).slice(0, 4) : [];
+  const box = 'w-24 px-2 py-1.5 rounded-lg border border-line font-normal';
   return (
-    <Card title="Record a delivery from a supplier" sub="This adds the goods to stock straight away.">
-      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Supplier</span><Pills small opts={sups.map((x) => [x.name, x.name] as [string, string])} value={sup} onChange={(v) => { setSup(v); setLines([]); }} /></div>
+    <Card title="New Product/Goods" sub={SU ? 'Record what a supplier delivered, including products new to the system. Everything goes into stock straight away.' : 'Record what a supplier delivered. Goods go into stock straight away; new products wait for the Admin’s approval before they can be sold.'}>
+      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Supplier</span><Pills small opts={sups.map((x) => [x.name, x.name] as [string, string])} value={sup} onChange={(v) => { setSup(v); setLines((L) => L.filter((l) => l.fresh)); /* typed-in new products are kept */ }} /></div>
       <span className="text-xs text-muted">{s?.terms} · usually delivers in {s?.lead} days</span>
       <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Supplier invoice or waybill number<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. GG-INV-88214" className="field py-2.5 font-normal" /></label>
       <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Received into</span><Pills small opts={[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={to} onChange={setTo} /></div>
-      {/* Receive by scanning (productscan.md §4.2): each scan adds the item, or the whole carton, to its line. */}
-      <ScanPick P={P.filter((p) => p.status === 'live' && p.track !== 'digital')} label="Scan what arrived (item or carton)" onPick={(p, n) => setLines((L) => (L.some((l) => l.name === p.name) ? L.map((l) => (l.name === p.name ? { ...l, qty: l.qty + n } : l)) : [...L, { name: p.name, qty: n, cost: p.cost }]))} />
+      {/* Receive by scanning (productscan.md §4.2) or by searching the name. */}
+      <ScanPick P={live} search label="Scan what arrived (item or carton)" onUnknown={unknownCode} onPick={(p, k, how) => (how === 'scan' ? scanned(p, k) : add(p))} />
       <span className="text-[0.8125rem] font-semibold">What {sup} supplies · tap to add a line</span>
-      <div className="flex gap-1.5 flex-wrap">{theirs.map((p) => <button key={p.id} onClick={() => add(p)} className="text-xs px-3 py-1.5 rounded-full border border-line">+ {p.name}</button>)}{!theirs.length && <span className="text-xs text-muted">Nothing on file for this supplier.</span>}</div>
+      <div className="flex gap-1.5 flex-wrap max-h-40 overflow-y-auto">{theirs.map((p) => <button key={p.id} onClick={() => add(p)} className="text-xs px-3 py-1.5 rounded-full border border-line">+ {p.name}</button>)}{!theirs.length && <span className="text-xs text-muted">Nothing on file for this supplier.</span>}</div>
       <span className="text-xs text-muted">Anything else in the catalogue:</span>
-      <select aria-label="Add any product" value="" onChange={(e) => { const p = P.find((x) => x.name === e.target.value); if (p) add(p); }} className="field py-2 w-fit"><option value="">Choose a product…</option>{P.filter((p) => p.status === 'live' && p.supplier !== sup && p.track !== 'digital').map((p) => <option key={p.id}>{p.name}</option>)}</select>
-      {lines.map((l, i) => { const agreed = P.find((p) => p.name === l.name)?.cost ?? 0; return <div key={l.name} className="flex items-end gap-2 flex-wrap p-3 rounded-2xl bg-canvas text-sm"><b className="flex-1 min-w-[160px] pb-2">{l.name}</b><label className="text-xs font-semibold flex flex-col gap-0.5">Quantity<input inputMode="numeric" value={l.qty} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, qty: parseInt(e.target.value, 10) || 0 } : x)))} className="w-20 px-2 py-1.5 rounded-lg border border-line font-normal" /></label>{SU && <label className="text-xs font-semibold flex flex-col gap-0.5">Cost each<input inputMode="decimal" value={l.cost} onChange={(e) => setLines(lines.map((x, j) => (j === i ? { ...x, cost: parseFloat(e.target.value) || 0 } : x)))} className="w-24 px-2 py-1.5 rounded-lg border border-line font-normal" /></label>}{SU && <span className={cx('text-xs pb-2', l.cost > agreed ? 'text-danger' : 'text-muted')}>Agreed cost {ghs(agreed)}</span>}{SU && <b className="pb-2">{ghs(l.qty * l.cost)}</b>}<button aria-label={`Remove ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="pb-2 text-danger">×</button></div>; })}
+      <select aria-label="Add any product" value="" onChange={(e) => { const p = P.find((x) => x.name === e.target.value); if (p) add(p); }} className="field py-2 w-fit max-w-full"><option value="">Choose a product…</option>{live.filter((p) => p.supplier !== sup).map((p) => <option key={p.id}>{p.name}</option>)}</select>
+
+      {/* A product that is not in the system yet, added to the same delivery. */}
+      <section aria-labelledby="np-h" className="flex flex-col gap-3 rounded-2xl border border-line p-4">
+        <div><h3 id="np-h" className="m-0 text-sm font-semibold">New product</h3><span className="text-xs text-muted">Not in the system yet? Enter it here and add it to this delivery.</span></div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="np-name" className="text-[0.8125rem] font-semibold">Product name or scan product name</label>
+          <div className="flex gap-2">
+            <input id="np-name" value={np.name} onChange={(e) => { setNew({ name: e.target.value }); setNpInfo(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); nameScan(np.name); } }} placeholder="Type the name, or scan the pack" autoComplete="off" className="field py-2.5 font-normal flex-1 min-w-0" />
+            <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className="btn-dark flex-none min-h-10">{cam ? 'Close camera' : 'Scan'}</button>
+          </div>
+          {cam && <BarcodeCamera onRead={(raw) => { setCam(false); nameScan(raw); }} height={170} />}
+        </div>
+        {alike.length > 0 && <div className="flex items-center gap-1.5 flex-wrap"><span className="text-xs text-muted">Already in the system:</span>{alike.map((p) => <button key={p.id} type="button" onClick={() => { add(p); setNew({ name: '' }); }} className="text-xs px-3 py-1.5 rounded-full border border-line">+ {p.name}</button>)}</div>}
+        {np.barcode && <span className="text-xs">Barcode <b>{np.barcode}</b> · <button type="button" onClick={() => { setNew({ barcode: '' }); setNpInfo(''); }} className="underline">remove</button></span>}
+        {npInfo && <span role="status" className="text-xs font-semibold">{npInfo}</span>}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Cost each (GHS)<input inputMode="decimal" value={np.cost} onChange={(e) => setNew({ cost: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal w-full" /></label>
+          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Shelf price (GHS)<input inputMode="decimal" value={np.price} onChange={(e) => setNew({ price: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal w-full" /></label>
+          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">How many arrived<input inputMode="numeric" value={np.qty} onChange={(e) => setNew({ qty: e.target.value.replace(/\D/g, '') })} placeholder="0" className="field py-2.5 font-normal w-full" /></label>
+        </div>
+        {npC > 0 && npP > 0 && <span className={cx('text-xs', npP <= npC ? 'text-danger' : 'text-ok')}>{npP <= npC ? 'The shelf price is not above the cost.' : `Profit ${ghs(npP - npC)} each · ${(((npP - npC) / npP) * 100).toFixed(1)}% margin`}</span>}
+        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Category</span><Pills small opts={cats.filter((x) => !x.archived && !x.parent).map((x) => [x.name, x.name] as [string, string])} value={np.cat} onChange={(v) => setNew({ cat: v })} /></div>
+        {np.err && <span role="alert" className="text-sm text-danger">{np.err}</span>}
+        <div className="flex gap-2 flex-wrap"><button type="button" onClick={addNew} className="btn-dark min-h-10">Add to this delivery</button><button type="button" onClick={() => { setNp({ ...NP0, cat: np.cat }); setNpInfo(''); setCam(false); setErr(''); }} className="btn-ghost">Clear new product</button></div>
+      </section>
+
+      {/* Everything on this delivery. */}
+      <span className="text-[0.8125rem] font-semibold">In this delivery · {lines.length} {lines.length === 1 ? 'item' : 'items'}</span>
+      {!lines.length && <span className="text-xs text-muted">Nothing yet. Scan, search or add a product above.</span>}
+      {lines.map((l, i) => {
+        const p = l.fresh ? undefined : P.find((x) => x.name === l.name);
+        const showCost = SU || !!l.fresh;
+        return (
+          <div key={l.name} className="flex items-end gap-2 flex-wrap p-3 rounded-2xl bg-canvas text-sm">
+            <span className="flex-1 min-w-[160px] pb-1"><span className="block text-xs text-muted">Product name</span><b>{l.name}</b>{l.fresh && <span className="block text-xs text-brand font-semibold">New product · {l.fresh.cat} · {l.fresh.barcode ? `barcode ${l.fresh.barcode}` : 'a shop barcode will be created'}</span>}</span>
+            {showCost && <label className="text-xs font-semibold flex flex-col gap-0.5">Cost each (GHS)<input inputMode="decimal" value={l.cost} onChange={(e) => setLine(i, { cost: digits(e.target.value) })} className={box} /></label>}
+            <label className="text-xs font-semibold flex flex-col gap-0.5">Shelf price (GHS)<input inputMode="decimal" value={l.price} readOnly={!SU && !l.fresh} onChange={(e) => setLine(i, { price: digits(e.target.value) })} className={cx(box, !SU && !l.fresh && 'bg-transparent text-muted')} /></label>
+            <label className="text-xs font-semibold flex flex-col gap-0.5">How many arrived<input inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: digits(e.target.value) })} className={box} /></label>
+            {SU && p && <span className={cx('text-xs pb-2', num(l.cost) > p.cost ? 'text-danger' : 'text-muted')}>Agreed cost {ghs(p.cost)}</span>}
+            {SU && <b className="pb-2">{ghs(num(l.qty) * num(l.cost))}</b>}
+            <button aria-label={`Remove ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="pb-2 ml-auto text-danger">×</button>
+          </div>
+        );
+      })}
       {SU && lines.length > 0 && <div className="flex justify-between text-sm font-semibold"><span>Delivery value</span><span>{ghs(total)}</span></div>}
-      {!SU && <span className="text-xs text-muted">Costs are visible to the Admin only.</span>}
+      {!SU && <span className="text-xs text-muted">Costs of products already in the system, and changes to their shelf price, are for the Admin only.</span>}
       <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Note (optional)<textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short delivery, driver name, anything worth recording" className="p-3 rounded-2xl border border-line font-normal text-sm" /></label>
       {err && <span role="alert" className="text-sm text-danger">{err}</span>}
-      <div className="flex gap-2"><button onClick={() => { if (!lines.length || lines.some((l) => l.qty <= 0)) return setErr('Add each item with a quantity above 0.'); onSave({ id: 'GI-0' + (102 + n), sup, ref, to, lines, note, at: now(), by: me }); setLines([]); setRef(''); setNote(''); setErr(''); }} className="btn-primary">Receive into stock</button><button onClick={() => { setLines([]); setRef(''); setNote(''); }} className="btn-ghost">Clear</button></div>
-    </Card>
-  );
-}
-
-function NewProd({ sups, SU, me, onSave }: { sups: Sup[]; SU: boolean; me: string; onSave: (p: Product) => void }) {
-  const [f, setF] = useState({ name: '', cost: '', price: '', qty: '', sup: sups[0]?.name ?? '', cat: 'TV', to: 'wh', err: '' });
-  const c = parseFloat(f.cost) || 0, p = parseFloat(f.price) || 0;
-  return (
-    <Card title="New product from a supplier" sub={SU ? 'Added straight to the catalogue and stocked.' : 'Goes to the Admin for approval before it can be sold.'}>
-      <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Product name<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value, err: '' })} placeholder="As it should read on the shelf and the till" className="field py-2.5 font-normal" /></label>
-      <div className="grid grid-cols-3 gap-3">
-        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Cost each (GHS)<input inputMode="decimal" value={f.cost} onChange={(e) => setF({ ...f, cost: e.target.value })} placeholder="0.00" className="field py-2.5 font-normal" /></label>
-        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Shelf price (GHS)<input inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} placeholder="0.00" className="field py-2.5 font-normal" /></label>
-        <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">How many arrived<input inputMode="numeric" value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} placeholder="0" className="field py-2.5 font-normal" /></label>
-      </div>
-      {c > 0 && p > 0 && <span className={cx('text-xs', p <= c ? 'text-danger' : 'text-ok')}>{p <= c ? 'The shelf price is not above the cost.' : `Profit ${ghs(p - c)} each · ${(((p - c) / p) * 100).toFixed(1)}% margin`}</span>}
-      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Supplier</span><Pills small opts={sups.map((x) => [x.name, x.name] as [string, string])} value={f.sup} onChange={(v) => setF({ ...f, sup: v })} /></div>
-      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Category</span><Pills small opts={CATS0.filter((x) => !x.archived && !x.parent).map((x) => [x.name, x.name] as [string, string])} value={f.cat} onChange={(v) => setF({ ...f, cat: v })} /></div>
-      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Stock it into</span><Pills small opts={[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={f.to} onChange={(v) => setF({ ...f, to: v })} /></div>
-      {f.err && <span role="alert" className="text-sm text-danger">{f.err}</span>}
-      <div className="flex gap-2"><button onClick={() => { if (f.name.trim().length < 2) return setF({ ...f, err: 'Enter the product name.' }); if (!(p > 0)) return setF({ ...f, err: 'Enter the shelf price.' }); const q = parseInt(f.qty, 10) || 0; const id = 'p' + Date.now(); onSave({ id, name: f.name.trim(), cat: f.cat, sku: 'SKU-' + id.slice(-6), barcode: '200' + id.slice(-10), price: p, cost: c, stock: { osu: f.to === 'osu' ? q : 0, legon: f.to === 'legon' ? q : 0, adum: f.to === 'adum' ? q : 0 }, wh: f.to === 'wh' ? q : 0, reserved: 0, reorder: 5, sold30: 0, web: true, pos: true, status: SU ? 'live' : 'pending', desc: '', supplier: f.sup, track: 'batch', scope: 'all', by: me, when: now() }); setF({ name: '', cost: '', price: '', qty: '', sup: f.sup, cat: f.cat, to: f.to, err: '' }); }} className="btn-primary">Add the product</button><button onClick={() => setF({ ...f, name: '', cost: '', price: '', qty: '', err: '' })} className="btn-ghost">Clear</button></div>
+      <div className="flex gap-2"><button onClick={() => void receive()} disabled={busy} className="btn-primary disabled:opacity-50">{busy ? 'Saving…' : 'Receive into stock'}</button><button onClick={clearAll} className="btn-ghost">Clear</button></div>
     </Card>
   );
 }

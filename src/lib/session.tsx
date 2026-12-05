@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ACCOUNTS, applyAccount, type Account, type Role } from '../data/nav';
 import { readKey } from './persist';
 import { inPractice, leavePractice } from './practice';
@@ -197,14 +198,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return (
     <SessionCtx.Provider value={{ session, signIn, signOut, viewBranch, setViewBranch, online, stepUp }}>
       {children}
-      {warn && session && (
+      {/* Drawn on the page body, outside the app: an update window makes the app itself unclickable, and these two
+          buttons must keep working over it. */}
+      {warn && session && createPortal(
         <div role="alertdialog" aria-modal="true" aria-labelledby="idle-h" className="fixed inset-0 z-[900] bg-black/60 flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-white rounded-4xl p-6 flex flex-col gap-3 text-center">
             <h2 id="idle-h" className="m-0 text-lg font-semibold">Are you still there?</h2>
             <p className="m-0 text-sm text-muted">You will be signed out in about a minute to keep the account safe.</p>
             <div className="flex gap-2 justify-center"><button onClick={signOut} className="btn-ghost">Sign out</button><button onClick={() => { last.current = Date.now(); setWarn(false); }} className="btn-primary">Stay signed in</button></div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
       {step && session && (
         <div role="alertdialog" aria-modal="true" aria-labelledby="su-h" className="fixed inset-0 z-[950] bg-black/60 flex items-center justify-center p-4" onClick={() => setStep(null)}>

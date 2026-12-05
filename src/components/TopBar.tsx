@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { readPhoto } from '../lib/photo';
 import { EMPS0, type Emp } from '../data/people';
 import { Link, useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import { ACCOUNTS, BRANCHES, PEOPLE, buildNav, isDemo, DEMO_ACCOUNTS } from '../data/nav';
 import { readKey, usePersist } from '../lib/persist';
@@ -112,6 +113,7 @@ export function Avatar({ name, photo, size = 36, dark = true }: { name: string; 
   return <span className={`rounded-full overflow-hidden flex items-center justify-center text-xs font-semibold flex-none ${dark ? 'bg-black text-white' : 'bg-white text-black'}`} style={{ width: size, height: size }}>{photo ? <img src={photo} alt="" className="w-full h-full object-cover" /> : ini}</span>;
 }
 
+/** AccountBar: branch name, notifications and the profile menu on the teal bar, with the account windows. No inputs. */
 export function AccountBar() {
   const { session, signOut, viewBranch } = useSession();
   const role = session?.role ?? 'superuser';
@@ -166,21 +168,21 @@ export function AccountBar() {
   const item = 'flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-canvas text-sm text-left w-full';
   const acc = ACCOUNTS.find((a) => a.username === uname);
   return (
-    <div className="flex items-center gap-2 relative">
+    <div className="flex items-center gap-1 sm:gap-2 relative">
       {/* Branch, bell and profile have no background of their own: white text and icons straight on the teal bar. */}
       <span className="hidden sm:inline-flex items-center gap-1.5 text-[0.8125rem] px-2 py-2 text-white whitespace-nowrap"><Icon name="pin" size={15} /> {branch}</span>
       <button onClick={() => { setBell((v) => !v); setOpen(false); }} aria-label={`Notifications, ${unread.length} new`} aria-expanded={bell} className="relative w-11 h-11 rounded-full text-white hover:bg-white/10 transition-colors flex items-center justify-center">
         <Icon name="bell" />
         {unread.length > 0 && <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-danger ring-2 ring-brand text-white text-[0.625rem] font-bold leading-4 text-center">{unread.length}</span>}
       </button>
-      <button onClick={() => { setOpen((v) => !v); setBell(false); }} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full text-white hover:bg-white/10 transition-colors">
+      <button onClick={() => { setOpen((v) => !v); setBell(false); }} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-1 sm:gap-2 pl-1 pr-1 sm:pr-3 py-1 rounded-full text-white hover:bg-white/10 transition-colors">
         <Avatar name={me.name} photo={prof.photo} />
         {/* nowrap: name and role stay on one line each; without it the wide search box squeezed them into 3–4 lines. */}
         <span className="hidden md:flex flex-col text-left leading-tight whitespace-nowrap"><span className="text-sm font-medium">{me.name}</span><span className="text-xs text-white/80">{me.level}</span></span>
         <Icon name="chevronDown" size={16} stroke={2} />
       </button>
       {bell && (
-        <div className="absolute right-0 top-14 z-40 w-[340px] max-w-[92vw] bg-white rounded-2xl shadow-card p-4 flex flex-col gap-3">
+        <div className="absolute right-0 top-14 z-40 w-[340px] max-w-[92vw] max-h-[calc(100dvh-var(--banner-h,0px)-5rem)] overflow-y-auto bg-white rounded-2xl shadow-card p-4 flex flex-col gap-3">
           <div className="flex justify-between items-center"><h2 className="m-0 text-[0.9375rem] font-semibold">Notifications</h2><span className="text-xs text-muted">{unread.length} new</span></div>
           {!mine.length && <span className="text-sm text-muted">You are all caught up.</span>}
           {(all ? mine : mine.slice(0, 5)).map((n) => { const isRead = n.readBy.includes(uname); return (
@@ -194,7 +196,7 @@ export function AccountBar() {
         </div>
       )}
       {open && (
-        <div role="menu" className="absolute right-0 top-14 z-40 w-80 max-w-[92vw] bg-white rounded-2xl shadow-card p-3 flex flex-col gap-1">
+        <div role="menu" className="absolute right-0 top-14 z-40 w-80 max-w-[92vw] max-h-[calc(100dvh-var(--banner-h,0px)-5rem)] overflow-y-auto bg-white rounded-2xl shadow-card p-3 flex flex-col gap-1">
           <div className="flex items-center gap-3 p-2">
             {/* The picture itself is an upload button (camera badge). */}
             <label title="Upload your photo" className="relative flex-none cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-black"><Avatar name={me.name} photo={prof.photo} size={44} /><span aria-hidden className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full bg-white border border-line text-[0.625rem] flex items-center justify-center">📷</span><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Upload your photo" className="sr-only" onChange={pickPhoto} /></label><span className="flex flex-col"><strong className="text-sm">{me.name}</strong><span className="text-xs text-muted">{me.level} · {SU ? 'All branches' : BRANCHES.find((b) => b.id === session?.branch)?.short} · @{uname}</span></span></div>
@@ -208,7 +210,9 @@ export function AccountBar() {
           <button role="menuitem" onClick={signOut} className={`${item} text-danger`}><Icon name="signOut" /> Sign out</button>
         </div>
       )}
-      {modal && (
+      {/* The account windows are drawn on the page body (portal): inside the sticky teal bar, page content could
+          paint over them. */}
+      {modal && createPortal(
         <div className="fixed inset-0 z-[350] bg-black/50 flex items-end sm:items-center justify-center sm:p-4" onClick={() => setModal('')}>
           <section role="dialog" aria-modal="true" aria-label={modal === 'profile' ? 'My profile' : modal === 'pw' ? 'My account & password' : 'Send a message to staff'} onClick={(e) => e.stopPropagation()} className="bg-white w-full sm:max-w-md max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] p-6 flex flex-col gap-3">
             <div className="flex justify-between"><h2 className="m-0 text-xl font-semibold">{modal === 'profile' ? 'My profile & photo' : modal === 'pw' ? 'My account & password' : 'Send a message to staff'}</h2><button onClick={() => setModal('')} aria-label="Close" className="w-9 h-9 rounded-full hover:bg-canvas text-xl">×</button></div>
@@ -256,7 +260,8 @@ export function AccountBar() {
               {msgs.length > 0 && <div className="flex flex-col gap-1.5 border-t border-line pt-2"><strong className="text-sm">Sent messages</strong>{msgs.slice(0, 5).map((x) => <span key={x.id} className="text-xs"><b>{x.title}</b>{x.who?.length ? ` · to ${x.who.join(', ')}` : ''} · {ago(x.at)} ago · read by {x.readBy.length ? x.readBy.join(', ') : 'no one yet'}</span>)}</div>}
             </>}
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

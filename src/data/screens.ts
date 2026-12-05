@@ -115,7 +115,7 @@ export const SCREENS: Record<string, Screen> = {
     sections: [{ title: 'Finance assistant', items: [['Why is Adum overdue?', 'Cash not banked for 2 days'], ['Best day this week', 'Saturday · GHS 24,100']] }, { title: 'Deposits', items: [['DEP-0201', 'GHS 6,200 · GCB'], ['DEP-0200', 'GHS 4,800 · Ecobank']] }],
   },
   suppliers: {
-    title: 'Supplier account', sub: 'Goods in, new products, damages out and claims.', icon: 'suppliers', navGroup: 'Suppliers', primary: 'Record a delivery',
+    title: 'Supplier account', sub: 'New products and goods, damages out and claims.', icon: 'suppliers', navGroup: 'Suppliers', primary: 'Record a delivery',
     kpis: [['Suppliers', '38'], ['Owed to suppliers', 'GHS 64,200'], ['Open claims', '2'], ['Deliveries this month', '21']],
     table: { title: 'Supplier details', cols: ['Supplier', 'Contact', 'Terms', 'Owed', 'Status'], rows: [['Samsung Electronics West Africa', 'Efua Kumi', '30 days', 'GHS 18,400', 'Active'], ['Nasco Electronics', 'Kwame Osei', '45 days', 'GHS 32,100', 'Active'], ['TCL Electronics Ghana', 'Kofi Boateng', '30 days', 'GHS 13,700', 'Active']] },
     sections: [{ title: 'Supplier claims', items: [['CL-0019', 'TCL · GHS 4,999'], ['CL-0018', 'Nasco · GHS 200']] }],

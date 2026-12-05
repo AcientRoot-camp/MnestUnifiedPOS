@@ -18,6 +18,7 @@ import { useCompanyLogo } from '../lib/brand';
 import { HOLDS_KEY, availAt, onHandAt, setHold, sellStock, tabId, type Holds } from '../lib/stock';
 import { barcodeMap, cartonTxt, cleanCode, ctName, expired, perCarton, qtyTxt, resolveCode, tillProducts, type Scan } from '../lib/barcode';
 import BarcodeCamera from '../components/BarcodeCamera';
+import { setTillBusy, updateBlocking } from '../lib/updateGate';
 import { cx, ghs } from '../lib/format';
 import { DISC_LIMIT, docCode, invNo, nextNo, nowTxt, phClean, type Cust, type Deliver, type Line, type Parked, type TillSale } from './pos/model';
 import { ClosePanel, LockScreen, MySalesPanel, OnlinePanel, ParkDialog, ParkedPanel, PickupPanel, ReturnPanel, RidersPanel } from './pos/Panels';
@@ -111,6 +112,9 @@ export default function POS() {
   const [panel, setPanel] = useState<'' | 'parked' | 'park' | 'return' | 'online' | 'pickup' | 'riders' | 'close' | 'mysales'>('');
   const [locked, setLocked] = useState(false);
   const [lockPinOnly, setLockPinOnly] = useState(false);
+  // A system update that reloads the page waits while a sale is on screen or the till is locked (lib/updateGate).
+  useEffect(() => { setTillBusy(cart.length > 0 || step !== 'sell' || locked); }, [cart.length, step, locked]);
+  useEffect(() => () => setTillBusy(false), []);
   const [adminOk, setAdminOk] = useState<{ why: string; more: string } | null>(null);
   const [gate, setGate] = useState({ why: '', more: '' });
   const [intro, setIntro] = useState(() => creditMode && !introSeen('credit', username));
@@ -243,7 +247,7 @@ export default function POS() {
    */
   const doScan = (raw: string) => {
     const v = cleanCode(raw);
-    if (!v) return;
+    if (!v || updateBlocking()) return; // nothing is added behind an update window (e.g. by a camera left on)
     // Barcode, carton / extra-unit code, weighing-scale label or GS1-128 carton code (lib/barcode.ts resolveCode).
     const r: Scan | null = resolveCode(tillProducts(P, br), bcMap, raw);
     if (r && scanMode === 'remove') {
@@ -282,6 +286,7 @@ export default function POS() {
     let buf = ''; let last = 0;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
+      if (updateBlocking()) return; // an update window is covering the till
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       const now = Date.now(); if (now - last > 80) buf = ''; last = now;
       if (e.key === 'Enter') { if (buf.length >= 6) { e.preventDefault(); doScan(buf); } buf = ''; return; }

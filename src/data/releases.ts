@@ -1,11 +1,20 @@
 // "What's new" notes for the POS (components/UpdateNotice.tsx).
 // WHEN YOU DEPLOY A CHANGE that staff should know about, add a new entry at the TOP of RELEASES with a new, unique
-// id. Every user is then shown it once, after signing in, and must read it before closing. Write it for shop staff:
-// short, plain sentences about what is different at the till and in the office.
+// id and the next version number, and put the same number in package.json. Every user is then shown it once, after
+// signing in, and must accept it before using the system. Write it for shop staff: short, plain sentences about what is
+// different at the till and in the office.
+//
+// Versions follow semantic versioning, MAJOR.MINOR.PATCH:
+//   MAJOR  a change that breaks how things were done before (e.g. old data or an old way of working no longer works);
+//   MINOR  new features, or screens changed in a way staff need to know;
+//   PATCH  fixes and cosmetic touches only.
+// Raising MAJOR or MINOR sets the numbers to its right back to 0.
 
 export type Release = {
-  /** Unique and never reused, e.g. "2026-11-27a". Changing it is what makes the pop-up show again. */
+  /** Unique and never reused, e.g. "2026-11-27a". A new id is what makes the pop-up show again. */
   id: string;
+  /** Semantic version, "MAJOR.MINOR.PATCH" (see the top of this file). */
+  version: string;
   /** Shown under the heading. */
   date: string;
   title: string;
@@ -15,7 +24,31 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-05a',
+    version: '1.4.0',
+    date: '5 December 2026',
+    title: 'Accept updates, new top bars and New Product/Goods',
+    changes: [
+      ['Accept each update', 'After an update you must read what changed, tick that you accept it and tap “Accept” before you can use the system. If an update arrives while you are selling or the till is locked, it waits until the sale is finished and the till is unlocked.'],
+      ['Version numbers', 'Updates are now numbered like 1.4.0: the first number is for big changes, the second for new features and the third for small fixes.'],
+      ['Menu on phones and tablets', 'The MNEST logo is in the middle of the black bar at the top. The three-line menu button is now at the right end of the teal bar, beside your profile. Tablets held upright use this layout too.'],
+      ['Side menu logo', 'The side menu shows the MNEST logo, a green line and “UnifiedPOS” side by side.'],
+      ['New Product/Goods', 'In Suppliers, “Goods in” and “New product” are now one screen called “New Product/Goods”. Scan an item or carton, or type its name to find it. A product that is not in the system yet can be added to the same delivery.'],
+      ['Prices on a delivery', 'Each item shows its shelf price and how many arrived; the Admin also sees the cost and can change the shelf price there. Amounts with pesewas, such as 12.50, can now be typed.'],
+    ],
+  },
+  {
+    id: '2026-12-04b',
+    version: '1.3.1',
+    date: '4 December 2026',
+    title: 'New Adinkra background',
+    changes: [
+      ['Fresh symbols behind your screens', 'The POS background now shows Gye Nyame, Sankofa, Dwennimmen, Bese Saka, Nyame Dua and Duafe. It covers the back office, the till and the rider screens. Nothing about how you work has changed.'],
+    ],
+  },
+  {
     id: '2026-12-04a',
+    version: '1.3.0',
     date: '4 December 2026',
     title: 'Demo accounts for training',
     changes: [
@@ -25,6 +58,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: '2026-11-28b',
+    version: '1.2.0',
     date: '28 November 2026',
     title: 'Supplier claims, reports, stock sheets and a fresh look',
     changes: [
@@ -49,6 +83,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: '2026-11-28a',
+    version: '1.1.0',
     date: '28 November 2026',
     title: 'Easier to read and tidier on phones',
     changes: [
@@ -61,6 +96,7 @@ export const RELEASES: Release[] = [
   },
   {
     id: '2026-11-27a',
+    version: '1.0.0',
     date: '27 November 2026',
     title: 'Payments, receipts and update notices',
     changes: [
@@ -81,9 +117,9 @@ export const RELEASES: Release[] = [
 ];
 
 /**
- * versionOf: the system version shown to staff for a release, made from its id: "2026-11-28b" → "v2026.11.28b".
- * Shown in the "What's new" window beside the heading (components/UpdateNotice.tsx).
+ * versionOf: the version shown to staff for a release, e.g. "v1.4.0". Input: the release.
+ * Shown in the "What's new" window (components/UpdateNotice.tsx).
  */
-export const versionOf = (id: string) => 'v' + id.replace(/-/g, '.');
+export const versionOf = (r: Release) => 'v' + r.version;
 /** The version this build is on (the newest release). */
-export const CURRENT_VERSION = versionOf(RELEASES[0].id);
+export const CURRENT_VERSION = versionOf(RELEASES[0]);

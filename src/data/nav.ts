@@ -219,8 +219,7 @@ export function buildNav(role: Role, username?: string, branch?: string, grants?
       label: 'Suppliers',
       items: [
         { id: 'suppliers', label: 'Overview', path: p('suppliers') },
-        { id: 'sup:in', label: 'Goods in', path: p('suppliers', 'in') },
-        { id: 'sup:new', label: 'New product', path: p('suppliers', 'new') },
+        { id: 'sup:in', label: 'New Product/Goods', path: p('suppliers', 'in') },
         { id: 'sup:out', label: 'Damages out', path: p('suppliers', 'out') },
         { id: 'sup:claims', label: 'Claims', path: p('suppliers', 'claims') },
         { id: 'sup:book', label: 'Supplier details', path: p('suppliers', 'book') },

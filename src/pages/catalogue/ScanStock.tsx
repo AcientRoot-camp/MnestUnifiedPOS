@@ -1,12 +1,13 @@
 // Scanning for stock (productscan.md §4): receive a transfer, purchase order or supplier delivery by scanning it in,
 // a blind stock take (cycle count) counted with a phone camera or a handheld scanner, and a small "scan to pick a
-// product" box for Damages and goods-in forms. A single's barcode counts 1, a carton code counts that product's carton
+// product" box for the Damages and New Product/Goods forms. A single's barcode counts 1, a carton code counts that product's carton
 // size (e.g. 40), an extra unit's code its size; GS1-128 carton codes also fill the batch and expiry.
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { Link } from 'react-router-dom';
 import BarcodeCamera from '../../components/BarcodeCamera';
 import ScanWaySwitch from '../../components/ScanWaySwitch';
+import { updateBlocking } from '../../lib/updateGate';
 import { useScanWay } from '../../lib/scanDevice';
 import { BRS, brName, type BrId, type Product } from '../../data/catalogue';
 import { cleanCode, codeIndex, qtyTxt, resolveCode, type Gs1 } from '../../lib/barcode';
@@ -36,7 +37,7 @@ const MAX_GAP = 60;   // ms between characters: people type slower than this, sc
 const MIN_LEN = 4;    // ignore very short bursts
 
 /** useScannerWedge: while `on`, send fast keyboard bursts that end in Enter to onCode (see note above). */
-function useScannerWedge(id: string, on: boolean, onCode: (raw: string) => void) {
+function useScannerWedge(id: string, on: boolean, onCode: (raw: string) => unknown) {
   const cb = useRef(onCode);
   cb.current = onCode;
   useEffect(() => {
@@ -45,7 +46,8 @@ function useScannerWedge(id: string, on: boolean, onCode: (raw: string) => void)
     let buf = '';
     let last = 0;
     const key = (e: KeyboardEvent) => {
-      if (wedgeOwner !== id || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Scans are also ignored while a system update window covers the screen.
+      if (wedgeOwner !== id || updateBlocking() || e.ctrlKey || e.metaKey || e.altKey) return;
       // Typing in a field (including this box, which handles its own Enter) is left alone.
       const t = e.target as HTMLElement | null;
       if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -68,11 +70,15 @@ function useScannerWedge(id: string, on: boolean, onCode: (raw: string) => void)
  * scanner plugged in by USB or paired by Bluetooth (it types the code and presses Enter), with the camera as a backup.
  * A plugged-in scanner works even when the cursor is not in the box (useScannerWedge). The Camera / Barcode scanner
  * switch shows on every box, the compact one included.
- * Inputs: onCode (each code read), label, compact (small box for forms), multi (keep scanning, for counting stock).
+ * Inputs: onCode (each code read; return false to leave a typed entry in the box), label, compact (small box for
+ * forms), multi (keep scanning, for counting stock), and for boxes that also search: text / onText (the typed text,
+ * held by the caller) and hint (placeholder wording).
  */
-export function ScanBox({ onCode, label, compact = false, multi = false }: { onCode: (raw: string) => void; label: string; compact?: boolean; multi?: boolean }) {
+export function ScanBox({ onCode, label, compact = false, multi = false, text, onText, hint }: { onCode: (raw: string) => void | boolean; label: string; compact?: boolean; multi?: boolean; text?: string; onText?: (v: string) => void; hint?: string }) {
   const [way] = useScanWay();
-  const [v, setV] = useState('');
+  const [own, setOwn] = useState('');
+  const v = text ?? own;
+  const setV = onText ?? setOwn;
   const [cam, setCam] = useState(way === 'camera' && multi);
   const id = 'ss-' + label.replace(/\W+/g, '-').toLowerCase();
   const box = useRef<HTMLInputElement>(null); // the scan box: a barcode scanner types into it
@@ -80,12 +86,12 @@ export function ScanBox({ onCode, label, compact = false, multi = false }: { onC
   useScannerWedge(id, way === 'scanner' && !cam, onCode);
   return (
     <div className="flex flex-col gap-2">
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim()) { onCode(v); setV(''); } }}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim() && onCode(v) !== false) setV(''); }}>
         <label className="sr-only" htmlFor={id}>{label}</label>
-        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode'} autoComplete="off" className={cx('flex-1 min-w-0 px-4 rounded-2xl border-2 border-black tracking-[0.08em] outline-none', compact ? 'h-10 text-[0.9375rem]' : 'h-12 text-[1.0625rem]')} />
+        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={hint ?? (way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode')} autoComplete="off" className={cx('flex-1 min-w-0 px-4 rounded-2xl border-2 border-black tracking-[0.08em] outline-none', compact ? 'h-10 text-[0.9375rem]' : 'h-12 text-[1.0625rem]')} />
         <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className={cx('inline-flex items-center gap-2 px-4 rounded-full text-white text-sm font-semibold whitespace-nowrap', compact ? 'h-10' : 'h-12')} style={{ background: '#0b5c5c' }}><Icon d={SCAN_ICON} size={18} stroke={2} />{cam ? 'Close camera' : 'Scan with camera'}</button>
       </form>
-      {cam && <BarcodeCamera continuous={multi} onRead={(raw) => { if (!multi) setCam(false); onCode(raw); }} height={compact ? 170 : 220} caption={multi ? 'Scan item after item · the camera stays on' : 'Hold the barcode inside the frame'} />}
+      {cam && <BarcodeCamera continuous={multi} onRead={(raw) => { if (updateBlocking()) return; if (!multi) setCam(false); onCode(raw); }} height={compact ? 170 : 220} caption={multi ? 'Scan item after item · the camera stays on' : 'Hold the barcode inside the frame'} />}
       {/* Scanner ready: a plugged-in USB or paired Bluetooth scanner can scan straight away, cursor or not. */}
       {way === 'scanner' && !cam && <span className="inline-flex items-center gap-1.5 text-xs text-ok font-semibold"><Icon d={SCAN_ICON} size={15} stroke={2} />Barcode scanner ready · scan the barcode any time</span>}
       {/* Camera / Barcode scanner switch (on the compact "Scan to pick the product" box too). Camera asks the browser for
@@ -107,16 +113,44 @@ export const Note = ({ m }: { m: { ok: boolean; t: string; code?: string } | nul
 const unknownMsg = (raw: string) => { const v = cleanCode(raw); return /^\d{8,14}$/.test(v) ? { ok: false, t: `Barcode ${v} is not in the system yet.`, code: v } : { ok: false, t: `“${v}” is not a product barcode.` }; };
 
 /**
- * "Scan to pick the product" (productscan.md §4.4): a compact scan box for Damages and goods-in forms. A read picks the
- * product (and says how many singles the code stands for, e.g. a carton of 40); unknown codes say so.
- * Inputs: the products that may be picked and onPick(product, singles).
+ * "Scan to pick the product" (productscan.md §4.4): a compact scan box for Damages and New Product/Goods forms. A read
+ * picks the product (and says how many singles the code stands for, e.g. a carton of 40); unknown codes say so.
+ * With `search`, typing part of a name also lists matching products to tap (Enter takes the only match).
+ * Inputs: the products that may be picked; onPick(product, singles, how it was chosen); label; search; and
+ * onUnknown(barcode), which handles a code that is not a product and returns the message to show.
  */
-export function ScanPick({ P, onPick, label = 'Scan to pick the product' }: { P: Product[]; onPick: (p: Product, n: number) => void; label?: string }) {
+export function ScanPick({ P, onPick, label = 'Scan to pick the product', search = false, onUnknown }: { P: Product[]; onPick: (p: Product, n: number, how: 'scan' | 'search') => void; label?: string; search?: boolean; onUnknown?: (code: string) => string }) {
   const [msg, setMsg] = useState<{ ok: boolean; t: string; code?: string } | null>(null);
+  const [q, setQ] = useState('');
+  /** Products whose name, SKU or category contain the text. */
+  const matches = (v: string) => { const t = v.trim().toLowerCase(); return t.length < 2 ? [] : P.filter((p) => `${p.name} ${p.sku} ${p.cat}`.toLowerCase().includes(t)); };
+  const hits = search ? matches(q).slice(0, 6) : [];
+  const choose = (p: Product) => { setQ(''); setMsg({ ok: true, t: `Added · ${p.name}` }); onPick(p, 1, 'search'); };
+  /** A code or entry from the box, camera or scanner. Output: false to keep the typed text (several or no matches). */
+  const read = (raw: string) => {
+    const r = readCode(P, raw);
+    if (r) { setQ(''); setMsg({ ok: true, t: `Scanned · ${r.p.name}${r.n !== 1 ? ` (${r.label})` : ''}` }); onPick(r.p, r.n, 'scan'); return true; }
+    const code = cleanCode(raw);
+    // Six or more digits is a barcode, not a name.
+    if (search && !/^\d{6,}$/.test(code)) {
+      const m = matches(raw);
+      if (m.length === 1) { choose(m[0]); return true; }
+      setMsg(m.length ? { ok: true, t: `${m.length} products match “${raw.trim()}” · ${m.length > 6 ? 'type more of the name, or tap one below' : 'tap the one that arrived'}.` } : { ok: false, t: `No product matches “${raw.trim()}”.` });
+      return false;
+    }
+    setQ('');
+    setMsg(onUnknown && /^\d{8,14}$/.test(code) ? { ok: false, t: onUnknown(code) } : unknownMsg(raw));
+    return true;
+  };
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[0.8125rem] font-semibold">{label}</span>
-      <ScanBox compact label={label} onCode={(raw) => { const r = readCode(P, raw); if (!r) return setMsg(unknownMsg(raw)); setMsg({ ok: true, t: `Scanned · ${r.p.name}${r.n !== 1 ? ` (${r.label})` : ''}` }); onPick(r.p, r.n); }} />
+      <ScanBox compact label={label} onCode={read} {...(search ? { text: q, onText: (v: string) => { setQ(v); setMsg(null); }, hint: 'Scan, or type a product name' } : {})} />
+      {hits.length > 0 && (
+        <ul aria-label="Matching products" className="m-0 p-1.5 list-none rounded-2xl border border-line bg-white flex flex-col">
+          {hits.map((p) => <li key={p.id}><button type="button" onClick={() => choose(p)} className="w-full flex justify-between gap-3 text-left text-sm px-3 py-2 rounded-xl hover:bg-canvas"><span className="font-medium">{p.name}</span><span className="text-xs text-muted whitespace-nowrap">{p.cat}</span></button></li>)}
+        </ul>
+      )}
       <Note m={msg} />
     </div>
   );
