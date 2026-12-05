@@ -86,9 +86,10 @@ export function ScanBox({ onCode, label, compact = false, multi = false, text, o
   useScannerWedge(id, way === 'scanner' && !cam, onCode);
   return (
     <div className="flex flex-col gap-2">
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (v.trim() && onCode(v) !== false) setV(''); }}>
+      {/* A box that also searches (it has a hint) keeps room for the hint: on phones the camera button drops below. */}
+      <form className={cx('flex gap-2', hint && 'flex-wrap')} onSubmit={(e) => { e.preventDefault(); if (v.trim() && onCode(v) !== false) setV(''); }}>
         <label className="sr-only" htmlFor={id}>{label}</label>
-        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={hint ?? (way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode')} autoComplete="off" className={cx('flex-1 min-w-0 px-4 rounded-2xl border-2 border-black tracking-[0.08em] outline-none', compact ? 'h-10 text-[0.9375rem]' : 'h-12 text-[1.0625rem]')} />
+        <input ref={box} id={id} autoFocus={!compact && way === 'scanner'} value={v} onChange={(e) => setV(e.target.value)} placeholder={hint ?? (way === 'scanner' ? (compact ? 'Scan with the barcode scanner or type' : 'Scan now with the barcode scanner') : 'Or type a barcode')} autoComplete="off" className={cx('flex-1 px-4 rounded-2xl border-2 border-black outline-none', hint ? 'min-w-[13rem] max-w-full' : 'min-w-0 tracking-[0.08em]', compact ? 'h-10 text-[0.9375rem]' : 'h-12 text-[1.0625rem]')} />
         <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className={cx('inline-flex items-center gap-2 px-4 rounded-full text-white text-sm font-semibold whitespace-nowrap', compact ? 'h-10' : 'h-12')} style={{ background: '#0b5c5c' }}><Icon d={SCAN_ICON} size={18} stroke={2} />{cam ? 'Close camera' : 'Scan with camera'}</button>
       </form>
       {cam && <BarcodeCamera continuous={multi} onRead={(raw) => { if (updateBlocking()) return; if (!multi) setCam(false); onCode(raw); }} height={compact ? 170 : 220} caption={multi ? 'Scan item after item · the camera stays on' : 'Hold the barcode inside the frame'} />}
@@ -117,11 +118,14 @@ const unknownMsg = (raw: string) => { const v = cleanCode(raw); return /^\d{8,14
  * picks the product (and says how many singles the code stands for, e.g. a carton of 40); unknown codes say so.
  * With `search`, typing part of a name also lists matching products to tap (Enter takes the only match).
  * Inputs: the products that may be picked; onPick(product, singles, how it was chosen); label; search; and
- * onUnknown(barcode), which handles a code that is not a product and returns the message to show.
+ * onUnknown(barcode), which handles a code that is not a product and returns the message to show; and text / onText
+ * when the caller also needs the typed text.
  */
-export function ScanPick({ P, onPick, label = 'Scan to pick the product', search = false, onUnknown }: { P: Product[]; onPick: (p: Product, n: number, how: 'scan' | 'search') => void; label?: string; search?: boolean; onUnknown?: (code: string) => string }) {
+export function ScanPick({ P, onPick, label = 'Scan to pick the product', search = false, onUnknown, text, onText }: { P: Product[]; onPick: (p: Product, n: number, how: 'scan' | 'search') => void; label?: string; search?: boolean; onUnknown?: (code: string) => string; text?: string; onText?: (v: string) => void }) {
   const [msg, setMsg] = useState<{ ok: boolean; t: string; code?: string } | null>(null);
-  const [q, setQ] = useState('');
+  const [own, setOwn] = useState('');
+  const q = text ?? own;
+  const setQ = onText ?? setOwn;
   /** Products whose name, SKU or category contain the text. */
   const matches = (v: string) => { const t = v.trim().toLowerCase(); return t.length < 2 ? [] : P.filter((p) => `${p.name} ${p.sku} ${p.cat}`.toLowerCase().includes(t)); };
   const hits = search ? matches(q).slice(0, 6) : [];
@@ -135,17 +139,17 @@ export function ScanPick({ P, onPick, label = 'Scan to pick the product', search
     if (search && !/^\d{6,}$/.test(code)) {
       const m = matches(raw);
       if (m.length === 1) { choose(m[0]); return true; }
-      setMsg(m.length ? { ok: true, t: `${m.length} products match “${raw.trim()}” · ${m.length > 6 ? 'type more of the name, or tap one below' : 'tap the one that arrived'}.` } : { ok: false, t: `No product matches “${raw.trim()}”.` });
+      setMsg(m.length ? { ok: true, t: `${m.length} products match “${raw.trim()}” · ${m.length > 6 ? 'type more of the name, or tap one below' : 'tap the one that arrived'}.` } : { ok: false, t: `No product matches “${raw.trim()}”. If it is new, fill in “New product” below.` });
       return false;
     }
-    setQ('');
     setMsg(onUnknown && /^\d{8,14}$/.test(code) ? { ok: false, t: onUnknown(code) } : unknownMsg(raw));
     return true;
   };
   return (
     <div className="flex flex-col gap-2">
       <span className="text-[0.8125rem] font-semibold">{label}</span>
-      <ScanBox compact label={label} onCode={read} {...(search ? { text: q, onText: (v: string) => { setQ(v); setMsg(null); }, hint: 'Scan, or type a product name' } : {})} />
+      {/* Typing clears the last message. The box emptying itself after a scan must not, or that scan's message is lost. */}
+      <ScanBox compact label={label} onCode={read} {...(search ? { text: q, onText: (v: string) => { setQ(v); if (v) setMsg(null); }, hint: 'Scan or type a name' } : {})} />
       {hits.length > 0 && (
         <ul aria-label="Matching products" className="m-0 p-1.5 list-none rounded-2xl border border-line bg-white flex flex-col">
           {hits.map((p) => <li key={p.id}><button type="button" onClick={() => choose(p)} className="w-full flex justify-between gap-3 text-left text-sm px-3 py-2 rounded-xl hover:bg-canvas"><span className="font-medium">{p.name}</span><span className="text-xs text-muted whitespace-nowrap">{p.cat}</span></button></li>)}

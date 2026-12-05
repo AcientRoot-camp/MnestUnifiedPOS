@@ -21,8 +21,52 @@
     <title>MNest UnifiedPOS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- POS loading screen (the MNEST logo), shown from the first moment until the app is on screen; src/lib/splash.ts
+         removes it. Its styles are here, not in the app's CSS, so it looks right before anything else has loaded. It is
+         only switched on for POS addresses (/pos…), never for the online store. -->
+    <style>
+      #splash { display: none; }
+      .pos-boot #splash { display: flex; position: fixed; inset: 0; z-index: 2000; flex-direction: column; align-items: center;
+        justify-content: center; gap: 14px; padding: 24px; text-align: center; background: #fff; color: #0b5c5c;
+        font-family: Inter, system-ui, -apple-system, sans-serif; transition: opacity .25s; }
+      .pos-boot #splash.done { opacity: 0; pointer-events: none; }
+      /* The logo fills with its own colours from the bottom up, over a faint copy of itself; a slim line underneath keeps
+         moving for as long as the app is still on its way. */
+      .splash-logo { position: relative; width: min(230px, 62vw); }
+      .splash-logo img { display: block; width: 100%; height: auto; }
+      .splash-logo .ghost { filter: grayscale(1); opacity: .13; }
+      .splash-logo .fill { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); animation: splash-fill 3.8s cubic-bezier(.65, 0, .35, 1) .1s forwards; }
+      @keyframes splash-fill { to { clip-path: inset(0 0 0 0); } }
+      #splash b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+      .splash-bar { width: 140px; height: 2px; margin-top: 8px; border-radius: 99px; background: #e7f2f2; overflow: hidden; }
+      .splash-bar i { display: block; width: 45%; height: 100%; background: linear-gradient(90deg, transparent, #019364 35%, #012348); animation: splash-run 1.2s cubic-bezier(.65, 0, .35, 1) infinite; }
+      @keyframes splash-run { from { transform: translateX(-100%); } to { transform: translateX(225%); } }
+      /* If the app has not arrived after 15 seconds (a poor connection), offer a way to try again. */
+      .splash-slow { visibility: hidden; max-width: 320px; font-size: 14px; color: #5f5c5a; animation: splash-late 0s 15s forwards; }
+      .splash-slow a { color: #0b5c5c; font-weight: 700; }
+      @keyframes splash-late { to { visibility: visible; } }
+      @media (prefers-reduced-motion: reduce) { .splash-logo .fill { animation: none; clip-path: none; } .splash-bar i { animation: none; width: 100%; } }
+      @media print { .pos-boot #splash { display: none; } }
+    </style>
+    <script>
+      // Same test as isPortalPath (src/lib/site.ts).
+      if (/^\/pos(\/|$)/i.test(location.pathname)) {
+        document.documentElement.classList.add('pos-boot');
+        document.documentElement.dataset.bootAt = performance.now(); // when the logo appeared (src/lib/splash.ts)
+      }
+    </script>
   </head>
   <body>
+    <div id="splash" role="status">
+      <span class="splash-logo">
+        <img class="ghost" src="/assets/mnest-logo-tight.svg" alt="" width="920" height="795" />
+        <img class="fill" src="/assets/mnest-logo-tight.svg" alt="MNEST Systems" width="920" height="795" />
+      </span>
+      <b>UnifiedPOS</b>
+      <span class="splash-bar" aria-hidden="true"><i></i></span>
+      <span style="font-size:13px;color:#5f5c5a">Loading…</span>
+      <span class="splash-slow">This is taking longer than usual. Check your connection, then <a href="">try again</a>.</span>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

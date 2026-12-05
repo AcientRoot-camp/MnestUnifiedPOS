@@ -1,14 +1,14 @@
 // The supplier account: new products and goods arriving from suppliers, damaged goods going back, claims and the
 // supplier book.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { BRS, CATS0, DAMAGES0, PRODUCTS0, brName, now, type Category, type Damage, type Product } from '../../data/catalogue';
 import { PEOPLE } from '../../data/nav';
 import { usePersist } from '../../lib/persist';
 import { SUP_KEY, SUPS0, type Sup } from '../../data/suppliers';
-import { readCode, ScanPick } from '../catalogue/ScanStock';
-import BarcodeCamera from '../../components/BarcodeCamera';
-import { barcodeCheck, cleanCode, nextShopBarcode, ownerOf } from '../../lib/barcode';
+import { ScanPick } from '../catalogue/ScanStock';
+import Icon from '../../components/Icon';
+import { barcodeCheck, nextShopBarcode, ownerOf } from '../../lib/barcode';
 import { claimCodes, serverShopCode } from '../../lib/serverSync';
 import { secLog } from '../../lib/sec';
 import { useSession } from '../../lib/session';
@@ -105,7 +105,7 @@ export default function Suppliers() {
  */
 type DLine = { name: string; qty: string; cost: string; price: string; fresh?: { id: string; cat: string; barcode: string } };
 /** The empty "New product" form. */
-const NP0 = { name: '', cost: '', price: '', qty: '', cat: 'TV', barcode: '', err: '' };
+const NP0 = { cost: '', price: '', qty: '', cat: 'TV', barcode: '', err: '' };
 /** Typed text → number (0 when empty or not a number). */
 const num = (v: string) => parseFloat(v) || 0;
 /** Keeps only the characters a number may contain. */
@@ -113,8 +113,8 @@ const digits = (v: string) => v.replace(/[^\d.]/g, '');
 
 /**
  * New Product/Goods: record a delivery from a supplier. Items already in the system are added by scanning an item or
- * carton, by searching their name, or from the supplier's list. A product that is new to the system is described
- * under "New product" and added to the same delivery.
+ * carton, or by searching their name. A product that is new to the system is described under "New product" and added
+ * to the same delivery.
  * Inputs: active suppliers, all products, onSave(delivery, new products, changed shelf prices), the user's name, SU
  * (Admin) and n (deliveries so far, for the number). Costs of products already in the system are the Admin's only;
  * only the Admin changes their shelf price; new products from anyone else wait for the Admin's approval.
@@ -128,15 +128,15 @@ function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; on
   const [err, setErr] = useState('');
   const [np, setNp] = useState(NP0);
   const [npInfo, setNpInfo] = useState('');
-  const [cam, setCam] = useState(false);
+  /** The text in the "Scan what arrived" box. It is also the name of a new product being entered. */
+  const [find, setFind] = useState('');
   const [busy, setBusy] = useState(false);
   const [cats] = usePersist<Category[]>('ecompos.cats2', CATS0);
   const s = sups.find((x) => x.name === sup);
-  const theirs = P.filter((p) => p.supplier === sup && p.status === 'live');
   /** Products that can be received: approved and physical. */
   const live = P.filter((p) => p.status === 'live' && p.track !== 'digital');
   const lineFor = (p: Product, qty: number): DLine => ({ name: p.name, qty: String(qty), cost: String(p.cost), price: String(p.price) });
-  /** Chosen from a list or the search: add a line of 1, unless the product is already there. */
+  /** Chosen from the search or the look-alike names: add a line of 1, unless the product is already there. */
   const add = (p: Product, qty = 1) => setLines((L) => (L.some((l) => l.name === p.name) ? L : [...L, lineFor(p, qty)]));
   /** Scanned: each read adds the item (or the whole carton) to its line. */
   const scanned = (p: Product, k: number) => setLines((L) => (L.some((l) => l.name === p.name) ? L.map((l) => (l.name === p.name ? { ...l, qty: String(Math.round((num(l.qty) + k) * 1000) / 1000) } : l)) : [...L, lineFor(p, k)]));
@@ -147,24 +147,15 @@ function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; on
     const owner = ownerOf(P, code);
     if (owner) return `Barcode ${code} belongs to ${owner.name}, which cannot be received yet (${owner.status !== 'live' ? 'it is waiting for approval' : 'it is a digital product'}).`;
     setNew({ barcode: code });
-    return `Barcode ${code} is new. Name the product under “New product” below; it will be saved with this barcode.`;
-  };
-  /** A scan (barcode scanner + Enter, or camera) in the new product's name box. */
-  const nameScan = (raw: string) => {
-    const r = readCode(live, raw);
-    if (r) { scanned(r.p, r.n); setNew({ name: '' }); setNpInfo(`${r.p.name} is already in the system · added to this delivery.`); return; }
-    const v = cleanCode(raw);
-    if (!/^\d{8,14}$/.test(v)) return; // an ordinary typed name: nothing to look up
-    setNew({ name: '' });
-    setNpInfo(unknownCode(v));
+    return `Barcode ${code} is new. Type the product’s name in the box above and fill in “New product” below; it will be saved with this barcode.`;
   };
   /** Checks the new product's details and puts it on the delivery. */
   const addNew = () => {
-    const name = np.name.trim();
+    const name = find.trim();
     const fail = (m: string) => setNp({ ...np, err: m });
-    if (/^\d{8,14}$/.test(name)) return nameScan(name);
-    if (name.length < 2) return fail('Enter the product name.');
-    if ([...P, ...lines].some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail('A product with this name is already in the system or in this delivery. Search for it above.');
+    if (/^\d{8,14}$/.test(name)) return fail('That is a barcode. Press Enter in the box above to look it up, then type the product’s name there.');
+    if (name.length < 2) return fail('Type the product’s name in the “Scan what arrived” box above.');
+    if ([...P, ...lines].some((x) => x.name.toLowerCase() === name.toLowerCase())) return fail('A product with this name is already in the system or in this delivery. Tap it in the list above.');
     if (!(num(np.price) > 0)) return fail('Enter the shelf price.');
     if (!(parseInt(np.qty, 10) > 0)) return fail('Enter how many arrived.');
     if (np.barcode) {
@@ -174,14 +165,15 @@ function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; on
     }
     setLines([...lines, { name, qty: String(parseInt(np.qty, 10)), cost: String(num(np.cost)), price: String(num(np.price)), fresh: { id: 'p' + Date.now(), cat: np.cat, barcode: np.barcode } }]);
     setNp({ ...NP0, cat: np.cat });
+    setFind('');
     setErr('');
     setNpInfo(`${name} added to this delivery.`);
   };
-  const clearAll = () => { setLines([]); setRef(''); setNote(''); setErr(''); setNp(NP0); setNpInfo(''); setCam(false); };
+  const clearAll = () => { setLines([]); setRef(''); setNote(''); setErr(''); setNp(NP0); setNpInfo(''); setFind(''); };
   /** "Receive into stock": check everything, create the new products (with their barcodes) and save the delivery. */
   const receive = async () => {
     // Half-entered new products would otherwise be lost without a word.
-    if (np.name.trim() || np.cost || np.price || np.qty || np.barcode) return setErr('You have started a new product but not added it. Tap “Add to this delivery” or “Clear new product”.');
+    if (np.cost || np.price || np.qty || np.barcode) return setErr('You have started a new product but not added it. Tap “Add to this delivery” or “Clear new product”.');
     if (!lines.length || lines.some((l) => !(num(l.qty) > 0))) return setErr('Add each item with a quantity above 0.');
     if (lines.some((l) => (l.fresh || SU) && !(num(l.price) > 0))) return setErr('Give each item a shelf price above 0.');
     setBusy(true);
@@ -212,72 +204,124 @@ function GoodsIn({ sups, P, onSave, me, SU, n }: { sups: Sup[]; P: Product[]; on
     setBusy(false);
   };
   const total = lines.reduce((a, l) => a + num(l.qty) * num(l.cost), 0);
+  const units = Math.round(lines.reduce((a, l) => a + num(l.qty), 0) * 1000) / 1000;
   const npC = num(np.cost), npP = num(np.price);
-  /** Products already in the system whose names look like the one being typed, to avoid entering them twice. */
-  const alike = np.name.trim().length >= 3 ? live.filter((p) => p.name.toLowerCase().includes(np.name.trim().toLowerCase())).slice(0, 4) : [];
-  const box = 'w-24 px-2 py-1.5 rounded-lg border border-line font-normal';
+  /** − / + beside "How many arrived". */
+  const bump = (i: number, by: number) => setLine(i, { qty: String(Math.max(0, Math.round((num(lines[i].qty) + by) * 1000) / 1000)) });
+  /** Brings a step into view (without the gliding movement for people who have asked for less motion). */
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  const lab = 'flex flex-col gap-1 text-[0.8125rem] font-semibold';
   return (
     <Card title="New Product/Goods" sub={SU ? 'Record what a supplier delivered, including products new to the system. Everything goes into stock straight away.' : 'Record what a supplier delivered. Goods go into stock straight away; new products wait for the Admin’s approval before they can be sold.'}>
-      <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Supplier</span><Pills small opts={sups.map((x) => [x.name, x.name] as [string, string])} value={sup} onChange={(v) => { setSup(v); setLines((L) => L.filter((l) => l.fresh)); /* typed-in new products are kept */ }} /></div>
-      <span className="text-xs text-muted">{s?.terms} · usually delivers in {s?.lead} days</span>
-      <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Supplier invoice or waybill number<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. GG-INV-88214" className="field py-2.5 font-normal" /></label>
-      <div className="flex items-center gap-2 flex-wrap"><span className="text-[0.8125rem] font-semibold">Received into</span><Pills small opts={[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name] as [string, string])]} value={to} onChange={setTo} /></div>
-      {/* Receive by scanning (productscan.md §4.2) or by searching the name. */}
-      <ScanPick P={live} search label="Scan what arrived (item or carton)" onUnknown={unknownCode} onPick={(p, k, how) => (how === 'scan' ? scanned(p, k) : add(p))} />
-      <span className="text-[0.8125rem] font-semibold">What {sup} supplies · tap to add a line</span>
-      <div className="flex gap-1.5 flex-wrap max-h-40 overflow-y-auto">{theirs.map((p) => <button key={p.id} onClick={() => add(p)} className="text-xs px-3 py-1.5 rounded-full border border-line">+ {p.name}</button>)}{!theirs.length && <span className="text-xs text-muted">Nothing on file for this supplier.</span>}</div>
-      <span className="text-xs text-muted">Anything else in the catalogue:</span>
-      <select aria-label="Add any product" value="" onChange={(e) => { const p = P.find((x) => x.name === e.target.value); if (p) add(p); }} className="field py-2 w-fit max-w-full"><option value="">Choose a product…</option>{live.filter((p) => p.supplier !== sup).map((p) => <option key={p.id}>{p.name}</option>)}</select>
+      {/* The three steps, in order; tap one to go straight to it. */}
+      <nav aria-label="Steps" className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-canvas">
+        {[['gi-delivery', 'Delivery'], ['gi-add', 'Add items'], ['gi-check', `Receive${lines.length ? ` (${lines.length})` : ''}`]].map(([id, l], i) => (
+          <button key={id} type="button" onClick={() => jump(id)} className="min-h-11 px-1 rounded-xl border-0 text-[0.8125rem] font-semibold hover:bg-white">{i + 1}. {l}</button>
+        ))}
+      </nav>
 
-      {/* A product that is not in the system yet, added to the same delivery. */}
-      <section aria-labelledby="np-h" className="flex flex-col gap-3 rounded-2xl border border-line p-4">
-        <div><h3 id="np-h" className="m-0 text-sm font-semibold">New product</h3><span className="text-xs text-muted">Not in the system yet? Enter it here and add it to this delivery.</span></div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="np-name" className="text-[0.8125rem] font-semibold">Product name or scan product name</label>
-          <div className="flex gap-2">
-            <input id="np-name" value={np.name} onChange={(e) => { setNew({ name: e.target.value }); setNpInfo(''); }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); nameScan(np.name); } }} placeholder="Type the name, or scan the pack" autoComplete="off" className="field py-2.5 font-normal flex-1 min-w-0" />
-            <button type="button" onClick={() => setCam(!cam)} aria-expanded={cam} className="btn-dark flex-none min-h-10">{cam ? 'Close camera' : 'Scan'}</button>
+      <Step id="gi-delivery" n={1} title="Delivery details" hint="Who brought it, their paperwork and where it goes.">
+        <div className="grid sm:grid-cols-2 gap-3 items-start">
+          <label className={lab}>Supplier
+            <select value={sup} onChange={(e) => { setSup(e.target.value); setLines((L) => L.filter((l) => l.fresh)); /* typed-in new products are kept */ }} className="field py-2.5 font-normal">{sups.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}</select>
+            <span className="text-xs font-normal text-muted">{s?.terms} · usually delivers in {s?.lead} days</span>
+          </label>
+          <label className={lab}>Supplier invoice or waybill number<input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="e.g. GG-INV-88214" className="field py-2.5 font-normal" /></label>
+        </div>
+        {/* Where the goods go. A wrong choice puts stock in the wrong place, so it is a highlighted panel with every place
+            shown as a large button (on phones too, not a drop-down) and the chosen one named in the heading. */}
+        <div role="group" aria-labelledby="into-h" className="flex flex-col gap-3 rounded-2xl border-2 border-brand bg-brand-50 p-4">
+          <h4 id="into-h" className="m-0 flex items-center gap-2 flex-wrap text-base font-bold text-brand"><Icon name="pin" size={20} />Received into<span aria-live="polite" className="ml-auto rounded-full bg-brand text-white text-sm px-3.5 py-1">{brName(to)}</span></h4>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[['wh', 'Warehouse'], ...BRS.map((b) => [b.id, b.name])].map(([k, l]) => (
+              <button key={k} type="button" aria-pressed={to === k} onClick={() => setTo(k)} className={cx('min-h-12 px-3 rounded-xl border-0 text-sm font-semibold', to === k ? 'bg-brand text-white' : 'bg-white text-black hover:bg-brand-100')}>{to === k ? '✓ ' : ''}{l}</button>
+            ))}
           </div>
-          {cam && <BarcodeCamera onRead={(raw) => { setCam(false); nameScan(raw); }} height={170} />}
         </div>
-        {alike.length > 0 && <div className="flex items-center gap-1.5 flex-wrap"><span className="text-xs text-muted">Already in the system:</span>{alike.map((p) => <button key={p.id} type="button" onClick={() => { add(p); setNew({ name: '' }); }} className="text-xs px-3 py-1.5 rounded-full border border-line">+ {p.name}</button>)}</div>}
-        {np.barcode && <span className="text-xs">Barcode <b>{np.barcode}</b> · <button type="button" onClick={() => { setNew({ barcode: '' }); setNpInfo(''); }} className="underline">remove</button></span>}
-        {npInfo && <span role="status" className="text-xs font-semibold">{npInfo}</span>}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Cost each (GHS)<input inputMode="decimal" value={np.cost} onChange={(e) => setNew({ cost: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal w-full" /></label>
-          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Shelf price (GHS)<input inputMode="decimal" value={np.price} onChange={(e) => setNew({ price: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal w-full" /></label>
-          <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">How many arrived<input inputMode="numeric" value={np.qty} onChange={(e) => setNew({ qty: e.target.value.replace(/\D/g, '') })} placeholder="0" className="field py-2.5 font-normal w-full" /></label>
-        </div>
-        {npC > 0 && npP > 0 && <span className={cx('text-xs', npP <= npC ? 'text-danger' : 'text-ok')}>{npP <= npC ? 'The shelf price is not above the cost.' : `Profit ${ghs(npP - npC)} each · ${(((npP - npC) / npP) * 100).toFixed(1)}% margin`}</span>}
-        <div className="flex flex-col gap-1.5"><span className="text-[0.8125rem] font-semibold">Category</span><Pills small opts={cats.filter((x) => !x.archived && !x.parent).map((x) => [x.name, x.name] as [string, string])} value={np.cat} onChange={(v) => setNew({ cat: v })} /></div>
-        {np.err && <span role="alert" className="text-sm text-danger">{np.err}</span>}
-        <div className="flex gap-2 flex-wrap"><button type="button" onClick={addNew} className="btn-dark min-h-10">Add to this delivery</button><button type="button" onClick={() => { setNp({ ...NP0, cat: np.cat }); setNpInfo(''); setCam(false); setErr(''); }} className="btn-ghost">Clear new product</button></div>
-      </section>
+      </Step>
 
-      {/* Everything on this delivery. */}
-      <span className="text-[0.8125rem] font-semibold">In this delivery · {lines.length} {lines.length === 1 ? 'item' : 'items'}</span>
-      {!lines.length && <span className="text-xs text-muted">Nothing yet. Scan, search or add a product above.</span>}
-      {lines.map((l, i) => {
-        const p = l.fresh ? undefined : P.find((x) => x.name === l.name);
-        const showCost = SU || !!l.fresh;
-        return (
-          <div key={l.name} className="flex items-end gap-2 flex-wrap p-3 rounded-2xl bg-canvas text-sm">
-            <span className="flex-1 min-w-[160px] pb-1"><span className="block text-xs text-muted">Product name</span><b>{l.name}</b>{l.fresh && <span className="block text-xs text-brand font-semibold">New product · {l.fresh.cat} · {l.fresh.barcode ? `barcode ${l.fresh.barcode}` : 'a shop barcode will be created'}</span>}</span>
-            {showCost && <label className="text-xs font-semibold flex flex-col gap-0.5">Cost each (GHS)<input inputMode="decimal" value={l.cost} onChange={(e) => setLine(i, { cost: digits(e.target.value) })} className={box} /></label>}
-            <label className="text-xs font-semibold flex flex-col gap-0.5">Shelf price (GHS)<input inputMode="decimal" value={l.price} readOnly={!SU && !l.fresh} onChange={(e) => setLine(i, { price: digits(e.target.value) })} className={cx(box, !SU && !l.fresh && 'bg-transparent text-muted')} /></label>
-            <label className="text-xs font-semibold flex flex-col gap-0.5">How many arrived<input inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: digits(e.target.value) })} className={box} /></label>
-            {SU && p && <span className={cx('text-xs pb-2', num(l.cost) > p.cost ? 'text-danger' : 'text-muted')}>Agreed cost {ghs(p.cost)}</span>}
-            {SU && <b className="pb-2">{ghs(num(l.qty) * num(l.cost))}</b>}
-            <button aria-label={`Remove ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="pb-2 ml-auto text-danger">×</button>
+      <Step id="gi-add" n={2} title="Add what arrived" hint="Scan or type a name. For a product new to the system, add its prices underneath.">
+        {/* Receive by scanning (productscan.md §4.2) or by searching the name. */}
+        <div className="rounded-2xl bg-canvas p-4">
+          <ScanPick P={live} search text={find} onText={(v) => { setFind(v); setNpInfo(''); setNew({}); }} label="Scan what arrived (item or carton)" onUnknown={unknownCode} onPick={(p, k, how) => (how === 'scan' ? scanned(p, k) : add(p))} />
+        </div>
+
+        {/* A product that is not in the system yet, added to the same delivery. */}
+        <div role="group" aria-labelledby="np-h" id="np" className="flex flex-col gap-3 rounded-2xl border border-line p-4">
+          <div><h4 id="np-h" className="m-0 text-[0.9375rem] font-bold">New product</h4><span className="text-xs text-muted">Not in the system yet? Scan its barcode if it has one, then type its name in the box above and fill in these.</span></div>
+          {/* The name comes from the box above, so show what will be saved. */}
+          <span className="text-sm">Name: {find.trim() && !/^\d{6,}$/.test(find.trim()) ? <b>{find.trim()}</b> : <span className="text-muted">type it in the box above</span>}</span>
+          {np.barcode && <span className="text-xs">Barcode <b>{np.barcode}</b> · <button type="button" onClick={() => { setNew({ barcode: '' }); setNpInfo(''); }} className="underline">remove</button></span>}
+          {npInfo && <span role="status" className="text-xs font-semibold">{npInfo}</span>}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <label className={lab}>Cost each (GHS)<input inputMode="decimal" value={np.cost} onChange={(e) => setNew({ cost: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal" /></label>
+            <label className={lab}>Shelf price (GHS)<input inputMode="decimal" value={np.price} onChange={(e) => setNew({ price: digits(e.target.value) })} placeholder="0.00" className="field py-2.5 font-normal" /></label>
+            <label className={lab}>How many arrived<input inputMode="numeric" value={np.qty} onChange={(e) => setNew({ qty: e.target.value.replace(/\D/g, '') })} placeholder="0" className="field py-2.5 font-normal" /></label>
           </div>
-        );
-      })}
-      {SU && lines.length > 0 && <div className="flex justify-between text-sm font-semibold"><span>Delivery value</span><span>{ghs(total)}</span></div>}
-      {!SU && <span className="text-xs text-muted">Costs of products already in the system, and changes to their shelf price, are for the Admin only.</span>}
-      <label className="text-[0.8125rem] font-semibold flex flex-col gap-1">Note (optional)<textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short delivery, driver name, anything worth recording" className="p-3 rounded-2xl border border-line font-normal text-sm" /></label>
-      {err && <span role="alert" className="text-sm text-danger">{err}</span>}
-      <div className="flex gap-2"><button onClick={() => void receive()} disabled={busy} className="btn-primary disabled:opacity-50">{busy ? 'Saving…' : 'Receive into stock'}</button><button onClick={clearAll} className="btn-ghost">Clear</button></div>
+          {npC > 0 && npP > 0 && <span className={cx('text-xs', npP <= npC ? 'text-danger' : 'text-ok')}>{npP <= npC ? 'The shelf price is not above the cost.' : `Profit ${ghs(npP - npC)} each · ${(((npP - npC) / npP) * 100).toFixed(1)}% margin`}</span>}
+          <label className={cx(lab, 'sm:max-w-xs')}>Category<select value={np.cat} onChange={(e) => setNew({ cat: e.target.value })} className="field py-2.5 font-normal">{cats.filter((x) => !x.archived && !x.parent).map((x) => <option key={x.name}>{x.name}</option>)}</select></label>
+          {np.err && <span role="alert" className="text-sm text-danger">{np.err}</span>}
+          <div className="flex gap-2 flex-wrap"><button type="button" onClick={addNew} className="btn-dark">Add to this delivery</button><button type="button" onClick={() => { setNp({ ...NP0, cat: np.cat }); setNpInfo(''); setFind(''); setErr(''); }} className="btn-ghost">Clear new product</button></div>
+        </div>
+      </Step>
+
+      <Step id="gi-check" n={3} title="Check and receive" hint="Correct any price or count, then receive into stock.">
+        {!lines.length && <div className="rounded-2xl border-2 border-dashed border-line p-5 text-center text-sm text-muted">Nothing in this delivery yet. <button type="button" onClick={() => jump('gi-add')} className="underline font-semibold text-brand">Add what arrived</button></div>}
+        {lines.map((l, i) => {
+          const p = l.fresh ? undefined : P.find((x) => x.name === l.name);
+          const showCost = SU || !!l.fresh;
+          const locked = !SU && !l.fresh; // only the Admin changes the shelf price of a product already in the system
+          return (
+            <article key={l.name} aria-label={l.name} className="gi-line flex flex-col gap-3 p-4 rounded-2xl bg-canvas">
+              <div className="flex items-start gap-2">
+                <div className="flex-1 min-w-0"><span className="block text-xs text-muted">Product name</span><b className="text-[0.9375rem]">{l.name}</b>{l.fresh && <span className="block text-xs text-brand font-semibold">New product · {l.fresh.cat} · {l.fresh.barcode ? `barcode ${l.fresh.barcode}` : 'a shop barcode will be created'}</span>}</div>
+                <button type="button" aria-label={`Remove ${l.name}`} onClick={() => setLines(lines.filter((_, j) => j !== i))} className="w-10 h-10 -mt-1 -mr-1 flex-none rounded-full bg-white text-danger text-xl">×</button>
+              </div>
+              <div className={cx('grid grid-cols-2 gap-3 items-end', showCost && 'sm:grid-cols-3')}>
+                {showCost && <label className={lab}>Cost each (GHS)<input inputMode="decimal" value={l.cost} onChange={(e) => setLine(i, { cost: digits(e.target.value) })} className="field py-2 font-normal" /></label>}
+                <label className={lab}>Shelf price (GHS)<input inputMode="decimal" value={l.price} readOnly={locked} onChange={(e) => setLine(i, { price: digits(e.target.value) })} className={cx('field py-2 font-normal', locked && '!bg-transparent text-muted')} /></label>
+                <div className={cx(lab, showCost && 'col-span-2 sm:col-span-1')}>
+                  <label htmlFor={`qty-${i}`}>How many arrived</label>
+                  <div className="flex items-center rounded-full border border-[#cccccc] bg-white">
+                    <button type="button" aria-label={`One less ${l.name}`} onClick={() => bump(i, -1)} className="w-11 h-10 flex-none border-0 rounded-full text-xl">−</button>
+                    <input id={`qty-${i}`} inputMode="decimal" value={l.qty} onChange={(e) => setLine(i, { qty: digits(e.target.value) })} className="flex-1 min-w-0 w-full h-10 border-0 bg-transparent text-center text-[15px] font-semibold outline-none" />
+                    <button type="button" aria-label={`One more ${l.name}`} onClick={() => bump(i, 1)} className="w-11 h-10 flex-none border-0 rounded-full text-xl">+</button>
+                  </div>
+                </div>
+              </div>
+              {SU && <div className="flex justify-between gap-2 flex-wrap text-sm">{p ? <span className={cx('text-xs', num(l.cost) > p.cost ? 'text-danger' : 'text-muted')}>Agreed cost {ghs(p.cost)}</span> : <span />}<b>{ghs(num(l.qty) * num(l.cost))}</b></div>}
+            </article>
+          );
+        })}
+        {!SU && <span className="text-xs text-muted">Costs of products already in the system, and changes to their shelf price, are for the Admin only.</span>}
+        <label className={lab}>Note (optional)<textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Short delivery, driver name, anything worth recording" className="p-3 rounded-2xl border border-line font-normal text-sm" /></label>
+        <button type="button" onClick={clearAll} className="w-fit text-xs font-semibold underline text-muted">Clear this delivery</button>
+      </Step>
+
+      {/* Stays at the bottom of the screen while the form is in view: what is on the delivery, where it is going and the
+          button that saves it. Errors appear here, beside the button that was pressed. */}
+      <div className="gi-foot sticky bottom-0 z-20 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-3 rounded-b-4xl bg-white border-t border-line shadow-[0_-8px_18px_rgba(0,0,0,0.08)] flex flex-col gap-2">
+        {err && <span role="alert" className="text-sm text-danger">{err}</span>}
+        <div className="flex items-center gap-3 flex-wrap">
+          <p className="m-0 flex-1 min-w-[8rem]"><b className="block text-sm">{lines.length ? `${lines.length} ${lines.length === 1 ? 'item' : 'items'} · ${units} ${units === 1 ? 'unit' : 'units'}` : 'Nothing added yet'}</b><span className="text-xs text-muted">Into {brName(to)}{SU && lines.length ? ` · delivery value ${ghs(total)}` : ''}</span></p>
+          <button type="button" onClick={() => void receive()} disabled={busy} className="btn-primary disabled:opacity-50">{busy ? 'Saving…' : 'Receive into stock'}</button>
+        </div>
+      </div>
     </Card>
+  );
+}
+
+/** One numbered step of the New Product/Goods form. Inputs: id (for jumping to it), number, title, hint and fields. */
+function Step({ id, n, title, hint, children }: { id: string; n: number; title: string; hint: string; children: ReactNode }) {
+  return (
+    // The scroll margin keeps the step's heading clear of the teal bar and any warning stuck to the top.
+    <section id={id} aria-labelledby={`${id}-h`} className="flex flex-col gap-4 border-t border-line pt-5" style={{ scrollMarginTop: 'calc(var(--banner-h, 0px) + 5rem)' }}>
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="w-8 h-8 flex-none rounded-full bg-brand text-white text-sm font-bold flex items-center justify-center">{n}</span>
+        <div className="min-w-0"><h3 id={`${id}-h`} className="m-0 text-base font-bold leading-8">{title}</h3><p className="m-0 text-[0.8125rem] text-muted">{hint}</p></div>
+      </div>
+      {children}
+    </section>
   );
 }
 

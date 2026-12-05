@@ -24,6 +24,21 @@ export type Release = {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-05b',
+    version: '1.5.0',
+    date: '5 December 2026',
+    title: 'A clearer New Product/Goods screen and a loading screen',
+    changes: [
+      ['Support access button', 'For the Admin: the black Support panel is gone from Users & permissions. “Pause support access” or “Allow support access” is now a button beside “+ Create account”.'],
+      ['See your password', 'On the sign-in page, tap the eye at the end of the password box to show what you typed, and tap it again to hide it. Check nobody is looking.'],
+      ['Loading screen', 'When you open the system, the MNEST logo fills with colour while it loads, then the sign-in page appears.'],
+      ['Three simple steps', 'The screen is now in three steps: delivery details, add what arrived, then check and receive. Tap a step at the top to jump to it. A bar at the bottom shows what is on the delivery, where it is going and “Receive into stock”. Use − and + to change how many arrived.'],
+      ['Add items by scan or search', 'The long list of a supplier’s products and the “Anything else in the catalogue” box are gone from New Product/Goods. To add an item, scan it or type its name under “Scan what arrived”. The separate product name box under “New product” is gone too: type a new product’s name in the same box.'],
+      ['Scan messages stay on screen', 'After a scan on New Product/Goods, the message saying what was scanned, or that a barcode is new, now stays where you can read it.'],
+      ['Received into stands out', 'Where the goods go is now a highlighted panel with a large button for the warehouse and each branch. Check it before you receive.'],
+    ],
+  },
+  {
     id: '2026-12-05a',
     version: '1.4.0',
     date: '5 December 2026',

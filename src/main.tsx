@@ -15,6 +15,8 @@ import { isPortalPath, PORTAL_BASE } from './lib/site';
 import { ensureCrmSeed } from './pages/crm/model';
 import { startStoreSync } from './pages/crm/web';
 import { initPwa } from './lib/pwa';
+import { hideSplash } from './lib/splash';
+import { readKey } from './lib/persist';
 import { migrateProducts } from './lib/barcode';
 import { migrateCatalogue } from './lib/catalogMigrate';
 import { migrateAdminName, migrateAdminUsername } from './lib/sec';
@@ -54,3 +56,7 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 );
+
+// The app is on its way to the screen: take down the POS loading screen (lib/splash.ts).
+// On the online store it is never shown, so it is removed at once there too.
+hideSplash(!portal || !!readKey<{ username?: string } | null>('ecompos.session', null));

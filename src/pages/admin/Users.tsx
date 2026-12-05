@@ -55,6 +55,13 @@ export default function Users() {
   const status = (a: UAcc) => (a.closed ? 'Closed' : C[a.username]?.held ? 'On hold' : C[a.username]?.locked ? 'Locked' : C[a.username]?.force ? 'Must change password' : 'Active');
   const shownA = A.filter((a) => (brF === 'all' || a.br === brF) && (!q || `${a.name} ${a.level} ${a.username} ${brN(a.br)}`.toLowerCase().includes(q.toLowerCase())));
   const say = (m: string, detail = m) => { setMsg(m); secLog('Account change', detail, 'low', session?.username || 'admin'); };
+  /**
+   * toggleSupport: the Admin's switch that pauses or allows MNest UnifiedPOS Support. No inputs; asks for the Admin's
+   * second sign-in step (S) first, then saves the choice with who made it and when, and logs it.
+   * Zero Trust: this is the only place the Admin can change it (lib/session.tsx and the Support pages obey it),
+   * so keep it on this page even if the layout changes.
+   */
+  const toggleSupport = () => S(`Change MNest UnifiedPOS Support access`, () => { setDevAcc({ ...devAcc, allowed: !devAcc.allowed, by: 'Ebenezer Mensah', at: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }); say(devAcc.allowed ? 'Support access paused' : 'Support access allowed'); });
   const endAll = (u: string) => sessions().filter((s) => s.username === u).forEach((s) => sessionEnd(s.sid));
   const reload = () => setC(readKey('ecompos.creds', {}));
   const tree = useMemo(() => BRANCHES.map((b) => ({ b, mgr: A.filter((a) => a.br === b.id && a.level === 'Manager' && !a.closed), sup: A.filter((a) => a.br === b.id && a.level === 'Supervisor' && !a.closed), staff: A.filter((a) => a.br === b.id && a.level === 'Sales staff' && !a.closed), riders: A.filter((a) => a.br === b.id && a.level === 'Rider' && !a.closed) })), [A]);
@@ -74,9 +81,8 @@ export default function Users() {
   };
   return (
     <>
-      <header className="flex items-start justify-between gap-4 flex-wrap"><div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Users & permissions</h1><p className="m-0 text-sm text-muted">Admin only · everyone signs in to their own account · there is no “preview as” switch.</p></div><button onClick={() => setNw({ name: '', phone: '', email: '', level: 'Sales staff', br: 'osu', reportsTo: 'kwame', must: true, pw: tmpPw(), err: '' })} className="btn-primary">+ Create account</button></header>
+      <header className="flex items-start justify-between gap-4 flex-wrap"><div className="flex flex-col gap-1"><h1 className="m-0 text-[1.875rem] font-medium tracking-tightest">Users & permissions</h1><p className="m-0 text-sm text-muted">Admin only · everyone signs in to their own account · there is no “preview as” switch.</p></div><div className="flex flex-col items-end gap-1.5 max-sm:items-start"><div className="flex gap-2 flex-wrap"><button onClick={toggleSupport} className="btn-ghost">{devAcc.allowed ? 'Pause support access' : 'Allow support access'}</button><button onClick={() => setNw({ name: '', phone: '', email: '', level: 'Sales staff', br: 'osu', reportsTo: 'kwame', must: true, pw: tmpPw(), err: '' })} className="btn-primary">+ Create account</button></div>{!devAcc.allowed && <span role="status" className="text-xs font-semibold">⏸ Support access paused · support can look but not change anything</span>}</div></header>
       <NoticeModal msg={msg} onClose={() => setMsg('')} />
-      <section className="rounded-4xl bg-black text-white p-5 text-sm flex items-center gap-4 flex-wrap"><span className="flex-1 min-w-[240px] flex flex-col gap-1"><b>MNest UnifiedPOS Support · system developer (anonymous)</b><span className="text-white/75">Support keeps the system running: updates, backups and technical issues you escalate. Every change they make is logged in the Audit trail as “MNest UnifiedPOS Support”.</span><span className="text-xs font-semibold">{devAcc.allowed ? '✓ Support access allowed' : '⏸ Support access paused · support can look but not change anything'}</span></span><button onClick={() => S(`Change MNest UnifiedPOS Support access`, () => { setDevAcc({ ...devAcc, allowed: !devAcc.allowed, by: 'Ebenezer Mensah', at: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }); say(devAcc.allowed ? 'Support access paused' : 'Support access allowed'); })} className="btn bg-white text-black min-h-10 text-sm">{devAcc.allowed ? 'Pause support access' : 'Allow support access'}</button></section>
 
       <section className="card p-5 flex flex-col gap-3" aria-labelledby="tree-h">
         <h2 id="tree-h" className="m-0 text-lg font-semibold">Branch structure</h2>

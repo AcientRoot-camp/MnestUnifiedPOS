@@ -12,6 +12,23 @@ import { accountOf, companyHeld, credSet, creds, inspect, lockedMins, mfaMark, p
 import { enterPractice } from '../lib/practice';
 import { portalUrl } from '../lib/site';
 
+/** Eye (show the password) and crossed-out eye (hide it), drawn with Icon's path input. */
+const EYE = 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
+const EYE_OFF = 'M3 3l18 18 M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.6 3.4 M6.5 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.3-1.5 M9.9 9.9a3 3 0 0 0 4.2 4.2';
+
+/**
+ * The eye at the end of a password box. Inputs: show (the password is readable now), onToggle, controls (ids of the
+ * boxes it affects) and what is being shown, for screen readers. The picture is what tapping it does.
+ */
+function EyeButton({ show, onToggle, controls, what = 'password' }: { show: boolean; onToggle: () => void; controls: string; what?: string }) {
+  const label = `${show ? 'Hide' : 'Show'} ${what}`;
+  return (
+    <button type="button" onClick={onToggle} aria-controls={controls} aria-pressed={show} aria-label={label} title={label} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center text-muted hover:bg-canvas">
+      <Icon d={show ? EYE_OFF : EYE} size={20} />
+    </button>
+  );
+}
+
 export default function Login() {
   const { signIn } = useSession();
   const nav = useNavigate();
@@ -19,6 +36,7 @@ export default function Login() {
   const [user, setUser] = useState('');
   const [pw, setPw] = useState('');
   const [show, setShow] = useState(false);
+  const [showNew, setShowNew] = useState(false); // the two "new password" boxes
   const [hp, setHp] = useState(''); // honeypot: real people never fill this
   const [acc, setAcc] = useState<Account | null>(null);
   const [pin, setPin] = useState('');
@@ -141,7 +159,7 @@ export default function Login() {
             <span className="text-sm">{chg ? 'Your password and passcode were verified. One more step.' : acc ? 'Enter your personal 6-digit passcode to finish signing in.' : 'Everyone uses their own account, so every sale, refund and change is recorded against the person who made it.'}</span>
           </div>
           {!acc ? (
-            <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+            <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setShow(false); submit(); }}>
               <div className="flex flex-col gap-2">
                 <span id="br-l" className="text-[0.8125rem] font-semibold text-center">Choose the branch you are working at</span>
                 <select aria-labelledby="br-l" value={branch} onChange={(e) => setBranch(e.target.value)} className="text-[0.9375rem] px-3.5 py-3 min-h-12 rounded-[14px] border border-[#d9d9d9] bg-white w-full">
@@ -159,18 +177,25 @@ export default function Login() {
                 <label htmlFor="li-pw" className="label inline-flex items-center gap-1.5"><Icon name="lock" size={15} /> Password</label>
                 <div className="relative flex">
                   <Icon name="lock" className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-                  <input id="li-pw" type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(''); }} placeholder="Enter your password" className="field pl-11 pr-13" />
-                  <button type="button" onClick={() => setShow((s) => !s)} aria-controls="li-pw" aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1.5 top-1/2 -translate-y-1/2 w-[38px] h-[38px] rounded-full flex items-center justify-center text-muted"><Icon name={show ? 'unlock' : 'lockDot'} /></button>
+                  <input id="li-pw" type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(''); }} placeholder="Enter your password" className="field pl-11 pr-14" />
+                  <EyeButton show={show} onToggle={() => setShow((s) => !s)} controls="li-pw" />
                 </div>
               </div>
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden"><label htmlFor="li-web">Website</label><input id="li-web" tabIndex={-1} autoComplete="off" value={hp} onChange={(e) => setHp(e.target.value)} /></div>
               <button type="submit" className="btn-primary text-[0.9375rem] min-h-12">Sign in</button>
             </form>
           ) : chg ? (
-            <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); savePw(); }}>
+            <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); setShowNew(false); savePw(); }}>
               <div className="p-3 rounded-2xl bg-warn-bg text-sm"><b>Set your own password.</b> Your Admin gave you a temporary password. Zero Trust does not let a session start on it.</div>
-              <label className="label">New password<input type="password" autoComplete="new-password" value={chg.p1} onChange={(e) => { setChg({ ...chg, p1: e.target.value }); setErr(''); }} className="field" /></label>
-              <label className="label">Type it again<input type="password" autoComplete="new-password" value={chg.p2} onChange={(e) => { setChg({ ...chg, p2: e.target.value }); setErr(''); }} className="field" /></label>
+              {([['li-new1', 'New password', 'p1'], ['li-new2', 'Type it again', 'p2']] as const).map(([id, text, k]) => (
+                <div key={id} className="flex flex-col gap-1">
+                  <label htmlFor={id} className="label">{text}</label>
+                  <div className="relative flex">
+                    <input id={id} type={showNew ? 'text' : 'password'} autoComplete="new-password" value={chg[k]} onChange={(e) => { setChg({ ...chg, [k]: e.target.value }); setErr(''); }} className="field pr-14" />
+                    {k === 'p1' && <EyeButton show={showNew} onToggle={() => setShowNew((v) => !v)} controls="li-new1 li-new2" what="new password" />}
+                  </div>
+                </div>
+              ))}
               <ul className="m-0 pl-4 text-xs text-muted flex flex-col gap-0.5">{[['8 or more characters', chg.p1.length >= 8], ['Upper and lower case', /[A-Z]/.test(chg.p1) && /[a-z]/.test(chg.p1)], ['A number', /\d/.test(chg.p1)], ['A symbol', /[^A-Za-z0-9]/.test(chg.p1)], ['Both match', !!chg.p1 && chg.p1 === chg.p2]].map(([l, ok]) => <li key={l as string} className={ok ? 'text-ok' : ''}>{ok ? '✓' : '○'} {l as string}</li>)}</ul>
               <button type="submit" className="btn-primary min-h-12">Save and sign in</button>
               <button type="button" onClick={() => { setAcc(null); setChg(null); setPin(''); setPw(''); }} className="text-sm underline text-muted">Cancel</button>
